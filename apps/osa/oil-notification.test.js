@@ -35,7 +35,7 @@ const warm = createWarmupMessage();
 assert.strictEqual(warm(70,80,0),null);
 assert.strictEqual(warm(79,80,100),null);
 assert.strictEqual(warm(80,80,200),80);
-assert.strictEqual(warm(81,80,3500),80);
+assert.strictEqual(warm(81,80,3500),null);
 assert.strictEqual(warm(81,80,4200),null);
 assert.strictEqual(warm(81,80,6000),null); // no repeat without cooling
 assert.strictEqual(warm(78,80,7000),null);
@@ -48,7 +48,7 @@ async function run() {
     clock = 500;
     sample.oil = 80;
     interval();
-    await Promise.resolve(); await Promise.resolve();
+    await new Promise(resolve => setImmediate(resolve));
     assert.strictEqual(calls.length,1,'Must fire exactly once on threshold crossing');
     assert.strictEqual(calls[0].app,'osa');
     assert.strictEqual(calls[0].segments[0].text,'Olej zohriaty ');
@@ -63,19 +63,21 @@ async function run() {
     interval();
     sample.oil = 70;
     sample.enabled = true;
-    clock = 1250;
+    clock = 5250;
     interval();
     sample.oil = 80;
-    clock = 1500;
+    clock = 5500;
     interval();
-    await Promise.resolve();
+    await new Promise(resolve => setImmediate(resolve));
     assert.strictEqual(calls.length,2,'Rearm after notifications were disabled and cold');
     await show(log,'sk',80,'preview');
     assert.strictEqual(calls.length,3,'Manual preview does not require live temperature data');
     const app=JSON.parse(fs.readFileSync(__dirname + '/app.json','utf8'));
     const main=fs.readFileSync(__dirname + '/main.js','utf8');
-    assert.strictEqual(app.version,'0.2.62');
-    assert.strictEqual(app.requires['bmrmodz-notification'],'0.1.1');
+    assert.strictEqual(app.version,'0.2.64');
+    assert.strictEqual(app.requires['bmrmodz-notification'],'0.1.2');
+    assert.strictEqual(calls[0].options.previewIcon,undefined);
+    assert.strictEqual(calls[2].options.previewIcon,'dpf-left');
     assert(!app.settings.some(s=>s.key==='clusterLowerTest'||s.key==='clusterPassiveTest'));
     assert(!main.includes('turboIconPreview'));
     assert(!main.includes('cluster-render'));
@@ -92,6 +94,7 @@ async function run() {
     const settingLanguages = app.settings.find(s=>s.key==='language').options
         .map(([key])=>key).filter(key=>key!=='en'&&key!=='auto');
     const labels = [
+        'DPF icon preview',
         'Show notification message',
         'Run',
         'Changed cluster notification preview from toggle to Run action',
