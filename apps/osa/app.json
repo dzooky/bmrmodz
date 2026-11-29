@@ -2,7 +2,7 @@
   "id": "osa",
   "title": "Oil Service Assistant",
   "description": "Engine, coolant and transmission oil temperature monitoring with live warm-up estimates and locally stored service history",
-  "version": "0.2.63",
+  "version": "0.2.64",
   "config": {
     "customSettings": true
   },
@@ -285,6 +285,6 @@
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
     "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-notification": "0.1.1"
+    "bmrmodz-notification": "0.1.2"
   }
 }

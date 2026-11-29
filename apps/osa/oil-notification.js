@@ -37,7 +37,7 @@ function show(log, language, target, kind) {
         for (let attempt = 1; attempt <= MAX_SEND_ATTEMPTS; attempt++) {
             try {
                 const result = await notification.show('osa', segments,
-                    { durationMs: MESSAGE_MS, blinkMs: 0, repeat: 1, repeatIntervalMs: 0 });
+                    { durationMs: MESSAGE_MS, blinkMs: 0, repeat: 1, repeatIntervalMs: 0, ...(kind === 'preview' ? { previewIcon: 'dpf-left' } : {}) });
                 if (result && result.ok) {
                     log.info('OSA Notification Tool accepted ' + kind + ' oil warm-up message (attempt ' + attempt + ')');
                     return true;

@@ -9,8 +9,8 @@ function packet(type,body){
   return Buffer.concat([header,body]);
 }
 function command(value){return packet(0x4a,Buffer.from(JSON.stringify(value)));}
-function frame(pixels,id){
-  const body=Buffer.alloc(14+pixels.length);body.writeUInt32LE(1,0);body.writeUInt32LE(id,4);
+function frame(pixels,id,ref=1){
+  const body=Buffer.alloc(14+pixels.length);body.writeUInt32LE(ref,0);body.writeUInt32LE(id,4);
   pixels.copy(body,14);return packet(0x46,body);
 }
 function valid(req){
@@ -23,6 +23,7 @@ function valid(req){
   if(req.durationMs*req.repeat+req.repeatIntervalMs*(req.repeat-1)>120000)return 'Notification too long';
   if(typeof req.rgba!=='string'||req.rgba.length!==Math.ceil(WIDTH*HEIGHT*4/3)*4)return 'Invalid frame size';
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(req.rgba))return 'Invalid frame encoding';
+  if(req.previewIcon!==undefined&&(req.app!=='osa'||req.previewIcon!=='dpf-left'))return 'Invalid preview icon';
   return null;
 }
 function serve(options){
@@ -33,7 +34,7 @@ function serve(options){
     const current=active;active=null;if(!current)return;
     current.timers.forEach(clearTimeout);
     if(!current.socket.destroyed){
-      try{current.socket.write(command({op:'drop',ref:1}));current.socket.end();}
+      try{if(current.previewIcon)current.socket.write(command({op:'drop',ref:2}));current.socket.write(command({op:'drop',ref:1}));current.socket.end();}
       catch(err){current.socket.destroy();}
       const forced=setTimeout(()=>current.socket.destroy(),1000);forced.unref();
       current.socket.once('close',()=>clearTimeout(forced));
@@ -44,7 +45,7 @@ function serve(options){
     const error=valid(req);if(error)return reply({ok:false,error});
     const pixels=Buffer.from(req.rgba,'base64');
     if(pixels.length!==WIDTH*HEIGHT*4)return reply({ok:false,error:'Invalid decoded frame'});
-    const socket=net.createConnection(renderer),session={socket,timers:[],replied:false,frame:0};
+    const socket=net.createConnection(renderer),session={socket,timers:[],replied:false,frame:0,previewIcon:req.previewIcon};
     active=session;
     function respond(value){if(!session.replied){session.replied=true;reply(value);}}
     function after(ms,fn){const timer=setTimeout(fn,ms);timer.unref();session.timers.push(timer);}
@@ -61,6 +62,16 @@ function serve(options){
       socket.write(command({op:'hello',app:'bmrmodz-notification',proto:1}));
       socket.write(command({op:'layer',ref:1,kind:'image',target:'panel',class:'overlay',
         x:745,y:539,w:WIDTH,h:HEIGHT,iw:WIDTH,ih:HEIGHT,exclusive:0,contend:0}));
+      if(session.previewIcon){
+        const w=48,h=32,icon=Buffer.alloc(w*h*4);
+        function dot(x,y){if(x<0||x>=w||y<0||y>=h)return;const i=(y*w+x)*4;icon[i]=255;icon[i+1]=181;icon[i+2]=71;icon[i+3]=255;}
+        for(let x=8;x<=39;x++)for(let y=5;y<=26;y++)if(x<10||x>37||y<7||y>24)dot(x,y);
+        for(let x=0;x<8;x++)for(let y=14;y<=17;y++)dot(x,y);
+        for(let x=40;x<48;x++)for(let y=14;y<=17;y++)dot(x,y);
+        for(let x=14;x<36;x+=6)for(let y=10;y<24;y+=6)for(let dx=0;dx<2;dx++)for(let dy=0;dy<2;dy++)dot(x+dx,y+dy);
+        socket.write(command({op:'layer',ref:2,kind:'image',target:'panel',class:'overlay',x:145,y:290,w,h,iw:w,ih:h,exclusive:0,contend:0}));
+        socket.write(frame(icon,1,2));
+      }
       const transparent=Buffer.alloc(pixels.length);
       for(let i=0;i<req.repeat;i++){
         const start=i*(req.durationMs+req.repeatIntervalMs);

@@ -1,3 +1,8 @@
+## v0.1.2 — Experimental OSA preview layer
+
+- Optional OSA-only previewIcon request adds a second temporary layer, ref 2, and drops it with the original layer.
+- Trial coordinates x=145, y=290; no verified BC coexistence or renderer multi-layer support. Parked test only. CI pending.
+
 # Notification Tool progress
 
 ## v0.1.1 — DPF integration candidate (2026-11-22)
