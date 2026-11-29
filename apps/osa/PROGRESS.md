@@ -1,3 +1,9 @@
+## v0.2.64 — Experimental manual DPF icon preview
+
+- Manual notification preview requests an additional amber DPF pictogram; automatic messages remain unchanged.
+- Trial coordinates x=145, y=290 are not verified in car. Parked test only; verify original message and BC visibility.
+- Implementation candidate; CI and in-car verification pending.
+
 ## v0.2.63 — Reliable oil warm-up notification trigger (2026-11-22)
 
 - Trigger the oil warm-up notification immediately when OSA first observes live oil at or above the configured target; preserve 2 °C re-arm hysteresis.

@@ -10,7 +10,7 @@ const fake=net.createServer(c=>{
     while(bytes.length>=5){
       const length=bytes.readUInt32LE(0)+4;if(bytes.length<length)break;
       const p=bytes.slice(0,length);
-      packets.push({type:p[4],value:p[4]===0x4a?JSON.parse(p.slice(5).toString('utf8')):null});
+      packets.push({type:p[4],value:p[4]===0x4a?JSON.parse(p.slice(5).toString('utf8')):null,ref:p[4]===0x46?p.readUInt32LE(5):null});
       bytes=bytes.slice(length);
     }
   });
@@ -39,6 +39,14 @@ function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
   assert.ok(packets.filter(p=>p.type===0x46).length>=10,'multiple blink frames');
   assert.ok(packets.some(p=>p.value&&p.value.op==='drop'),'renderer drop');
   assert.strictEqual((await request({op:'status'})).active,false);
+  packets.length=0;
+  assert.strictEqual((await request({...data,previewIcon:'dpf-left'})).ok,false);
+  assert.strictEqual((await request({...data,app:'osa',previewIcon:'dpf-left',durationMs:600,repeat:1,blinkMs:0})).ok,true);
+  await sleep(750);
+  assert.ok(packets.some(p=>p.value?.op==='layer'&&p.value.ref===2));
+  assert.ok(packets.some(p=>p.type===0x46&&p.ref===2));
+  assert.ok(packets.some(p=>p.value?.op==='drop'&&p.value.ref===2));
+  assert.ok(packets.some(p=>p.value?.op==='drop'&&p.value.ref===1));
   tool.close();await new Promise(resolve=>fake.close(resolve));
   fs.rmSync(dir,{recursive:true,force:true});
   console.log('Notification Tool mocked renderer: passed');
