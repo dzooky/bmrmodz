@@ -18,10 +18,6 @@ Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I t
 
 - **App Update Manager (AUM)** — Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured application repositories for available updates, notify users when updates are available, and optionally install updates automatically. Includes an information screen showing background update status and configurable update and notification settings.
 
-![App Update Manager information](docs/aum/aum-info.png)
-![App Update Manager settings](docs/aum/aum-settings.png)
-
-
 - **Oil Service Assistant (OSA)** — An independent BMW MGU application for monitoring engine oil, engine coolant and transmission oil temperatures during service procedures.
 
   - **Engine warm-up:** Monitors engine oil and coolant temperatures, displays live estimates for reaching the selected target temperatures, and compares the current warm-up with previous sessions under similar starting conditions.
@@ -29,8 +25,14 @@ Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I t
   - **Local history:** OSA records starting temperatures, outside temperature and the time taken to reach target temperatures. Transmission warm-up and cool-down observations are recorded as well. This history is stored locally on the BMW head unit and is used for historical comparisons; it is not uploaded to a cloud service.
   - **Live estimates:** Estimates are based on current temperature trends and driving conditions, while the locally stored history provides a reference from comparable previous sessions.
 ![Oil Service Assistant engine view](docs/osa/osa_engine.png)
+
 - **DPF Status** — Read-only diesel particulate filter monitor for BMW iDrive 7. Shows soot and ash mass, regeneration distances and status, plus detailed DPF measurements. Reads data from supported B57 DDE units.
 ![DPF Status overview](docs/dpf/dpf-status_overview.png)
+
+- **Climate Comfort** — A BMW MGU application for convenient control of vehicle comfort features directly from the iDrive display. Provides dedicated controls for front and rear climate comfort, seat heating and steering wheel heating, depending on vehicle equipment. Uses the shared BMRMODZ Car Equipment component to identify supported vehicle features and avoid displaying unavailable controls.
+
+![Climate Comfort – Front](docs/cc/climate-comfort_front.png)
+
 - **Spritmonitor (in development)** — A third-party BMW iDrive 7 app for Spritmonitor.de, designed to log fuel and AdBlue fill-ups directly from the car.
 
 
