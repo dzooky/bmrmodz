@@ -12,9 +12,25 @@
 
 Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I test these apps in an emulator and on my own BMW G31 LCI. The apps are developed for European-specification BMW vehicles and include AI-generated translations into 20 languages. On first launch, the apps detect the iDrive system language and automatically select it.
 
+## Built for Everyday Use. Designed to Work in the Background.
+
+Most BMW iDrive apps are something you open occasionally, explore a few times and may eventually stop using.
+
+**BMRMODZ takes a different approach.**
+
+Our applications are designed for everyday use. Instead of requiring constant interaction, supported apps work in the background, continuously monitor vehicle data, evaluate relevant conditions and proactively notify the driver when something matters.
+
+You don't have to remember to open an app, check a parameter or look for an update. The applications do the work for you.
+
+Whether it's monitoring engine temperatures, tracking DPF status, managing vehicle comfort or notifying you about relevant events, BMRMODZ is designed to become a natural part of your everyday driving experience.
+
+**Apps that work for the driver — not the other way around.**
+
 ## Applications
 
 ![BMRMODZ applications](docs/bmrmodz_apps.png)
+
+- **App Update Manager (AUM) 0.2.1** — Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured MGU Store repositories in the background for available updates, notify users when updates are available, and optionally install them automatically and restart the head unit, with KOMBI and HUD notifications where supported. Includes an information screen showing background update status and configurable update and notification settings.
 
 - **Oil Service Assistant (OSA) 0.2.78** — An independent BMW MGU application for monitoring engine oil, engine coolant and transmission oil temperatures during service procedures.
 
@@ -22,19 +38,22 @@ Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I t
   - **Transmission temperature:** Monitors transmission oil temperature and records warm-up and cool-down times to provide useful service-temperature information.
   - **Local history:** OSA records starting temperatures, outside temperature and the time taken to reach target temperatures. Transmission warm-up and cool-down observations are recorded as well. This history is stored locally on the BMW head unit and is used for historical comparisons; it is not uploaded to a cloud service.
   - **Live estimates:** Estimates are based on current temperature trends and driving conditions, while the locally stored history provides a reference from comparable previous sessions.
+![Oil Service Assistant engine view](docs/osa/osa_engine.png)
+
 - **DPF Status 0.1.117** — Read-only diesel particulate filter monitor for BMW iDrive 7. Supports B57 and B47 DDE units. B57 shows soot and ash mass, regeneration distances and status, pressure before DPF (0x4506, 0.1 hPa), regeneration count and total time, and the supported Detail measurements. B47 shows only the four validated Overview values (soot, ash, distance since last regeneration and average distance); B47 regeneration state, pressure and temperature are not decoded.
+![DPF Status overview](docs/dpf/dpf-status_overview.png)
+
+- **Climate Comfort 0.1.73** — A BMW MGU application for convenient control of vehicle comfort features directly from the iDrive display. Provides dedicated controls for front and rear climate comfort, seat heating and steering wheel heating, depending on vehicle equipment. Uses the shared BMRMODZ Car Equipment component to identify supported vehicle features and avoid displaying unavailable controls; Data Tool supplies foreground temperatures and Background Tool 0.3.16 executes the automatic climate rules from settings published by the app.
+
+![Climate Comfort – Front](docs/cc/climate-comfort_front.png)
+
+- **Data Native Provider 0.1.7** — Autostart companion for Climate Comfort and Background Tool that exposes the owner-only local bridge for vehicle condition, selector state, seat-belt inputs and bounded steering-wheel heating operations.
+
 - **Spritmonitor (in development) 0.1.45** — A third-party BMW iDrive 7 app for Spritmonitor.de, designed to log fuel and AdBlue fill-ups directly from the car.
-- **App Update Manager 0.2.1** — Keeps BMRMODZ apps up to date: checks the configured MGU Store sources in the background and can install available updates and restart the head unit, with KOMBI and HUD notifications where supported.
-- **Climate Comfort 0.1.73** — Seat heating, seat ventilation and steering wheel heating rules for BMW iDrive 7. Car Equipment supplies the vehicle order, Data Tool supplies foreground temperatures, and Background Tool 0.3.16 executes the automatic climate rules from settings published by the app.
-- **Data Provider 0.1.7** — Autostart companion for Climate Comfort and Background Tool that exposes the owner-only local bridge for vehicle condition, selector state, seat-belt inputs and bounded steering-wheel heating operations.
 
 ## Head-unit tools
 
 The repository also provides the BMRMODZ tools that BMRMODZ apps use: **Car Equipment 0.1.5**, **Background Tool 0.3.16**, **Notification Tool 0.3.5** and **Data Tool 0.1.81**. They are registered in `mgu-repo.json` and resolved through MGU Store together with the apps that require them. External dependencies such as `idrive7-renderd`, `mgu-inputgate`, `iteriodev-comfort` and `mgu-deploy` are not redistributed here; MGU Store installs them from their own sources.
-
-![DPF Status overview](docs/dpf/dpf-status_overview.png)
-
-![Oil Service Assistant engine view](docs/osa/osa_engine.png)
 
 ## Build
 
