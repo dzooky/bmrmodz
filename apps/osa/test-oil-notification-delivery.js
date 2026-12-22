@@ -8,7 +8,14 @@ let replies = [];
 let calls = [];
 Module._load = function(request, parent, isMain) {
     if (request === './kit/notification-tool')
-        return { show: async (...args) => { calls.push(args); const next = replies.shift(); if (next instanceof Error) throw next; return next; } };
+        return {
+            request: async payload => {
+                calls.push(payload);
+                const next = replies.shift();
+                if (next instanceof Error) throw next;
+                return next;
+            }
+        };
     if (request === './cluster-locales')
         return { warmupLabel: () => 'Oil warm' };
     return originalLoad.apply(this, arguments);
@@ -31,10 +38,12 @@ async function run() {
     global.setTimeout = (fn, ms) => { delays.push(ms); queueMicrotask(fn); return { unref() {} }; };
     try {
         calls = [];
-        replies = [{ ok: false, error: 'busy' }, new Error('socket unavailable'), { ok: true }];
+        replies = [{ ok: false, error: 'busy' }, new Error('socket unavailable'), { ok: true, status: 'queued' }];
         assert.equal(await oil.show(log, 'en', 80, 'automatic'), true);
         assert.equal(calls.length, 3);
         assert.deepEqual(delays, [500, 500]);
+        assert.ok(calls.every(call => call.target === 'kombi' && call.durationMs === 3000));
+        assert.ok(calls.every(call => call.segments.every(segment => segment.blinkMs === 0)));
 
         calls = [];
         delays.length = 0;

@@ -31,6 +31,10 @@
       "path": "tools/car-equipment"
     },
     {
+      "id": "bmrmodz-background-tool",
+      "path": "tools/background-tool"
+    },
+    {
       "id": "bmrmodz-notification",
       "path": "tools/notification"
     },

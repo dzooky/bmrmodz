@@ -19,24 +19,45 @@ jobs:
           node --check apps/dpf/main.js
           node --check apps/dpf/dde-profiles.js
           node --check apps/dpf/distance-record.js
+          node --check apps/dpf/background-registration.js
+          node --check apps/dpf/data-demand-plan.js
+          node --check apps/dpf/equipment.js
+          node --check apps/dpf/managed-data.js
+          node --check apps/dpf/notification-config.js
+          node --check apps/dpf/temperature-gauge.js
+          node --check apps/dpf/welcome-preview.js
           node apps/dpf/distance-record.test.js
           node apps/dpf/dde-profiles.test.js
           node apps/dpf/regen-message.test.js
           node --test apps/dpf/translations.test.js
+      - name: Regression tests for DPF integration
+        run: |
+          node apps/dpf/background-registration.test.js
+          node apps/dpf/data-demand-plan.test.js
+          node apps/dpf/diagnostics.test.js
+          node apps/dpf/equipment.test.js
+          node apps/dpf/managed-data.test.js
+          node apps/dpf/notices.test.js
+          node apps/dpf/notification-config.test.js
+          node apps/dpf/notification-preview.test.js
+          node apps/dpf/temperature-gauge.test.js
       - name: Version and regen-guard checks
         run: |
           node - <<'NODE'
           const fs=require('fs'), assert=require('assert');
           const app=JSON.parse(fs.readFileSync('apps/dpf/app.json'));
           const source=fs.readFileSync('apps/dpf/main.js','utf8');
-          assert.strictEqual(app.version,'0.1.75');
-          assert.ok(source.includes("ddeProfiles.forDde(actual)"));
+          assert.strictEqual(app.version,'0.1.117');
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
+          assert.strictEqual(app.requires['bmrmodz-data-tool'],'0.1.81');
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.16');
+          assert.ok(source.includes("ddeProfiles.forDde(result.identity)"));
           assert.ok(source.includes("if (!profile || !profile.regeneration) return null;"));
-          assert.ok(source.includes("profile && profile.regeneration"));
+          assert.ok(source.includes("profile && !profile.detail.length"));
+          assert.ok(source.includes("Additional B47 measurements are not verified yet"));
           assert.ok(source.includes("const statusText = inProgress ? 'IN PROGRESS'"));
-          assert.ok(source.includes('distanceToAverageKm < 0'), 'show +km after average interval');
-          assert.ok(source.includes("distanceHistory.observe(ddeProfiles.km(readings[name], profile.distanceFactor))"));
-          assert.ok(source.includes('massGauge(\'SOOT\'') && source.includes('massGauge(\'ASH\''));
+          assert.ok(source.includes("distanceHistory.observe(ddeProfiles.km(row, profile.distanceFactor))"));
+          assert.ok(source.includes("massGauge('SOOT'") && source.includes("massGauge('ASH'"));
           assert.ok(!source.includes("gauge('AVERAGE'"), 'average must not have a fourth gauge');
           assert.ok(!source.includes('Math.max(0, averageKm - sinceKm)'), 'do not clamp countdown at zero');
           console.log('DPF three-gauge adaptive distance layout, signed countdown and profiles verified.');

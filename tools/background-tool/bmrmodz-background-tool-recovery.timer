@@ -1,0 +1,15 @@
+[Unit]
+Description=BMRMODZ Background Tool task recovery watchdog (stable)
+ConditionPathExists=|!/var/opt/mgu-deploy/safe-mode
+ConditionPathExists=|/run/mgu-deploy/safe-mode-lifted
+ConditionPathExists=|!/var/opt/mgu-deploy/current/safe_mode.sh
+After=mgu-deploy-safe-mode.service
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=5s
+Unit=bmrmodz-background-tool-recovery.service
+
+[Install]
+WantedBy=multi-user.target

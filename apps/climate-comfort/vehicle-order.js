@@ -47,6 +47,25 @@ function decodeVehicleOrder(reply) {
     return null;
 }
 
+function decodeHeader(reply) {
+    if (!reply || reply.length < 5 || reply[0] !== 0x62 || reply[1] !== 0x3F || reply[2] !== 0x06) {
+        return null;
+    }
+    const length = (reply[3] << 8) | reply[4];
+    if (length < 18 || length > reply.length - 5) return null;
+    const fa = reply.slice(5, 5 + length);
+    if (bits(fa, 128, 4) !== 0x8) return null;
+    // Standard FA header: version byte, then five 4-character fields.
+    return {
+        version: fa[0],
+        date: characters(fa, 8, 4),
+        series: characters(fa, 32, 4),
+        type: characters(fa, 56, 4),
+        paint: characters(fa, 80, 4),
+        upholstery: characters(fa, 104, 4),
+    };
+}
+
 async function readVehicleOrder(link) {
     if (!link.ready) await link.init();
     if (!link.ready) return { error: 'Vehicle order: diagnostics unavailable' };
@@ -59,4 +78,4 @@ async function readVehicleOrder(link) {
     return codes ? { codes } : { error: 'Vehicle order: unsupported reply (' + reply.length + ' bytes)' };
 }
 
-module.exports = { decodeVehicleOrder, readVehicleOrder };
+module.exports = { decodeVehicleOrder, decodeHeader, readVehicleOrder };

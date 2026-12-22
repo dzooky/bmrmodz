@@ -1,9 +1,9 @@
 {
   "id": "bmrmodz-data-tool",
   "kind": "tool",
-  "version": "0.1.9",
+  "version": "0.1.81",
   "title": "Data Tool",
-  "description": "Experimental read-only BMRMODZ vehicle data service",
+  "description": "Read-only on-demand BMRMODZ vehicle data service for UDS and CDS/EGS/IHKA named data",
   "optional": true,
   "uninstallable": true,
   "mguHmi": [
@@ -15,13 +15,73 @@
   },
   "files": [
     {
-      "path": "authorization.js",
-      "from": "authorization.js",
+      "path": "service.js",
+      "from": "service.js",
       "mode": "0644"
     },
     {
-      "path": "service.js",
-      "from": "service.js",
+      "path": "data-catalog.js",
+      "from": "data-catalog.js",
+      "mode": "0644"
+    },
+    {
+      "path": "data-broker.js",
+      "from": "data-broker.js",
+      "mode": "0644"
+    },
+    {
+      "path": "broker-gateway.js",
+      "from": "broker-gateway.js",
+      "mode": "0644"
+    },
+    {
+      "path": "broker-self-test.js",
+      "from": "broker-self-test.js",
+      "mode": "0644"
+    },
+    {
+      "path": "secure-peer-probe.js",
+      "from": "secure-peer-probe.js",
+      "mode": "0644"
+    },
+    {
+      "path": "auth-feasibility.js",
+      "from": "auth-feasibility.js",
+      "mode": "0644"
+    },
+    {
+      "path": "native-process-boundary.js",
+      "from": "native-process-boundary.js",
+      "mode": "0644"
+    },
+    {
+      "path": "process-boundary-payload.js",
+      "from": "process-boundary-payload.js",
+      "mode": "0644"
+    },
+    {
+      "path": "native-peer-runner.js",
+      "from": "native-peer-runner.js",
+      "mode": "0644"
+    },
+    {
+      "path": "native-peer-feasibility.js",
+      "from": "native-peer-feasibility.js",
+      "mode": "0644"
+    },
+    {
+      "path": "auth-policy.js",
+      "from": "auth-policy.js",
+      "mode": "0644"
+    },
+    {
+      "path": "secure-ipc.js",
+      "from": "secure-ipc.js",
+      "mode": "0644"
+    },
+    {
+      "path": "identity-survey.js",
+      "from": "identity-survey.js",
       "mode": "0644"
     },
     {
@@ -55,6 +115,21 @@
       "mode": "0644"
     },
     {
+      "path": "data-manifest.json",
+      "from": "data-manifest.json",
+      "mode": "0644"
+    },
+    {
+      "path": "cds-engine.js",
+      "from": "cds-engine.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cds-stream-worker.js",
+      "from": "cds-stream-worker.js",
+      "mode": "0644"
+    },
+    {
       "path": "config-check.js",
       "from": "config-check.js",
       "mode": "0644"
@@ -70,8 +145,138 @@
       "mode": "0644"
     },
     {
+      "path": "gear-state.js",
+      "from": "gear-state.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-gear-manifest.json",
+      "from": "cc-gear-manifest.json",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-access-audit.js",
+      "from": "cc-access-audit.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-native-client.js",
+      "from": "cc-native-client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-catalog-shape.js",
+      "from": "cc-catalog-shape.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-gear-candidates.js",
+      "from": "cc-gear-candidates.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-generator-audit.js",
+      "from": "cc-generator-audit.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-tasu-manifest.json",
+      "from": "cc-tasu-manifest.json",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-tasu-worker.js",
+      "from": "cc-tasu-worker.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-tasu-runner.js",
+      "from": "cc-tasu-runner.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-gear-worker.js",
+      "from": "cc-gear-worker.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cc-gear-runner.js",
+      "from": "cc-gear-runner.js",
+      "mode": "0644"
+    },
+    {
       "path": "cc-feasibility.js",
       "from": "cc-feasibility.js",
+      "mode": "0644"
+    },
+    {
+      "path": "someip-setup.js",
+      "from": "someip-setup.js",
+      "mode": "0644"
+    },
+    {
+      "path": "someip-audit.js",
+      "from": "someip-audit.js",
+      "mode": "0644"
+    },
+    {
+      "path": "someip-generate.js",
+      "from": "someip-generate.js",
+      "mode": "0644"
+    },
+    {
+      "path": "someip-generator.js",
+      "from": "someip-generator.js",
+      "mode": "0644"
+    },
+    {
+      "path": "package-boundary.js",
+      "from": "package-boundary.js",
+      "mode": "0644"
+    },
+    {
+      "path": "uds-demand-scheduler.js",
+      "from": "uds-demand-scheduler.js",
+      "mode": "0644"
+    },
+    {
+      "path": "scheduler-live-test.js",
+      "from": "scheduler-live-test.js",
+      "mode": "0644"
+    },
+    {
+      "path": "dpf-demand-profile.js",
+      "from": "dpf-demand-profile.js",
+      "mode": "0644"
+    },
+    {
+      "path": "scheduler-profile-test.js",
+      "from": "scheduler-profile-test.js",
+      "mode": "0644"
+    },
+    {
+      "path": "scheduler-compare.js",
+      "from": "scheduler-compare.js",
+      "mode": "0644"
+    },
+    {
+      "path": "public-api.js",
+      "from": "public-api.js",
+      "mode": "0644"
+    },
+    {
+      "path": "public-runtime.js",
+      "from": "public-runtime.js",
+      "mode": "0644"
+    },
+    {
+      "path": "public-client.js",
+      "from": "public-client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "osa-signal-manifest.json",
+      "from": "osa-signal-manifest.json",
       "mode": "0644"
     }
   ],

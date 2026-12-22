@@ -2,7 +2,7 @@
   "id": "dpf",
   "title": "DPF Status",
   "description": "Read-only BMW DPF monitoring for B57 and B47 diesel engines, with validated soot, ash and regeneration distance gauges.",
-  "version": "0.1.75",
+  "version": "0.1.117",
   "config": {
     "customSettings": true
   },
@@ -18,20 +18,15 @@
         [
           "BTN_SETTINGS",
           "Settings"
+        ],
+        [
+          "BTN_NOTICE_OK",
+          "OK"
         ]
       ]
     }
   ],
   "signals": {
-    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
-      "_instances": "SystemFunctionsInternalTasuInst1",
-      "_methods": [
-        "sendTasuRequest"
-      ],
-      "_broadcasts": [
-        "sendTasuResponse"
-      ]
-    },
     "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
       "_optional": "Automatic iDrive language",
       "_instances": "HMI_CID",
@@ -144,6 +139,27 @@
       "hidden": true
     },
     {
+      "key": "hudAvailable",
+      "label": "Head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudTestAvailable",
+      "label": "6BA head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "notificationTestAvailable",
+      "label": "Notification test target detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
       "key": "regenCluster",
       "label": "DPF notification on cluster",
       "type": "bool",
@@ -154,12 +170,53 @@
       }
     },
     {
-      "key": "regenClusterTest",
-      "label": "Test DPF cluster message",
+      "key": "regenHud",
+      "label": "HUD notification",
+      "type": "bool",
+      "default": false,
+      "hint": "Also show regeneration alerts on the head-up display",
+      "when": {
+        "hudAvailable": true
+      }
+    },
+    {
+      "key": "notificationDuration",
+      "label": "Notification display duration",
+      "type": "choice",
+      "default": "3",
+      "when": {
+        "notificationTestAvailable": true
+      },
+      "options": [
+        [
+          "1",
+          "1 second"
+        ],
+        [
+          "2",
+          "2 seconds"
+        ],
+        [
+          "3",
+          "3 seconds"
+        ],
+        [
+          "4",
+          "4 seconds"
+        ],
+        [
+          "5",
+          "5 seconds"
+        ]
+      ]
+    },
+    {
+      "key": "regenNotificationTest",
+      "label": "Show notification message",
       "type": "action",
       "hint": "Four alerts: Requested (yellow), Started and In Progress (red), Finished (green)",
       "when": {
-        "cluster6wbAvailable": true
+        "notificationTestAvailable": true
       }
     },
     {
@@ -175,6 +232,8 @@
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
     "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-notification": "0.1.1"
+    "bmrmodz-notification": "0.3.5",
+    "bmrmodz-data-tool": "0.1.81",
+    "bmrmodz-background-tool": "0.3.16"
   }
 }

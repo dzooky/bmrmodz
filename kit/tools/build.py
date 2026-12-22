@@ -511,6 +511,8 @@ def build(app_id, language='en', preview_only=False):
     }
     if spec.get('mguInternet'):
         pkg['mguInternet'] = True
+    if spec.get('mguAppStartType') in ('autostart', 'lum', 'manually'):
+        pkg['mguAppStartType'] = spec['mguAppStartType']
     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     json.dump(manifest, open(os.path.join(src, 'manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     shutil.copy(os.path.join(KIT, 'platform', 'permissions.json'), os.path.join(src, 'permissions.json'))
@@ -523,6 +525,8 @@ def build(app_id, language='en', preview_only=False):
     # app code
     fetch_assets(adir, spec.get('assets', []))
     for f in os.listdir(adir):
+        if f.endswith('.test.js') or (app_id == 'osa' and f == 'test-oil-notification-delivery.js'):
+            continue
         if f.endswith('.js'):
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', 'app.js' if f == 'main.js' else f))
         elif f.endswith(('.wasm', '.wad', '.png')) or f in ('LICENSE', 'NOTICE'):
@@ -558,7 +562,7 @@ def build(app_id, language='en', preview_only=False):
             p = os.path.join(src, 'javascript', 'kit', 'locales', name)
             if os.path.exists(p):
                 os.remove(p)
-    if language == 'ru' or app_id in ('osa', 'spritmonitor', 'dpf'):
+    if language == 'ru' or app_id in ('osa', 'spritmonitor', 'dpf', 'app-update-manager'):
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'cyrillic-ru.json'),
                     os.path.join(src, 'javascript', 'kit', 'fonts', 'cyrillic.json'))
     if app_id == 'spritmonitor':
@@ -566,7 +570,7 @@ def build(app_id, language='en', preview_only=False):
         package_fonts = os.path.join(src, 'javascript', 'kit', 'fonts')
         shutil.copy(os.path.join(fonts_dir, 'spritmonitor-cjk.json'), os.path.join(package_fonts, 'cjk.json'))
         shutil.copy(os.path.join(fonts_dir, 'OFL-NotoSansSC.txt'), package_fonts)
-    if app_id == 'dpf':
+    if app_id in ('dpf', 'app-update-manager'):
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'dpf-cjk.json'),
                     os.path.join(src, 'javascript', 'kit', 'fonts', 'cjk.json'))
     if app_id == 'osa':

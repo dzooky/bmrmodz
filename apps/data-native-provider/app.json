@@ -1,0 +1,66 @@
+{
+  "id": "data-native-provider",
+  "title": "Data Provider",
+  "description": "Autostart BMW vehicle source with a private Climate Comfort adapter",
+  "version": "0.1.7",
+  "vendor": "custom",
+  "loggingId": "DNP1",
+  "iconGlyph": "temp",
+  "mguAppStartType": "autostart",
+  "config": {
+    "customSettings": false
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Data Provider",
+      "bar": true,
+      "coverNativeTitle": true,
+      "buttons": [
+        [
+          "BTN_CLOSE",
+          "Close"
+        ]
+      ]
+    }
+  ],
+  "settings": [],
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "Climate Comfort selector position",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "Climate Comfort BMW drive readiness",
+      "VehicleCondition": "s"
+    },
+    "de.bmw.body.steeringwheelcomfort.SteeringWheelClimate": {
+      "_optional": "Private Climate Comfort steering state and OEM ON operation",
+      "heatingState": "s",
+      "_methods": [
+        "requestHeating"
+      ]
+    },
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "Automatic iDrive language",
+      "_instances": "HMI_CID",
+      "currentDisplayLanguage": "rs"
+    }
+  },
+  "requires": {
+    "bmrmodz-data-tool": "0.1.81",
+    "idrive7-renderd": "2.1.19",
+    "mgu-inputgate": "1.2.1"
+  },
+  "mguInternet": false
+}

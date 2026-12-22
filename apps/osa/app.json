@@ -2,7 +2,7 @@
   "id": "osa",
   "title": "Oil Service Assistant",
   "description": "Engine, coolant and transmission oil temperature monitoring with live warm-up estimates and locally stored service history",
-  "version": "0.2.63",
+  "version": "0.2.78",
   "config": {
     "customSettings": true
   },
@@ -154,22 +154,6 @@
       ]
     },
     {
-      "key": "layout",
-      "label": "Screen layout",
-      "type": "choice",
-      "default": "full",
-      "options": [
-        [
-          "full",
-          "Full screen"
-        ],
-        [
-          "standard",
-          "Standard"
-        ]
-      ]
-    },
-    {
       "key": "renderer",
       "label": "Renderer",
       "type": "choice",
@@ -193,6 +177,27 @@
       "hidden": true
     },
     {
+      "key": "hudAvailable",
+      "label": "Head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudTestAvailable",
+      "label": "6BA head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "notificationTestAvailable",
+      "label": "Notification test target detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
       "key": "oilCluster",
       "label": "Notification on cluster",
       "type": "bool",
@@ -203,10 +208,55 @@
       }
     },
     {
+      "key": "oilHud",
+      "label": "HUD notification",
+      "type": "bool",
+      "default": false,
+      "notification": true,
+      "hint": "Also show oil notifications on the head-up display",
+      "when": {
+        "hudAvailable": true
+      }
+    },
+    {
+      "key": "notificationDuration",
+      "label": "Notification display duration",
+      "type": "choice",
+      "default": "3",
+      "when": {
+        "notificationTestAvailable": true
+      },
+      "options": [
+        [
+          "1",
+          "1 second"
+        ],
+        [
+          "2",
+          "2 seconds"
+        ],
+        [
+          "3",
+          "3 seconds"
+        ],
+        [
+          "4",
+          "4 seconds"
+        ],
+        [
+          "5",
+          "5 seconds"
+        ]
+      ]
+    },
+    {
       "key": "clusterBcTest",
       "label": "Show notification message",
       "actionLabel": "Run",
-      "type": "action"
+      "type": "action",
+      "when": {
+        "notificationTestAvailable": true
+      }
     },
     {
       "key": "demo",
@@ -214,7 +264,17 @@
       "type": "choice",
       "default": "auto",
       "hidden": true,
-      "reset": 1
+      "reset": 1,
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ]
     },
     {
       "key": "warmOil",
@@ -260,31 +320,14 @@
       "_optional": "Automatic iDrive language",
       "_instances": "HMI_CID",
       "currentDisplayLanguage": "rs"
-    },
-    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
-      "_instances": "SystemFunctionsInternalTasuInst1",
-      "_methods": [
-        "sendTasuRequest"
-      ],
-      "_broadcasts": [
-        "sendTasuResponse"
-      ]
-    },
-    "de.bmw.infotainment.vehicle.CDS": {
-      "statusEngineTemperature": "rs",
-      "statusEngineSpeed2": "rs"
-    },
-    "de.bmw.infotainment.vehicle.Vehicle2": {
-      "statusCarSpeed2": "rs"
-    },
-    "de.bmw.infrastructure.EnvironmentalInformation": {
-      "ExteriorTemperature": "s"
     }
   },
   "requires": {
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
     "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-notification": "0.1.1"
+    "bmrmodz-notification": "0.3.5",
+    "bmrmodz-data-tool": "0.1.81",
+    "bmrmodz-background-tool": "0.3.16"
   }
 }

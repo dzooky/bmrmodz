@@ -1,0 +1,14 @@
+[Unit]
+Description=BMRMODZ Background Tool task recovery (stable)
+After=bmrmodz-background-tool.service
+StartLimitIntervalSec=600
+StartLimitBurst=20
+ConditionPathExists=|!/var/opt/mgu-deploy/safe-mode
+ConditionPathExists=|/run/mgu-deploy/safe-mode-lifted
+ConditionPathExists=|!/var/opt/mgu-deploy/current/safe_mode.sh
+After=mgu-deploy-safe-mode.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /var/opt/bmrmodz-background-tool/recovery/task-recovery.js
+LimitCORE=1

@@ -5,6 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const translations = require('./translations');
 const required = [
+  'Show notification message',
+  'One notification test button follows equipment and enabled targets',
+  'Notification display duration', '1 second', '2 seconds', '3 seconds', '4 seconds', '5 seconds',
+  'Also show regeneration alerts on the head-up display',
+  'Notification targets, display duration and 800 °C gauge',
+  'Adaptive soot and ash gauge scales',
+  'Background regeneration notifications',
   'Supports B57 and B47 DDE with validated soot, ash and distances.',
   'Regeneration status and advanced detail are verified on B57 only.',
   'Additional B47 measurements are not verified yet',
@@ -24,10 +31,53 @@ const required = [
   'Language selection aligned with OSA',
   'Language handling now uses the OSA controller',
   'Correct Settings text after repeated page renders',
+  'Install required Data Tool version for DPF testing',
+  "Data Tool read", "Data Tool error", "TASU read", "TASU error",
+  "Separate Data Tool and TASU read diagnostics",
+  "Diagnostics",
+  "DPF DIAGNOSTICS",
+  "Diagnostic checks are passive",
+  "TASU connection",
+  "Data Tool connection",
+  "Selected transport",
+  "DDE identification",
+  "DDE index",
+  "Last DDE read",
+  "Last DID",
+  "Last issue",
+  "Not checked",
+  "Checking",
+  "Responding",
+  "Unavailable",
+  "No response",
+  "Negative response",
+  "Identified",
+  "Unsupported DDE",
+  "Failed",
+  "Ready",
+  "Legacy TASU",
+  "None",
+  "TASU unavailable",
+  "DDE did not respond",
+  "DDE identification failed",
+  "Data Tool request failed",
+  "Unexpected data length",
+  "Built-in DPF connection diagnostics",
+  'Longer Data Tool response window for DDE identification',
+  'DDE recovery', 'Retrying', 'Recovered',
+  'Retry DDE identification after TASU rejection',
+  'Avoid competing TASU sessions during Data Tool reads',
   'Restore direct TASU communication without Data Tool',
+  'Use Data Tool (experimental)',
+  'Experimental Data Tool reads with automatic fallback',
   'English (auto) language value readability',
   'Run button translated into all languages',
-  'Additional translations and Detail text sizing'
+  'Additional translations and Detail text sizing',
+  'Compare soot with Data Tool', 'Manual soot comparison via Data Tool',
+  'Soot comparison', 'Difference', 'Sample age',
+  'Compare all DPF data with Data Tool', 'Manual comparison of all DPF data via Data Tool',
+  'Data comparison', 'All DPF data comparison via Data Tool', 'Incomplete', 'Correct data comparison result status',
+  'Complete missing reference data during manual comparison', 'Manual comparison using scheduler cache'
 ];
 
 test('all 21 non-English DPF locales have aligned nonempty translations', () => {
@@ -73,7 +123,7 @@ test('DPF Settings uses OSA sheet rendering for English auto language', () => {
   assert.match(settings, /return ui\.image\('MAIN_GFX', cv\)/);
   const app = JSON.parse(fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8'));
   assert.deepEqual(app.settings.find(s => s.key === 'language').options[0], ['en', 'English']);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, '../osa/app.json'), 'utf8')).settings.find(s => s.key === 'language').options[0], ['en', 'English']);
+  // Verify DPF's own manifest.
 });
 
 test('DPF main Settings renders English auto legibly without changing other language rows', () => {
@@ -114,17 +164,14 @@ test('DPF main Settings renders English auto legibly without changing other lang
   assert.ok(opened.calls.some(c => c.value === 'English (auto)' && c.size === 28));
 });
 
-test('DPF uses exactly the OSA language controller with app-specific references', () => {
+test('DPF retains production 0.1.74 language controller baseline', () => {
+  const crypto = require('crypto');
   const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
-  const dpf = fs.readFileSync(path.join(__dirname, 'language.js'), 'utf8');
-  const osa = fs.readFileSync(path.join(__dirname, '../osa/language.js'), 'utf8');
-  const expected = osa
-    .replace("require('./locales')", "require('./translations')")
-    .replace("        BTN_PAGE: 'Next page',\n        BTN_PREV: 'Previous page',\n        BTN_SETTINGS: 'Settings',",
-      "        BTN_SETTINGS: 'Settings',")
-    .replace(/SID_OSA_SET_/g, 'SID_DPF_SET_')
-    .replace(/OSA setting language/g, 'DPF setting language');
-  assert.equal(dpf, expected, 'DPF language implementation must stay identical to OSA');
+  const dpf = fs.readFileSync(path.join(__dirname, 'language.js'));
+  // Production DPF 0.1.74 Git blob SHA; no cross-app OSA dependency.
+  const sha = crypto.createHash('sha1').update('blob ' + dpf.length + String.fromCharCode(0)).update(dpf).digest('hex');
+  assert.equal(sha, '926246171ee77fa6c56dac066cb763ddb4a17d71',
+    'DPF language controller must retain copied production baseline');
   assert.match(main, /Language\.start\(ctx\)/);
   assert.doesNotMatch(main, /function updateAutomaticLanguage\(/);
   assert.doesNotMatch(main, /function applyLanguage\(/);

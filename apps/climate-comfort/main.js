@@ -2,23 +2,19 @@
 
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
-const Car = require('./kit/car');
 const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const CarEquipment = require('./kit/car-equipment');
 const { CODES: EQUIPMENT_CODES, fromResults: equipmentFromResults } = require('./equipment');
-const createSeatTemperatureReader = require('./seat-temperature');
+const managedTemperature = require('./managed-temperature');
+const climateStatus = require('./climate-status');
+const climateRegistration = require('./climate-registration');
 const { renderAbout, maxScroll: maxAboutScroll } = require('./about');
 const renderSeats = require('./seats');
-const createIhkaTest = require('./ihka-test');
-const createWheelTest = require('./wheel-test');
 const renderSteering = require('./steering');
 const createSettingsPage = require('./settings');
 const selectTemperature = require('./temperature-source');
-const createAutomation = require('./automation');
-const getActivationState = require('./activation-state');
-const applyTestThresholds = require('./test-thresholds');
-const createDiagnosticQueue = require('./diagnostic-queue');
 const bmwServices = require('./bmw-services');
+const steeringSide = require('./steering-side');
 
 const NOTICE = [
     'This application is still in development phase and not ready for public use.',
@@ -64,63 +60,29 @@ function renderEquipment(cv, theme, equipment, rows, voStatus) {
 mgu.run({
     start(ctx) {
         ctx.hideButton('BTN_SETTINGS');
-        applyTestThresholds(ctx.settings, ctx.spec.config.garageThresholdTest === true);
+        if (!ctx.isPreview) climateRegistration.create(ctx);
         const settingsPage = createSettingsPage(ctx.settings);
         const rows = ctx.spec.config.previewEquipment;
         const link = ctx.isPreview ? null : new ReadOnlyDiag(ctx.signals, ctx.log);
         let equipment = {};
-        const enqueueDiagnostic = createDiagnosticQueue();
-        const wheelTest = createWheelTest(ctx, enqueueDiagnostic);
-        const readFootwellTemperatures = link ? createSeatTemperatureReader(link, ctx.log) : null;
+        const temperatures = managedTemperature.create();
         const seatTemperatures = {};
-        let footwellReadAt = 0;
+        const temperatureSnapshot = () => temperatures.data();
         let footwellAvailable = false;
+        let driverSide = 'unknown';
         const temperatureFor = position => {
-            const readings = Object.assign({}, seatTemperatures);
-            if (Date.now() - footwellReadAt > 15000) {
-                for (const key of ['frontLeft', 'frontRight', 'rearLeft', 'rearRight']) readings[key] = null;
-            }
-            return selectTemperature(ctx.settings, equipment, readings, position);
+            return selectTemperature(ctx.settings, equipment, temperatureSnapshot(), position,
+                driverSide === 'right' ? 'right' : 'left');
         };
-        if (link) {
-            ctx.signals.watch('de.bmw.infrastructure.EnvironmentalInformation', '1', {
-                ExteriorTemperature: value => {
-                    const raw = value && value.temperatureExterior;
-                    seatTemperatures.outside = Number.isInteger(raw) && raw >= 0 && raw < 255
-                        ? raw * 0.5 - 40 : null;
-                },
-            }, ctx.log).then(sub => {
-                if (sub.error) {
-                    seatTemperatures.outside = null;
-                    ctx.log.warn('Climate Comfort outside temperature: ' + sub.error);
-                }
-            }).catch(error => {
-                seatTemperatures.outside = null;
-                ctx.log.warn('Climate Comfort outside temperature: ' + error.message);
-            });
-        }
-        let temperatureReading = false;
-        let nextTemperatureRead = 0;
-        const car = link ? new Car(ctx, ['rpm']) : null;
-        const allowEngineOffTest = ctx.spec.config.allowEngineOffTest === true;
-        const activationState = () => ctx.settings.get('appEnabled') !== true ? false : car
-            ? getActivationState(car.data(), allowEngineOffTest, car.lastCar, Date.now(),
-                footwellAvailable && Date.now() - footwellReadAt <= 15000) : null;
-        const activationReady = () => activationState() === true;
-        const ihkaTest = createIhkaTest(ctx, activationReady, enqueueDiagnostic);
-        const automation = createAutomation(ctx.settings, temperatureFor, activationState, ihkaTest, wheelTest, ctx.log);
-        ctx.settings.onChange(key => {
-            if (key !== 'appEnabled') return;
-            automation.stop();
-            ihkaTest.resetBeltChecks();
-            nextTemperatureRead = 0;
-            if (ctx.settings.get('appEnabled') === true && link) link.wake(0x78);
-        });
         let tabs = [];
         let page = 'Info';
+        let backgroundStatus = 'Waiting for Background Tool', nextStatus = 0;
         let servicesReport = null;
         let servicesScroll = 0;
         let servicesSelection = null;
+        let steeringReport = null;
+        let steeringScroll = 0;
+        let steeringBusy = false;
         let aboutScroll = 0;
         let voStatus = ctx.isPreview ? 'Preview equipment' : 'Checking Car Equipment...';
         let equipmentChecking = false;
@@ -138,8 +100,14 @@ mgu.run({
                         throw new Error(refreshed && refreshed.error || 'Vehicle order unavailable');
                     }
                 }
-                const result = await CarEquipment.check(EQUIPMENT_CODES, { timeout: 15000 });
+                const sideCodes = Array.from(steeringSide.NATIONAL_SIDE.keys());
+                const result = await CarEquipment.check(EQUIPMENT_CODES.concat(sideCodes), { timeout: 15000 });
                 equipment = equipmentFromResults(result.results);
+                const side = steeringSide.sideFromResults(result.results);
+                if (side.side !== 'unknown' && side.side !== driverSide) {
+                    ctx.log.info('Climate Comfort steering side: ' + side.side + ' (national version ' + side.code + ')');
+                }
+                driverSide = side.side;
                 const confirmed = EQUIPMENT_CODES.every(code => result.results &&
                     (result.results[code] === true || result.results[code] === false));
                 if (result.ok && confirmed) {
@@ -158,23 +126,6 @@ mgu.run({
             }
         }
 
-        async function refreshSeatTemperatures() {
-            if (ctx.settings.get('appEnabled') !== true || !readFootwellTemperatures || temperatureReading || Date.now() < nextTemperatureRead) return;
-            temperatureReading = true;
-            try {
-                await enqueueDiagnostic(async () => {
-                    if (ctx.settings.get('appEnabled') !== true) return;
-                    const temperatures = await readFootwellTemperatures();
-                    Object.assign(seatTemperatures, temperatures);
-                    footwellReadAt = Date.now();
-                    footwellAvailable = temperatures.available === true;
-                });
-            } finally {
-                temperatureReading = false;
-                nextTemperatureRead = Date.now() + 5000;
-            }
-        }
-
         function reloadEquipment() {
             if (ctx.isPreview || equipmentChecking) return;
             return detectEquipment(true);
@@ -187,11 +138,37 @@ mgu.run({
             page = 'BMW services';
         }
 
+        async function runSteeringTest() {
+            if (steeringBusy) return;
+            page = 'Steering test';
+            steeringScroll = 0;
+            if (!link) {
+                steeringReport = { ok: false, lines: ['Diagnostics are not available in preview.'] };
+                return;
+            }
+            steeringBusy = true;
+            steeringReport = { ok: false, lines: ['Reading the gateway...'] };
+            try {
+                steeringReport = await steeringSide.read(link, ctx.log);
+            } catch (error) {
+                steeringReport = { ok: false, lines: ['Read failed: ' + String(error.message || error)] };
+                ctx.log.warn('Climate Comfort steering side test: ' + String(error.message || error));
+            } finally {
+                steeringBusy = false;
+            }
+        }
+
         ctx.onScroll(delta => {
             if (page === 'BMW services' && servicesReport) {
                 const next = Math.max(0, Math.min(bmwServices.maxScroll(servicesReport, servicesSelection), servicesScroll + delta));
                 if (next === servicesScroll) return false;
                 servicesScroll = next;
+                return true;
+            }
+            if (page === 'Steering test' && steeringReport) {
+                const next = Math.max(0, Math.min(steeringSide.maxScroll(steeringReport), steeringScroll + delta));
+                if (next === steeringScroll) return false;
+                steeringScroll = next;
                 return true;
             }
             if (page !== 'About') return false;
@@ -205,27 +182,39 @@ mgu.run({
             if (tabs[index] && page !== tabs[index]) {
                 settingsPage.close();
                 page = tabs[index];
-                nextTemperatureRead = 0;
                 if (link && (page === 'Front' || page === 'Rear')) link.wake(0x78);
             }
         });
 
+        ctx.ui.onVisible((name, visible) => {
+            if (name === 'MAIN') {
+                temperatures.setVisible(visible);
+            }
+        });
+        temperatures.setVisible(ctx.ui.isVisible('MAIN'));
+        const temperatureTimer = setInterval(() => temperatures.poll(), 250);
+        if (temperatureTimer.unref) temperatureTimer.unref();
+        temperatures.poll();
+
         ctx.loop('MAIN', 4, () => {
-            wheelTest.tick();
             detectEquipment().catch(error => ctx.log.warn('Climate Comfort Car Equipment poll: ' + error));
-            refreshSeatTemperatures();
+            // The managed temperature client polls independently of UI rendering.
             if (ctx.isPreview) {
                 rows.forEach(({ key }) => { equipment[key] = ctx.settings.get(key) === true; });
             }
-            if (link) automation.tick(equipment);
             tabs = equipmentTabs(equipment);
-            if (!tabs.includes(page) && page !== 'BMW services') page = 'My Car';
+            if (!tabs.includes(page) && page !== 'BMW services' && page !== 'Steering test') page = 'My Car';
             const theme = ctx.theme();
             const cv = ctx.canvas(1600, 520).clear(theme.bg);
             G.panel(cv, theme, 24, 44, 1552, 468, null);
 
             const gpu = ctx.display && ctx.display.gpu;
             if (page === 'Info') {
+                if (!ctx.isPreview && Date.now() >= nextStatus) {
+                    nextStatus = Date.now() + 2000;
+                    climateStatus.poll(label => { backgroundStatus = label; });
+                }
+                if (!ctx.isPreview) cv.text(backgroundStatus, 800, 392, 24, theme.dim, { align: 'center' });
                 NOTICE.forEach((line, index) => {
                     cv.text(line, 800, 218 + index * 42, 30, theme.text, { align: 'center' });
                 });
@@ -251,6 +240,9 @@ mgu.run({
                 }
             } else if (page === 'My Car') {
                 renderEquipment(cv, theme, equipment, rows, voStatus);
+                cv.roundRect(640, 471, 280, 40, 10, '#ffffff19');
+                cv.text(steeringBusy ? 'Reading...' : 'Steering test', 780, 497, 19, theme.text, { align: 'center' });
+                if (!steeringBusy) cv.target(640, 471, 280, 40, runSteeringTest, 'steering-side-test', 10);
                 cv.roundRect(940, 471, 280, 40, 10, '#ffffff19');
                 cv.text('BMW services test', 1080, 497, 19, theme.text, { align: 'center' });
                 cv.target(940, 471, 280, 40, scanBmwServices, 'bmw-services-test', 10);
@@ -260,13 +252,19 @@ mgu.run({
                     cv.text('Reload equipment', 1367, 497, 19, busy ? theme.dim : theme.text, { align: 'center' });
                     if (!busy) cv.target(1245, 471, 245, 40, reloadEquipment, 'reload-equipment');
                 }
+            } else if (page === 'Steering test') {
+                steeringSide.render(cv, theme, steeringReport, steeringScroll);
             } else if (page === 'Settings') {
                 settingsPage.render(cv, theme, equipment);
             } else if (page === 'About') {
                 renderAbout(cv, theme, aboutScroll);
             }
 
-            G.frame(cv, theme, tabs, tabs.indexOf(page === 'BMW services' ? 'My Car' : page), []);
+            // The display's tab dispatcher needs the same page list as G.frame,
+            // including when the native header (cv.chrome) is not active.
+            const selectedTab = tabs.indexOf(page === 'BMW services' || page === 'Steering test' ? 'My Car' : page);
+            cv.tabInfo = { tabs: tabs.slice(), sel: selectedTab, badges: [] };
+            G.frame(cv, theme, tabs, selectedTab, []);
             return ctx.ui.image('MAIN_GFX', cv);
         });
     },

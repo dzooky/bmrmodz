@@ -3,20 +3,19 @@
 /**
  * Oil Service Assistant
  *
- * Engine oil temperature comes from BMW's native CDS vehicle signal.
- * Transmission oil temperature is read from the verified EGS variant using
- * the shared read-only diagnostic transport.
+ * All live vehicle values are supplied by the shared Data Tool.
  */
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
-const Car = require('./kit/car');
+const managedData = require('./managed-data');
 const Language = require('./language');
 const { t: translate } = require('./kit/i18n');
 const { withAlpha } = require('./kit/canvas');
-const TransmissionReader = require('./transmission');
 const CarEquipment = require('./kit/car-equipment');
 const createSettingsCanvas = require('./kit/settings-canvas');
 const oilNotification = require('./oil-notification');
+const notificationConfig = require('./notification-config');
+const { interpretEquipment } = require('./equipment');
 const fs = require('fs');
 const path = require('path');
 const { decode: decodePng } = require('./png');
@@ -29,11 +28,26 @@ mgu.run({
         const { ui, log } = ctx;
         ctx.hideButton('BTN_SETTINGS');
         const settingsCanvas = createSettingsCanvas(ctx.settings, ctx.spec.version, () => switchPage(0));
+        const release = ctx.isPreview ? null : {
+            version: ctx.spec.version,
+            existing: fs.existsSync(ctx.settings.file) || fs.existsSync(path.join(ctx.dataDir, 'osa-warmup-history.json')),
+        };
+        const notices = require('./notices').start(ctx.settings, release);
         const getLanguage = Language.start(ctx);
         let page = 0;
         // Cluster output is disabled until VO confirms 6WB or Live Cockpit Professional (6U3).
         // Never overwrite the user's notification preference when equipment is unresolved.
-        ctx.settings.values.cluster6wbAvailable = false;
+        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'hudTestAvailable', 'notificationTestAvailable']) {
+            if (ctx.settings.get(key) !== false) ctx.settings.set(key, false);
+        }
+        // Keep the derived test-button and duration visibility in sync with the equipment state,
+        // including equipment values changed by the PC emulator panel while the app is running.
+        ctx.settings.onChange(() => {
+            const available = ctx.settings.get('cluster6wbAvailable') === true ||
+                ctx.settings.get('hudTestAvailable') === true;
+            if (ctx.settings.get('notificationTestAvailable') !== available)
+                ctx.settings.set('notificationTestAvailable', available);
+        });
         let equipmentChecking = false;
         let equipmentCheckedAt = 0;
         let equipmentRetry = null;
@@ -57,20 +71,28 @@ mgu.run({
                         log.warn('OSA Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
                 }
                 // Only a cache check. The shared tool owns all gateway reads and retries.
-                const checked = await CarEquipment.check(['6WB', '6U3'], { timeout: 12000 });
-                const sixWb = checked.results['6WB'];
-                const sixU3 = checked.results['6U3'];
-                const supported = sixWb === true || sixU3 === true;
-                const confirmed = [sixWb, sixU3].every(value => value === true || value === false);
-                if (ctx.settings.values.cluster6wbAvailable !== supported)
-                    ctx.settings.set('cluster6wbAvailable', supported);
-                log.info('OSA Car Equipment VO: 6WB=' + sixWb + ', 6U3=' + sixU3);
-                if (!confirmed) scheduleEquipmentCheck();
+                const checked = await CarEquipment.check(['6WB', '6U3', '610', '6BA'], { timeout: 12000 });
+                const equipment = interpretEquipment(checked.results);
+                if (ctx.settings.values.cluster6wbAvailable !== equipment.supported)
+                    ctx.settings.set('cluster6wbAvailable', equipment.supported);
+                if (ctx.settings.values.hudAvailable !== equipment.hudAvailable)
+                    ctx.settings.set('hudAvailable', equipment.hudAvailable);
+                if (ctx.settings.values.hudTestAvailable !== equipment.hudTestAvailable)
+                    ctx.settings.set('hudTestAvailable', equipment.hudTestAvailable);
+                if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
+                    ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
+                log.info('OSA Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
+                    ', 610=' + equipment.hud + ', 6BA=' + equipment.hud6ba);
+                if (!equipment.confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
                 return reloadOk;
             } catch (error) {
                 if (ctx.settings.values.cluster6wbAvailable !== false)
                     ctx.settings.set('cluster6wbAvailable', false);
+                if (ctx.settings.values.hudTestAvailable !== false)
+                    ctx.settings.set('hudTestAvailable', false);
+                if (ctx.settings.values.notificationTestAvailable !== false)
+                    ctx.settings.set('notificationTestAvailable', false);
                 log.warn('OSA Car Equipment 6WB: ' + String(error && error.message || error));
                 scheduleEquipmentCheck();
                 return false;
@@ -194,6 +216,19 @@ mgu.run({
 
             const newsX = 1120;
             const milestones = [
+                ['0.2.78', 'Oil notification re-arms after engine cooling'],
+                ['0.2.77', 'One notification test button follows equipment and enabled targets'],
+                ['0.2.76', 'Show notification message requires an available target'],
+                ['0.2.75', 'HUD test button requires 6BA'],
+                ['0.2.74', 'Notification targets and display duration'],
+                ['0.2.73', 'HUD oil notification'],
+                ['0.2.72', 'Oil test message drawn by Notification Tool'],
+                ['0.2.71', 'Engine data connection diagnostics'],
+                ['0.2.70', 'Welcome on first launch and notices after important updates'],
+                ['0.2.70', 'Gauge titles follow the selected language'],
+                ['0.2.66', 'Oil temperature notification at every engine start'],
+                ['0.2.65', 'Background oil temperature notifications'],
+                ['0.2.64', 'Data Tool integration'],
                 ['0.2.63', 'Reliable oil temperature reached notification'],
                 ['0.2.61', 'Changed cluster notification preview from toggle to Run action'],
                 ['0.2.60', 'Migrated KOMBI oil notifications to the shared Notification Tool'],
@@ -285,7 +320,7 @@ mgu.run({
         let atfCoolSession = pendingCool;
         const updateAtfHistory = (d) => {
             const running = G.isNum(d.rpm) ? d.rpm >= ENGINE_RUNNING_RPM : null;
-            const atf = transmission.fresh ? transmission.temp : null;
+            const atf = d.atf;
             const now = Date.now();
             if (running === null) return;
             if (running) {
@@ -296,7 +331,7 @@ mgu.run({
                     saveHistory();
                 }
                 if (!atfWarmSession && G.isNum(atf) && atf < 30) {
-                    atfWarmSession = { start: mono(), startTemp: atf, outside: G.isNum(outsideTemp) ? outsideTemp : null };
+                    atfWarmSession = { start: mono(), startTemp: atf, outside: G.isNum(d.outside) ? d.outside : null };
                 }
                 if (atfWarmSession && G.isNum(atf) && atf >= 30) {
                     atfHistory.push({ kind: 'atf-warm', at: now, outside: atfWarmSession.outside,
@@ -356,10 +391,10 @@ mgu.run({
                 // Without this guard the next render dereferences warmSession=null.
                 if (sessionDone) return;
                 if (!warmSession) {
-                    if (!G.isNum(d.oil) || !G.isNum(d.coolant) || !G.isNum(outsideTemp)) return;
-                    warmSession = { start: now, outside: outsideTemp, oilStart: d.oil, coolantStart: d.coolant,
+                    if (!G.isNum(d.oil) || !G.isNum(d.coolant) || !G.isNum(d.outside)) return;
+                    warmSession = { start: now, outside: d.outside, oilStart: d.oil, coolantStart: d.coolant,
                         oilTarget, coolantTarget, oilAt: null, coolantAt: null };
-                    currentStart = { outside: outsideTemp, oilStart: d.oil, coolantStart: d.coolant };
+                    currentStart = { outside: d.outside, oilStart: d.oil, coolantStart: d.coolant };
                 }
                 if (warmSession.oilAt === null && G.isNum(d.oil) && d.oil >= warmSession.oilTarget) warmSession.oilAt = (now - warmSession.start) / 60000;
                 if (warmSession.coolantAt === null && G.isNum(d.coolant) && d.coolant >= warmSession.coolantTarget) warmSession.coolantAt = (now - warmSession.start) / 60000;
@@ -380,36 +415,44 @@ mgu.run({
             }
         };
         const mono = () => { const h = process.hrtime(); return h[0] * 1000 + h[1] / 1e6; };
-        const car = new Car(ctx, ['rpm', 'speed', 'temps']);
+        const car = managedData.create({onStatus: (scope, status) => {
+            const message = 'OSA Data Tool ' + scope + ': ' + status;
+            if (status === 'ready') log.info(message);
+            else log.warn(message);
+        }});
         const oilWarmTarget = () => Number(ctx.settings.get('warmOil')) || 80;
+        const notificationTargets = () => notificationConfig.selectTargets({
+            cluster: ctx.settings.get('oilCluster') === true,
+            hud: ctx.settings.get('oilHud') === true
+        });
+        const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
+        const notificationDurationMs = () => notificationConfig.durationMs(notificationDurationSeconds());
+        const previewTargets = () => notificationConfig.selectPreviewTargets({
+            cluster: ctx.settings.get('oilCluster') === true,
+            hud: ctx.settings.get('oilHud') === true
+        }, {
+            cluster: ctx.settings.values.cluster6wbAvailable === true,
+            hud: ctx.settings.values.hudAvailable === true || ctx.settings.values.hudTestAvailable === true
+        });
         // Preview is a user-requested display sample; no oil temperature or DDE is needed.
         ctx.settings.onAction('clusterBcTest', () => {
-            // Manual preview is independent of live engine temperature.
-            oilNotification.show(log, getLanguage(), oilWarmTarget(), 'preview');
-        });
-        // The warm-up state machine runs only with output enabled and available data.
-        // The tool handles rendering without waiting for an OSA-owned renderer socket.
-        oilNotification.start(log, () => {
-            const { demo, oil } = car.data();
-            return {
-                enabled: !demo && ctx.settings.get('oilCluster') === true,
-                demo,
-                oil: G.isNum(oil) ? oil : null,
-                target: oilWarmTarget()
-            };
-        }, getLanguage);
-        const transmission = new TransmissionReader(ctx);
-        let outsideTemp = null;
-        ctx.signals.watch('de.bmw.infrastructure.EnvironmentalInformation', '1', {
-            ExteriorTemperature: (v) => {
-                const raw = v && v.temperatureExterior;
-                outsideTemp = typeof raw === 'number' && isFinite(raw) && raw !== 255
-                    ? raw * 0.5 - 40 : null;
+            const targets = previewTargets();
+            if (!targets.length) {
+                log.info('OSA notification preview: no enabled available target');
+                return;
             }
-        }, log).then((sub) => {
-            if (sub.error) log.warn('OSA outside temperature: ' + sub.error);
+            // Manual preview is independent of live engine temperature.
+            oilNotification.show(log, getLanguage(), oilWarmTarget(), 'preview', targets, notificationDurationMs());
         });
-
+        const background = require('./background-registration');
+        background.start(log, () => ({
+            enabled: ctx.settings.get('oilCluster') === true || ctx.settings.get('oilHud') === true,
+            equipment: ctx.settings.values.cluster6wbAvailable === true || ctx.settings.values.hudAvailable === true,
+            targets: notificationTargets(),
+            durationSeconds: notificationDurationSeconds(),
+            target: oilWarmTarget(),
+            language: getLanguage()
+        }), ctx.settings);
         const hist = [];
         let lastHist = 0;
         // Keep the calculated heating rate stable between samples. The display
@@ -507,7 +550,7 @@ mgu.run({
                 // Engine page keeps BOTH Warm-Up temperature gauges:
                 // engine oil and engine coolant. Transmission page is oil-only.
                 G.segBar(cv, t, 24, 44, 880, 250, {
-                    label: 'Engine oil',
+                    label: translate('Engine oil'),
                     value: oil,
                     unit: '°C',
                     decimals: 0,
@@ -523,7 +566,7 @@ mgu.run({
                     limit: 120
                 });
                 G.segBar(cv, t, 24, 311, 880, 200, {
-                    label: 'Coolant',
+                    label: translate('Coolant'),
                     value: G.isNum(d.coolant) ? d.coolant : null,
                     unit: '°C',
                     decimals: 0,
@@ -546,23 +589,22 @@ mgu.run({
                     align: 'center', font: 'bold', spacing: 2
                 });
                 cv.text('OUTSIDE TEMPERATURE', 952, 170, 22, t.dim, { font: 'bold', spacing: 1.5 });
-                const outsideText = G.isNum(outsideTemp) ? ((outsideTemp > 0 ? '+' : '') + outsideTemp.toFixed(1)) : '--';
-                cv.text(outsideText, 952, 225, 42, G.isNum(outsideTemp) ? t.text : t.dim, { font: 'num' });
+                const outsideText = G.isNum(d.outside) ? ((d.outside > 0 ? '+' : '') + d.outside.toFixed(1)) : '--';
+                cv.text(outsideText, 952, 225, 42, G.isNum(d.outside) ? t.text : t.dim, { font: 'num' });
                 cv.text('°C', 1045, 225, 25, t.dim);
                 etaRow(cv, t, 270, 'OIL READY IN', eta('oil', d.oil, oilTarget, d), oilTarget, historical ? historical.oil : null);
                 etaRow(cv, t, 370, 'COOLANT READY IN', eta('coolant', d.coolant, coolantTarget, d), coolantTarget, historical ? historical.coolant : null);
-                cv.text('BMW native vehicle signals · CDS / EnvironmentalInformation', 952, 475, 17, t.dim);
+                cv.text('Data Tool', 952, 475, 17, t.dim);
             } else if (page === 1) {
-                const live = transmission.fresh;
-                const value = live ? transmission.temp : null;
-                const status = live ? 'LIVE' :
-                    transmission.statusText === 'LIVE' ? 'LINK STALE' : transmission.statusText.replace('IDENTIFIED · 0F25D0', translate('Identified') + ' · 0F25D0');
+                const live = G.isNum(d.atf);
+                const value = live ? d.atf : null;
+                const status = live ? 'LIVE' : 'WAITING FOR DATA';
                 const statusColor = live ? t.ok : t.dim;
 
                 // Match the Engine oil page layout; only the data source and
                 // transmission-specific temperature zones differ.
                 G.segBar(cv, t, 24, 44, 880, 225, {
-                    label: 'Oil',
+                    label: translate('Oil'),
                     value,
                     unit: '°C',
                     decimals: 0,
@@ -612,7 +654,7 @@ mgu.run({
                     cv.text('HEAT <30°C  ·  COOL >40°C + ENGINE OFF', 952, 385, 20, t.dim);
                 }
                 cv.text('One service mode at a time · HEAT / COOL', 952, 445, 18, t.dim);
-                if (transmission.error) fitText(cv, transmission.error, 952, 475, 17, t.warn, 590);
+                cv.text('Data Tool', 952, 475, 17, t.dim);
             } else if (page === 2) {
                 G.panel(cv, t, 24, 44, 1552, 468, null);
                 const statsHistory = history.filter((x) => x.oilTarget === oilTarget && x.coolantTarget === coolantTarget);
@@ -651,10 +693,12 @@ mgu.run({
                 cv.tabInfo = null;
                 G.frame(cv, t, tabs, page, []);
             }
+            notices.draw(cv, t, render);
             return ui.image('MAIN_GFX', cv);
         }
 
         ctx.onScroll(delta => {
+            if (notices.active()) return false;
             if (page === 3) return settingsCanvas.scroll(delta);
             if (page !== 4) return false;
             const next = Math.max(0, Math.min(maxAboutScroll, aboutScroll + delta));
@@ -664,12 +708,18 @@ mgu.run({
         });
 
         const switchPage = (next) => {
+            if (notices.active()) return;
             page = (next + 5) % 5;
 
             return render();
         };
 
         function pageBy(direction) {
+            if (notices.active()) {
+                if (direction > 0) notices.next();
+                else notices.previous();
+                return render();
+            }
             return switchPage(page + direction);
         }
         ui.onClick('BTN_PAGE', () => pageBy(1));
@@ -680,10 +730,12 @@ mgu.run({
 
         ui.onVisible((name, on) => {
             if (name === 'MAIN' && on) refreshClusterEquipment().catch(error => log.warn('OSA Car Equipment: ' + error));
-            if (name === 'MAIN') transmission.setVisible(on);
+            if (name === 'MAIN') car.setVisible(on);
         });
-        transmission.setVisible(ui.isVisible('MAIN'));
-        transmission.init().catch((e) => log.warn('OSA diagnostic link: ' + e));
+        car.setVisible(ui.isVisible('MAIN'));
+        const dataTimer = setInterval(() => car.poll(), 250);
+        dataTimer.unref();
+        car.poll();
 
         ctx.loop('MAIN', 4, render);
         render()

@@ -1,0 +1,27 @@
+'use strict';
+const assert = require('assert');
+const gauge = require('./temperature-gauge');
+
+assert.strictEqual(gauge.TEMP_MAX, 800);
+const config = gauge.gauge(700, 'TEMP');
+assert.strictEqual(config.value, 700);
+assert.strictEqual(config.label, 'TEMP');
+assert.strictEqual(config.unit, '°C');
+assert.strictEqual(config.min, 0);
+assert.strictEqual(config.max, 800);
+assert.strictEqual(config.step, 50);
+assert.strictEqual(config.limit, 800);
+assert.strictEqual(config.ramp, 'hot');
+assert.strictEqual(config.zones, undefined, 'No fixed coloured zone band, matching the other Overview gauges');
+assert.deepStrictEqual(config.scale, { every: 200 });
+assert.strictEqual(gauge.gauge(null).label, 'TEMP BEFORE DPF');
+assert.strictEqual(gauge.position(0), 0);
+assert.strictEqual(gauge.position(600), 0.75);
+assert.strictEqual(gauge.position(700), 0.875);
+assert.strictEqual(gauge.position(800), 1);
+assert.strictEqual(gauge.position(900), 1, 'Values above the scale clamp visually at the top');
+assert.strictEqual(gauge.position(null), null);
+const main = require('fs').readFileSync(__dirname + '/main.js', 'utf8');
+assert.ok(main.includes("temperatureGauge.gauge(dpfTemp, translate('TEMP BEFORE DPF'))"));
+assert.ok(!/max:\s*600/.test(main), 'Old 600 °C gauge limit must be gone');
+console.log('DPF temperature gauge 0–800 °C and over-600 mapping passed');
