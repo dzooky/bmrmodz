@@ -9,6 +9,14 @@ const BOTTOM = 512;
 const RELEASE_START = 105;
 const RELEASE_STEP = 22;
 const RELEASES = [
+    ['0.1.73', 'Read the steering wheel inside temperature from the driver side sensor.'],
+    ['0.1.72', 'Show the steering side from the vehicle order national version in the steering test.'],
+    ['0.1.71', 'Open the diagnostic link before the steering side test and show why it is unavailable.'],
+    ['0.1.70', 'Add a read-only steering side test on My Car: vehicle order and vehicle profile.'],
+    ['0.1.69', 'Require the Data Provider native bridge for installation.'],
+    ['0.1.68', 'Send settings to Background Tool when Climate Comfort opens or settings change.'],
+    ['0.1.67', 'Show why Background Tool is waiting on the Info screen.'],
+    ['0.1.66', 'Run Climate Comfort rules in Background Tool after the start of a drive.'],
     ['0.1.61', 'Detect car equipment through the shared Car Equipment HU Tool.'],
     ['', 'Keep unknown options unconfirmed; refresh the vehicle order via My Car.'],
     ['0.1.60', 'Suspend experimental BMW rule reads while investigating a Store crash.'],

@@ -45,7 +45,7 @@ module.exports = function createSettingsPage(settings) {
                 cv.polyline([[1480, cy - direction * 4], [1488, cy + direction * 4],
                     [1496, cy - direction * 4]], 2, theme.dim);
                 cv.target(55, y, 1490, 64, () => { expanded = open ? null : row.key; }, row.id, 12);
-                y += 72;
+                y += 66;
                 if (!open) return;
                 options.forEach(([key, label]) => {
                     const on = key === selected;
@@ -60,6 +60,18 @@ module.exports = function createSettingsPage(settings) {
                 });
             });
             if (!expanded) {
+                const minutes = settings.get('seatBeltCheckMinutes');
+                cv.roundRect(55, y, 1490, 64, 12, '#ffffff12');
+                cv.text('Time to check seatbelt', 80, y + 41, 28, theme.text);
+                for (let value = 1; value <= 5; value++) {
+                    const x = 1060 + (value - 1) * 91;
+                    cv.roundRect(x, y + 10, 78, 44, 10,
+                        value === minutes ? selectionColor : '#ffffff18');
+                    cv.text(value + ' min', x + 39, y + 39, 19, theme.text, { align: 'center' });
+                    cv.target(x, y + 10, 78, 44, () => settings.set('seatBeltCheckMinutes', value),
+                        'seat-belt-minutes-' + value, 12);
+                }
+                y += 72;
                 cv.text('Original BMW climate rules', 80, y + 28, 24, theme.text);
                 cv.text('Not verified', 1488, y + 28, 20, theme.dim, { align: 'right' });
                 cv.roundRect(80, y + 42, 280, 40, 10, '#ffffff08');

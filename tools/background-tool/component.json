@@ -1,0 +1,156 @@
+{
+  "id": "bmrmodz-background-tool",
+  "kind": "tool",
+  "version": "0.3.16",
+  "title": "Background Tool",
+  "description": "Experimental BMRMODZ background rule evaluation service",
+  "optional": true,
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "bmrmodz-data-tool": "0.1.75",
+    "mgu-deploy": "0.7.11",
+    "bmrmodz-notification": "0.3.5"
+  },
+  "files": [
+    {
+      "path": "climate-adapter.js",
+      "from": "climate-adapter.js",
+      "mode": "0644"
+    },
+    {
+      "path": "climate-native-client.js",
+      "from": "climate-native-client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "activation-plan.js",
+      "from": "activation-plan.js",
+      "mode": "0644"
+    },
+    {
+      "path": "climate-registration.js",
+      "from": "climate-registration.js",
+      "mode": "0644"
+    },
+    {
+      "path": "climate-source.js",
+      "from": "climate-source.js",
+      "mode": "0644"
+    },
+    {
+      "path": "climate-runtime.js",
+      "from": "climate-runtime.js",
+      "mode": "0644"
+    },
+    {
+      "path": "engine.js",
+      "from": "engine.js",
+      "mode": "0644"
+    },
+    {
+      "path": "runtime.js",
+      "from": "runtime.js",
+      "mode": "0644"
+    },
+    {
+      "path": "store.js",
+      "from": "store.js",
+      "mode": "0644"
+    },
+    {
+      "path": "service.js",
+      "from": "service.js",
+      "mode": "0644"
+    },
+    {
+      "path": "data-client.js",
+      "from": "data-client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "public-api.js",
+      "from": "public-api.js",
+      "mode": "0644"
+    },
+    {
+      "path": "store-notify-registration.js",
+      "from": "store-notify-registration.js",
+      "mode": "0644"
+    },
+    {
+      "path": "store-notify-test.js",
+      "from": "store-notify-test.js",
+      "mode": "0644"
+    },
+    {
+      "path": "pending-restart-observer.js",
+      "from": "pending-restart-observer.js",
+      "mode": "0644"
+    },
+    {
+      "path": "task-runtime.js",
+      "from": "task-runtime.js",
+      "mode": "0644"
+    },
+    {
+      "path": "store-notify-task-messages.js",
+      "from": "store-notify-task-messages.js",
+      "mode": "0644"
+    },
+    {
+      "path": "task-recovery.js",
+      "from": "task-recovery.js",
+      "mode": "0644"
+    },
+    {
+      "path": "gear-source.js",
+      "from": "gear-source.js",
+      "mode": "0644"
+    },
+    {
+      "path": "restart-executor.js",
+      "from": "restart-executor.js",
+      "mode": "0644"
+    },
+    {
+      "path": "activate.js",
+      "from": "activate.js",
+      "mode": "0644"
+    },
+    {
+      "path": "bmrmodz-background-tool-recovery.service",
+      "from": "bmrmodz-background-tool-recovery.service",
+      "mode": "0644"
+    },
+    {
+      "path": "bmrmodz-background-tool-recovery.timer",
+      "from": "bmrmodz-background-tool-recovery.timer",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "bmrmodz-background-tool.service",
+      "from": "bmrmodz-background-tool.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "bmrmodz-background-tool.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "bmrmodz-background-tool.service"
+  ],
+  "recmgr": [
+    "bmrmodz-background-tool"
+  ],
+  "activate": [
+    "node",
+    "activate.js"
+  ]
+}

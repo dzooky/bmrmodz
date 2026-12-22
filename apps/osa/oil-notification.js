@@ -1,12 +1,14 @@
 'use strict';
 
 // Oil Service Assistant owns the temperature trigger and localized message.
-// The shared Notification Tool alone owns KOMBI rendering and timing.
+// The shared Notification Tool alone owns KOMBI/HUD rendering and timing.
 const notification = require('./kit/notification-tool');
 const { warmupLabel } = require('./cluster-locales');
-const MESSAGE_MS = 4000;
+const notificationConfig = require('./notification-config');
 
-function createWarmupMessage() {
+function createWarmupMessage(getDurationMs) {
+    const windowMs = () => notificationConfig.normalizeDurationMs(
+        typeof getDurationMs === 'function' ? getDurationMs() : getDurationMs);
     let previousTarget = null;
     let armed = false;
     let reachedAt = null;
@@ -16,7 +18,7 @@ function createWarmupMessage() {
             armed = true; // An already warm engine is eligible for an immediate notification.
             reachedAt = null;
         }
-        if (reachedAt !== null && now - reachedAt < MESSAGE_MS) return null;
+        if (reachedAt !== null && now - reachedAt < windowMs()) return null;
         if (temperature <= target - 2) armed = true;
         if (!armed || temperature < target) return null;
         armed = false;
@@ -27,39 +29,63 @@ function createWarmupMessage() {
 
 const MAX_SEND_ATTEMPTS = 5;
 const RETRY_MS = 500;
+let sequence = 0;
 
-function show(log, language, target, kind) {
+function show(log, language, target, kind, display, durationMs) {
+    const requested = display === undefined || display === null ? 'kombi' : display;
+    const targets = notificationConfig.normalizeTargets(requested);
+    if (!targets.length) return Promise.resolve(false);
+    const duration = notificationConfig.normalizeDurationMs(durationMs);
     const segments = [
-        { text: warmupLabel(language) + ' ', color: '#ffffff' },
-        { text: String(target) + ' °C', color: '#ffb547' }
+        { text: warmupLabel(language) + ' ', color: '#ffffff', blinkMs: 0 },
+        { text: String(target) + ' °C', color: '#ffb547', blinkMs: 0 }
     ];
-    async function send() {
+    const baseId = 'osa-' + Date.now() + '-' + (++sequence);
+
+    async function deliver(targetName) {
+        let output = targetName;
         for (let attempt = 1; attempt <= MAX_SEND_ATTEMPTS; attempt++) {
             try {
-                const result = await notification.show('osa', segments,
-                    { durationMs: MESSAGE_MS, blinkMs: 0, repeat: 1, repeatIntervalMs: 0 });
+                // Text is rendered by the Notification Tool so its position and timing
+                // stay identical to automatic background notifications.
+                const result = await notification.request({
+                    api: 1, op: 'showText', target: output, app: 'osa',
+                    id: baseId + '-' + output, durationMs: duration, ttlMs: 15000, segments
+                });
                 if (result && result.ok) {
-                    log.info('OSA Notification Tool accepted ' + kind + ' oil warm-up message (attempt ' + attempt + ')');
+                    log.info('OSA Notification Tool accepted ' + kind + ' oil warm-up message on ' + output +
+                        ' (attempt ' + attempt + ', ' + (result.status || 'queued') + ')');
                     return true;
                 }
-                log.warn('OSA Notification Tool ' + kind + ' attempt ' + attempt + '/' + MAX_SEND_ATTEMPTS + ': ' +
-                    (result && result.error || 'no response'));
+                if (output === 'hud' && result && result.code === 'HUD_UNAVAILABLE') {
+                    if (targets.indexOf('kombi') >= 0) {
+                        log.warn('OSA HUD unavailable; KOMBI was already requested, no duplicate fallback');
+                        return false;
+                    }
+                    // HUD-only mode: no HUD service/socket, keep the alert on the cluster.
+                    output = 'kombi';
+                    log.warn('OSA HUD unavailable, falling back to the cluster');
+                    continue;
+                }
+                log.warn('OSA Notification Tool ' + kind + ' ' + output + ' attempt ' + attempt + '/' + MAX_SEND_ATTEMPTS + ': ' +
+                    (result && (result.error || result.code) || 'no response'));
             } catch (error) {
-                log.warn('OSA Notification Tool ' + kind + ' attempt ' + attempt + '/' + MAX_SEND_ATTEMPTS +
-                    ' send/render failed: ' + String(error && error.message || error));
+                log.warn('OSA Notification Tool ' + kind + ' ' + output + ' attempt ' + attempt + '/' + MAX_SEND_ATTEMPTS +
+                    ' send failed: ' + String(error && error.message || error));
             }
             if (attempt < MAX_SEND_ATTEMPTS)
                 await new Promise(resolve => setTimeout(resolve, RETRY_MS));
         }
-        log.warn('OSA Notification Tool ' + kind + ': delivery exhausted after ' + MAX_SEND_ATTEMPTS + ' attempts');
+        log.warn('OSA Notification Tool ' + kind + ' ' + output + ': delivery exhausted after ' + MAX_SEND_ATTEMPTS + ' attempts');
         return false;
     }
-    return send();
+
+    return Promise.all(targets.map(deliver)).then(results => results.every(Boolean));
 }
 
-function start(log, getSample, getLanguage) {
+function start(log, getSample, getLanguage, getDurationMs) {
     if (process.env.MGU_RENDERD_SOCKET && /mgu-emu-/.test(process.env.MGU_RENDERD_SOCKET)) return;
-    const warmupMessage = createWarmupMessage();
+    const warmupMessage = createWarmupMessage(getDurationMs);
     let pending = null;
     let sending = false;
     let deliveryExhausted = false;
@@ -81,7 +107,8 @@ function start(log, getSample, getLanguage) {
             sending = true;
             const current = pending;
             Promise.resolve()
-                .then(() => show(log, getLanguage(), current, 'automatic'))
+                .then(() => show(log, getLanguage(), current, 'automatic', sample.display,
+                    typeof getDurationMs === 'function' ? getDurationMs() : getDurationMs))
                 .then(success => {
                     if (pending === current) {
                         if (success) pending = null;
@@ -101,4 +128,4 @@ function start(log, getSample, getLanguage) {
     setInterval(poll, 250).unref();
 }
 
-module.exports = { start, show, createWarmupMessage, MESSAGE_MS };
+module.exports = { start, show, createWarmupMessage };

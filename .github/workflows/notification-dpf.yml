@@ -9,7 +9,12 @@ on:
       - 'apps/dpf/regen-message.js'
       - 'apps/dpf/regen-message.test.js'
       - 'apps/dpf/notification-preview.test.js'
+      - 'apps/dpf/notification-config.js'
+      - 'apps/dpf/notification-config.test.js'
+      - 'apps/dpf/background-registration.js'
+      - 'apps/dpf/background-registration.test.js'
       - 'apps/dpf/app.json'
+      - 'apps/dpf/main.js'
       - 'mgu-repo.json'
 jobs:
   test:
@@ -25,6 +30,8 @@ jobs:
           node --check tools/notification/test.js
           node --check kit/runtime/notification-tool.js
           node --check apps/dpf/regen-message.js
+          node --check apps/dpf/notification-config.js
+          node --check apps/dpf/background-registration.js
           node --check apps/dpf/main.js
       - name: Test Notification Tool mock renderer
         run: node tools/notification/test.js
@@ -32,6 +39,8 @@ jobs:
         run: |
           node apps/dpf/regen-message.test.js
           node apps/dpf/notification-preview.test.js
+          node apps/dpf/notification-config.test.js
+          node apps/dpf/background-registration.test.js
       - name: Check package registration, dependency and separation
         run: |
           node - <<'NODE'
@@ -41,10 +50,12 @@ jobs:
           const app=JSON.parse(fs.readFileSync('apps/dpf/app.json'));
           const src=fs.readFileSync('apps/dpf/regen-message.js','utf8');
           assert(repo.tools.some(x=>x.id==='bmrmodz-notification'&&x.path==='tools/notification'));
-          assert.strictEqual(tool.version,'0.1.1');
-          assert.strictEqual(app.version,'0.1.75');
-          assert.strictEqual(app.requires['bmrmodz-notification'],tool.version);
+          assert.strictEqual(tool.version,'0.3.5');
+          assert.strictEqual(app.version,'0.1.117');
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
           assert.strictEqual(app.requires['bmrmodz-car-equipment'],'0.1.5');
+          assert.strictEqual(app.requires['bmrmodz-data-tool'],'0.1.81');
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.16');
           assert(src.includes("require('./kit/notification-tool')"));
           assert(!src.includes('cluster-render'));
           assert(!src.includes("require('./kit/canvas')"));

@@ -1,0 +1,248 @@
+{
+  "id": "app-update-manager",
+  "title": "App Update Manager",
+  "description": "Automatic update management for MGU applications.",
+  "version": "0.2.1",
+  "vendor": "custom",
+  "loggingId": "AUM1",
+  "iconGlyph": "temp",
+  "config": {
+    "customSettings": true,
+    "previewEquipment": [
+      {
+        "key": "previewNoticeScenario",
+        "label": "Pop-up scenario",
+        "hidden": true,
+        "type": "choice",
+        "default": "first",
+        "options": [
+          ["first", "First install"],
+          ["ordinary", "Routine update"]
+        ]
+      }
+    ]
+  },
+  "settingsBeforeLast": true,
+  "settingsTabInStandard": false,
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "App Update Manager",
+      "buttons": []
+    }
+  ],
+  "settings": [
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "en",
+          "English"
+        ],
+        [
+          "de",
+          "Deutsch"
+        ],
+        [
+          "es",
+          "Español"
+        ],
+        [
+          "fr",
+          "Français"
+        ],
+        [
+          "hu",
+          "Magyar"
+        ],
+        [
+          "pl",
+          "Polski"
+        ],
+        [
+          "sk",
+          "Slovenčina"
+        ],
+        [
+          "cs",
+          "Čeština"
+        ],
+        [
+          "it",
+          "Italiano"
+        ],
+        [
+          "ru",
+          "Русский"
+        ],
+        [
+          "da",
+          "Dansk"
+        ],
+        [
+          "el",
+          "Ελληνικά"
+        ],
+        [
+          "zh-CN",
+          "简体中文"
+        ],
+        [
+          "nl",
+          "Nederlands"
+        ],
+        [
+          "nb",
+          "Norsk"
+        ],
+        [
+          "pt",
+          "Português"
+        ],
+        [
+          "ro",
+          "Română"
+        ],
+        [
+          "sl",
+          "Slovenščina"
+        ],
+        [
+          "fi",
+          "Suomi"
+        ],
+        [
+          "sv",
+          "Svenska"
+        ],
+        [
+          "tr",
+          "Türkçe"
+        ],
+        [
+          "uk",
+          "Українська"
+        ]
+      ]
+    },
+    {
+      "key": "notificationDuration",
+      "label": "Notification display duration",
+      "type": "choice",
+      "default": "3",
+      "options": [
+        [
+          "1",
+          "1 second"
+        ],
+        [
+          "2",
+          "2 seconds"
+        ],
+        [
+          "3",
+          "3 seconds"
+        ],
+        [
+          "4",
+          "4 seconds"
+        ],
+        [
+          "5",
+          "5 seconds"
+        ]
+      ],
+      "when": {
+        "notificationTestAvailable": true
+      }
+    },
+    {
+      "key": "cluster6wbAvailable",
+      "label": "6WB or 6U3 cluster detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudAvailable",
+      "label": "Head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudTestAvailable",
+      "label": "6BA head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "notificationTestAvailable",
+      "label": "Notification test target detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "notifyKombi",
+      "label": "KOMBI notifications",
+      "type": "bool",
+      "default": true,
+      "when": {
+        "cluster6wbAvailable": true
+      }
+    },
+    {
+      "key": "notifyHud",
+      "label": "HUD notifications",
+      "type": "bool",
+      "default": true,
+      "when": {
+        "hudAvailable": true
+      }
+    },
+    {
+      "key": "testNotification",
+      "label": "Show notification message",
+      "actionLabel": "Run",
+      "type": "action",
+      "when": {
+        "notificationTestAvailable": true
+      }
+    },
+    {
+      "key": "automaticInstall",
+      "label": "Automatic installation",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "automaticRestart",
+      "label": "Automatic MGU restart",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "automaticInstall": true
+      }
+    }
+  ],
+  "signals": {
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "Automatic iDrive language",
+      "_instances": "HMI_CID",
+      "currentDisplayLanguage": "rs"
+    }
+  },
+  "requires": {
+    "idrive7-renderd": "2.1.19",
+    "mgu-inputgate": "1.2.1",
+    "bmrmodz-car-equipment": "0.1.5",
+    "bmrmodz-background-tool": "0.3.16",
+    "bmrmodz-notification": "0.3.5"
+  }
+}

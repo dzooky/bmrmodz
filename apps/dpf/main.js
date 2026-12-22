@@ -1,25 +1,20 @@
 'use strict';
 
-/**
- * DPF Status
- *
- * Read-only DDE monitor. Identifies DDE 0x12 via physical UDS 22 F1 50.
- * Displays validated DPF measurements for identified B57 or B47 DDE.
- *
- * No diagnostic service other than the read-only services exposed by
- * ReadOnlyDiag can be sent by this app.
- */
+/** Read-only DPF monitor consuming the managed Data Tool API. */
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
 const fs = require('fs');
 const path = require('path');
 const { decode: decodePng } = require('./png');
 const regenMessage = require('./regen-message');
+const notificationConfig = require('./notification-config');
+const { interpretEquipment } = require('./equipment');
+const temperatureGauge = require('./temperature-gauge');
 const ddeProfiles = require('./dde-profiles');
+const managedData = require('./managed-data');
 const distanceRecord = require('./distance-record');
 const { t: translate } = require('./kit/i18n');
 const Language = require('./language');
-const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const CarEquipment = require('./kit/car-equipment');
 const createSettingsCanvas = require('./kit/settings-canvas');
 
@@ -27,16 +22,47 @@ const W = 1600;
 const H = 520;
 const TABS = ['Overview', 'Detail', 'Settings', 'About'];
 
+// Duration formatter shared by the Detail measurements (h:mm:ss when needed).
+function clock(value) {
+    const seconds = Math.max(0, Math.round(Number(value) || 0));
+    const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0');
+}
+
 mgu.run({
     async start(ctx) {
         const { ui, log } = ctx;
         ctx.hideButton('BTN_SETTINGS');
+        ctx.hideButton('BTN_NOTICE_OK');
         const settingsCanvas = createSettingsCanvas(ctx.settings, ctx.spec.version, () => openPage('overview'));
         const distanceHistory = distanceRecord.create(ctx.dataDir, log);
+        const massHistory = distanceRecord.createMass(ctx.dataDir, log);
+        const release = ctx.isPreview ? null : {
+            version: ctx.spec.version,
+            existing: fs.existsSync(ctx.settings.file) || fs.existsSync(path.join(ctx.dataDir, 'dpf-distance-record.json')),
+        };
+        const notices = require('./welcome-preview').start(ctx.settings, release);
+        const syncNoticeButtons = () => {
+            ctx.setButtonVisible('BTN_NOTICE_OK', notices.active());
+            ctx.setButtonVisible('BTN_SETTINGS', !notices.active());
+        };
+        syncNoticeButtons();
+        let nativeNoticeLabel;
         // Enable cluster messages only when VO confirms 6WB or Live Cockpit Professional (6U3).
         // An unresolved VO is a temporary state, not a reason to overwrite user preferences.
-        ctx.settings.values.cluster6wbAvailable = false;
+        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'hudTestAvailable', 'notificationTestAvailable']) {
+            if (ctx.settings.get(key) !== false) ctx.settings.set(key, false);
+        }
+        // Keep the derived test-button and duration visibility in sync with the equipment state,
+        // including equipment values changed by the PC emulator panel while the app is running.
+        ctx.settings.onChange(() => {
+            const available = ctx.settings.get('cluster6wbAvailable') === true ||
+                ctx.settings.get('hudTestAvailable') === true;
+            if (ctx.settings.get('notificationTestAvailable') !== available)
+                ctx.settings.set('notificationTestAvailable', available);
+        });
         let equipmentChecking = false;
+        let backgroundEquipment = null;
         let equipmentCheckedAt = 0;
         let equipmentRetry = null;
         function scheduleEquipmentCheck() {
@@ -58,20 +84,33 @@ mgu.run({
                     if (!reloaded || reloaded.ok !== true || reloaded.available !== true)
                         log.warn('DPF Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
                 }
-                const checked = await CarEquipment.check(['6WB', '6U3'], { timeout: 12000 });
-                const sixWb = checked.results['6WB'];
-                const sixU3 = checked.results['6U3'];
-                const supported = sixWb === true || sixU3 === true;
-                const confirmed = [sixWb, sixU3].every(value => value === true || value === false);
+                const checked = await CarEquipment.check(['6WB', '6U3', '610', '6BA'], { timeout: 12000 });
+                const equipment = interpretEquipment(checked.results);
+                const supported = equipment.supported;
+                const hudAvailable = equipment.hudAvailable;
+                const confirmed = equipment.confirmed;
+                backgroundEquipment = supported || hudAvailable ? true : confirmed ? false : null;
                 ctx.settings.set('cluster6wbAvailable', supported);
+                if (ctx.settings.values.hudAvailable !== hudAvailable)
+                    ctx.settings.set('hudAvailable', hudAvailable);
+                if (ctx.settings.values.hudTestAvailable !== equipment.hudTestAvailable)
+                    ctx.settings.set('hudTestAvailable', equipment.hudTestAvailable);
+                if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
+                    ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
                 // Keep automatic equipment detection silent in Settings.
                 if (force) ctx.settings.actionStatus.reloadEquipment = reloadOk ? '' : 'Equipment reload failed';
-                log.info('DPF Car Equipment VO: 6WB=' + sixWb + ', 6U3=' + sixU3);
+                log.info('DPF Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
+                    ', 610=' + equipment.hud + ', 6BA=' + equipment.hud6ba);
                 if (!confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
                 return reloadOk;
             } catch (error) {
+                backgroundEquipment = null;
                 ctx.settings.set('cluster6wbAvailable', false);
+                if (ctx.settings.values.hudTestAvailable !== false)
+                    ctx.settings.set('hudTestAvailable', false);
+                if (ctx.settings.values.notificationTestAvailable !== false)
+                    ctx.settings.set('notificationTestAvailable', false);
                 log.warn('DPF Car Equipment 6WB: ' + String(error && error.message || error));
                 if (force) ctx.settings.actionStatus.reloadEquipment = 'Equipment read error';
                 scheduleEquipmentCheck();
@@ -99,158 +138,74 @@ mgu.run({
 
         Language.start(ctx);
 
-        const link = new ReadOnlyDiag(ctx.signals, log, {
-            gapMs: 50, busyMs: 500,
-            onDebug: message => {
-                if (/^(SENDING|TRANSPORT|FRAME|NO MATCHING RESPONSE|REPLY|SKIPPED)/.test(message)) {
-                    log.info('DPF TASU ' + message.slice(0, 100));
-                }
-            }
-        });
-        const DDE = 0x12;
-        let profile = null;
-        let ddeIndex = null;
-        let identified = false;
-        let identifying = true;
-        let readAttempted = false;
-        let testing = false;
+        const managed = managedData.create();
+        let profile = null, identified = false, identifying = true;
+        let readAttempted = false, detailReadAttempted = false;
         const readings = {};
         let page = 'overview';
-        let readPending = false;
-        let detailReadAttempted = false;
         const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-        const requestOptions = { maxRetries: 2, retryBaseMs: 500, callTimeoutMs: 2500, hardTimeoutMs: 6500, pendingTimeoutMs: 2500 };
-        // B57 calibration is unchanged; B47 gets only its verified DIDs.
-        const overviewDids = () => profile ? profile.overview : [];
         const detailDids = () => profile ? profile.detail : [];
-        const regenDids = () => profile && profile.regeneration
-            ? profile.overview.filter(([key]) => key === 'REQUEST' || key === 'MODE') : [];
-        const hexBytes = a => a.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
-        async function testSelected(regenOnly = false) {
-            if (!identified || (!regenOnly && (page === 'about' || page === 'settings'))) return;
-            if (testing) {
-                readPending = true;
-                return;
-            }
-            testing = true;
-            const address = DDE;
-            const readingPage = page;
-            const selected = regenOnly ? regenDids() : readingPage === 'detail' ? detailDids() : overviewDids();
-            try {
-                link.wake(address);
-                for (const [name, did, len, factor, offset = 0] of selected) {
-                    const response = await link.physical(address, 0x22, [(did >> 8) & 255, did & 255], 1800,
-                        u => u && ((u[0] === 0x62 && u[1] === (did >> 8) && u[2] === (did & 255)) || (u[0] === 0x7F && u[1] === 0x22)),
-                        requestOptions);
-                    let result = 'TIMEOUT';
-                    if(response) {
-                        if(response[0] === 0x7F) result = 'NRC '+hexBytes(response);
-                        else if(response[0] === 0x62 && response[1] === (did>>8) && response[2] === (did&255)) {
-                            const bytes = response.slice(3);
-                            if(bytes.length === len) {
-                                let raw = 0;
-                                for(const b of bytes) raw = raw*256+b;
-                                result = hexBytes(bytes)+' = '+(raw * factor + offset).toFixed(Number.isInteger(factor) ? 0 : 2);
-                            } else result = 'LEN '+bytes.length+' '+hexBytes(bytes);
-                        } else result = 'UNEXPECTED '+hexBytes(response);
-                    }
-                    if (response && response[0] === 0x62 && response[1] === (did >> 8) && response[2] === (did & 255) && response.length === len + 3) {
-                        let raw = 0;
-                        for (const b of response.slice(3)) raw = raw * 256 + b;
-                        readings[name] = { raw, value: raw * factor + offset, at: Date.now() };
-                        if (name === 'SINCE' && profile)
-                            distanceHistory.observe(ddeProfiles.km(readings[name], profile.distanceFactor));
-                    } else if (name === 'REQUEST' || name === 'MODE' || name === 'LOCK') {
-                        delete readings[name];
-                    }
-                    const line = name+' '+did.toString(16).toUpperCase()+': '+result;
-                    log.info('DPF READ ECU '+address.toString(16)+' '+line);
-                    if (readPending && page !== readingPage) break;
-                }
-            } catch (e) { log.warn('DPF read: ' + String(e)); }
-            finally {
-                testing = false;
-                if (!regenOnly) {
-                    if (readingPage === 'detail') detailReadAttempted = true;
-                    else readAttempted = true;
-                }
-                if (readPending) {
-                    readPending = false;
-                    if ((regenOnly || page !== readingPage) && ui.isVisible('MAIN')) await testSelected();
-                }
-            }
-        }
-
-
-        const identify = async () => {
-            identified = false;
-            profile = null;
-            ddeIndex = null;
-            try {
-                if (!link.ready) await link.init();
-                if (!link.available) {
-                    log.warn('DPF diagnostic link unavailable: ' + (link.error || 'TASU unavailable'));
-                    return;
-                }
-                link.wake(DDE);
-                const u = await link.physical(DDE, 0x22, [0xF1, 0x50], 1800,
-                    b => b && ((b[0] === 0x62 && b[1] === 0xF1 && b[2] === 0x50) || (b[0] === 0x7F && b[1] === 0x22)),
-                    requestOptions);
-                if (!u) { log.warn('DPF DDE did not respond'); return; }
-                if (u[0] !== 0x62 || u.length < 6) {
-                    log.warn('DPF DDE identification refused: ' + hexBytes(u));
-                    return;
-                }
-                const actual = hexBytes(u.slice(3, 6)).replace(/ /g, '');
-                ddeIndex = actual;
-                profile = ddeProfiles.forDde(actual);
-                if (!profile) {
-                    log.warn('DPF unsupported DDE index: ' + actual);
-                    return;
-                }
-                log.info('DPF DDE ' + profile.engine + ' detected (index ' + actual + ')');
-                identified = true;
-            } catch (e) {
-                log.warn('DPF identify: ' + String(e.message || e));
-            }
-        };
-
         const hasReading = key => !!readings[key];
         const hasMeasurements = () => ['SOOT', 'ASH', 'SINCE', 'AVERAGE'].some(hasReading);
         const hasDetailMeasurements = () => detailDids().some(([key]) => hasReading(key) && !stale(key));
-        const stale = key => hasReading(key) && Date.now() - readings[key].at >= 90000;
+        const stale = key => hasReading(key) && Date.now() - readings[key].at > readings[key].validityMs;
 
-        function regenState(maxAge = 90000) {
+        function regenState() {
             // Never reuse B57 mode bit semantics on unverified B47 values.
             if (!profile || !profile.regeneration) return null;
             const now = Date.now();
             const mode = readings.MODE;
-            if (!mode || now - mode.at >= maxAge) return null;
+            if (!mode || now - mode.at > mode.validityMs) return null;
             if (mode.raw & 0x02) return 'active';
             const request = readings.REQUEST;
-            if (!request || now - request.at >= maxAge) return null;
+            if (!request || now - request.at > request.validityMs) return null;
             return request.raw >= 4 && request.raw <= 6 ? 'requested' : 'idle';
         }
 
-        const clusterEnabled = () => !!(profile && profile.regeneration) &&
-            ctx.settings.values.cluster6wbAvailable === true && ctx.settings.get('regenCluster') === true;
-        const indicator = regenMessage.createIndicator();
+        const notificationTargets = () => notificationConfig.selectTargets({
+            clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,
+            clusterEnabled: ctx.settings.get('regenCluster') === true,
+            hudAvailable: ctx.settings.values.hudAvailable === true,
+            hudEnabled: ctx.settings.get('regenHud') === true
+        });
+        const previewTargets = () => notificationConfig.selectTargets({
+            clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,
+            clusterEnabled: ctx.settings.get('regenCluster') === true,
+            hudAvailable: ctx.settings.values.hudAvailable === true || ctx.settings.values.hudTestAvailable === true,
+            hudEnabled: ctx.settings.get('regenHud') === true
+        });
+        const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
+        const notificationDurationMs = () => notificationConfig.durationMs(notificationDurationSeconds());
+        const background = require('./background-registration');
+        background.start(log, () => ({
+            enabled: ctx.settings.get('regenCluster') === true || ctx.settings.get('regenHud') === true,
+            equipment: backgroundEquipment,
+            engine: profile && profile.engine,
+            targets: notificationTargets(),
+            durationSeconds: notificationDurationSeconds(),
+            translate
+        }), ctx.settings);
         let clusterTestStartedAt = null;
-        ctx.settings.onAction('regenClusterTest', () => {
+        ctx.settings.onAction('regenNotificationTest', () => {
+            const targets = previewTargets();
+            if (!targets.length) {
+                log.info('DPF notification preview: no enabled available target');
+                return;
+            }
             // A visual preview must not depend on the DDE profile or regeneration state.
             clusterTestStartedAt = Date.now();
-            log.info('DPF notification preview requested (DDE-independent)');
+            log.info('DPF notification preview requested (DDE-independent): ' + targets.join(','));
         });
         regenMessage.start(log, () => {
             const now = Date.now();
-            const liveMessage = indicator(clusterEnabled() ? regenState(15000) : null, now);
             if (clusterTestStartedAt !== null) {
-                const message = regenMessage.testMessage(now - clusterTestStartedAt);
+                const message = regenMessage.testMessage(now - clusterTestStartedAt, notificationDurationMs());
                 if (message) return message;
                 clusterTestStartedAt = null;
             }
-            return liveMessage;
-        });
+            return null;
+        }, () => clusterTestStartedAt !== null ? previewTargets() : notificationTargets(),
+            notificationDurationMs);
 
         const rasterRuns = src => {
             const d = src.d, w = src.w, h = src.h;
@@ -297,6 +252,8 @@ mgu.run({
         };
         let aboutLogoRuns;
         let aboutLayers;
+        let aboutScroll = 0;
+        let maxAboutScroll = 0;
         function renderAbout(cv, t) {
             if (!aboutLayers) {
                 aboutLogoRuns = rasterRuns(decodePng(path.join(__dirname, 'brmodz_logo.png'), 300, 124));
@@ -345,35 +302,45 @@ mgu.run({
             cv.text('Regeneration status and advanced detail are verified on B57 only.', 640, 312, 19, t.dim, { align: 'center' });
 
             const newsX = 1120;
+            // Key milestones only: user-visible features, not every diagnostic iteration.
             const milestones = [
-                ['0.1.75', 'Restore direct TASU communication without Data Tool'],
-                ['0.1.66', 'Correct Settings text after repeated page renders'],
-                ['0.1.65', 'Language handling now uses the OSA controller'],
+                ['0.1.117', 'One notification test button follows equipment and enabled targets'],
+                ['0.1.116', 'Notification targets, display duration and 800 °C gauge'],
+                ['0.1.104', 'Pressure before DPF now matches ISTA'],
+                ['0.1.103', 'Scrollable release history'],
+                ['0.1.94', 'Temperature before DPF on the Overview status card'],
+                ['0.1.93', 'Regeneration test message drawn by Notification Tool'],
+                ['0.1.90', 'Welcome on first launch and notices after important updates'],
+                ['0.1.82', 'Background regeneration notifications'],
                 ['0.1.64', 'Language selection aligned with OSA'],
-                ['0.1.63', 'English (auto) language value readability'],
-                ['0.1.62', 'Run button translated into all languages'],
-                ['0.1.61', 'Additional translations and Detail text sizing'],
                 ['0.1.38', 'B47 core gauges with automatic DDE detection'],
-                ['0.1.37', 'Started alert translated into all languages'],
                 ['0.1.36', 'New Started alert on regeneration begin'],
                 ['0.1.34', 'Cluster notification settings require detected 6WB'],
                 ['0.1.31', 'All 22 iDrive languages'],
                 ['0.1.26', 'Cluster regeneration messages'],
-                ['0.1.24', 'Equal-height gauges on Overview'],
-                ['0.1.23', 'Milestones and clearer regen estimate'],
                 ['0.1.21', 'Feedback QR codes in About'],
-                ['0.1.17', 'Faster loading of Detail measurements'],
-                ['0.1.16', 'Colour gauges'],
                 ['0.1.9', 'Three tabs, regen status and distance estimate'],
                 ['0.1.6', 'Live readings and periodic refresh'],
                 ['0.1.0', 'First read-only DPF diagnostics']
             ];
             cv.text("WHAT'S NEW", newsX, 80, 22, t.text, { font: 'bold' });
+            const top = 94, bottom = 498, rowHeight = 24;
+            maxAboutScroll = Math.max(0, 105 + (milestones.length - 1) * rowHeight - bottom);
+            aboutScroll = Math.min(aboutScroll, maxAboutScroll);
+            cv.clip(newsX, top, 430, bottom - top);
             milestones.forEach(([version, label], index) => {
-                const y = 104 + index * 20;
+                const y = 105 + index * rowHeight - aboutScroll;
+                if (y < top || y > bottom) return;
                 cv.text(version, newsX, y, 14, t.text, { font: 'bold' });
                 cv.text(label, newsX + 66, y, 14, t.dim);
             });
+            cv.noclip();
+            const bar = { x: 1563, y: top, w: 6, h: bottom - top };
+            if (maxAboutScroll > 0) {
+                const thumb = bar.h * bar.h / (bar.h + maxAboutScroll);
+                cv.roundRect(bar.x, bar.y + aboutScroll / maxAboutScroll * (bar.h - thumb), bar.w, thumb, 3, t.dim);
+            }
+            cv.scroll = { y: top, bar };
 
             cv.text('Developed by dzooky@bmrmodz', 640, aboutLayers.length > 2 ? 363 : 372, 18, t.text,
                 { align: 'center', font: 'bold' });
@@ -401,15 +368,17 @@ mgu.run({
                 Math.floor(runtime / 60) % 60,
                 runtime % 60
             ].map(part => String(part).padStart(2, '0')).join(':');
-            const release = hasReading('LOCK') && !stale('LOCK')
-                ? (readings.LOCK.raw === 0 ? 'ALLOWED' : 'BLOCKED') : 'UNKNOWN';
+            const regenCount = hasReading('REGEN COUNT')
+                ? String(Math.round(readings['REGEN COUNT'].value)) : '--';
+            const regenTotal = hasReading('REGEN TOTAL')
+                ? clock(readings['REGEN TOTAL'].value) : '--';
             const rows = [
                 ['PRESSURE BEFORE DPF', measurement('PRESSURE', 1, 'hPa'), 'PRESSURE'],
-                ['TEMPERATURE BEFORE DPF', measurement('TEMP', 1, '°C'), 'TEMP'],
-                ['ENGINE TIME SINCE REGEN', duration, 'RUNTIME'],
-                ['REGENERATION PERMISSION', release],
                 ['AVG TEMP DURING REGEN', measurement('AVG TEMP', 1, '°C'), 'AVG TEMP'],
-                ['EST. FILTER DISTANCE LEFT', measurement('REMAINING', 0, 'km'), 'REMAINING']
+                ['SUCCESSFUL REGENERATIONS', regenCount, 'REGEN COUNT'],
+                ['EST. FILTER DISTANCE LEFT', measurement('REMAINING', 0, 'km'), 'REMAINING'],
+                ['ENGINE TIME SINCE REGEN', duration, 'RUNTIME'],
+                ['TOTAL REGEN TIME', regenTotal, 'REGEN TOTAL']
             ];
             rows.forEach(([label, value, key], i) => {
                 const x = 48 + (i % 2) * 768;
@@ -446,6 +415,7 @@ mgu.run({
                 return drawText(text, x, y, fitted, colour, { ...opts, literal: true });
             };
 
+
             if (page === 'detail') {
                 renderDetail(cv, t);
                 G.frame(cv, t, TABS.map(label => translate(label)), 1, []);
@@ -458,12 +428,13 @@ mgu.run({
             }
 
             const gutter = 16;
-            const columnWidth = (W - 48 - 2 * gutter) * 0.4;
+            const leftWidth = W * 0.7;
+            const columnWidth = (leftWidth - gutter) / 2;
             const massX = 24;
             const secondX = massX + columnWidth + gutter;
-            const statusX = secondX + columnWidth + gutter;
+            const statusX = massX + leftWidth + gutter;
             const statusWidth = W - 24 - statusX;
-            const distanceWidth = 2 * columnWidth + gutter;
+            const distanceWidth = leftWidth;
 
             // Two mass gauges above one full-width adaptive distance gauge.
             const gaugeHeight = 213;
@@ -471,15 +442,12 @@ mgu.run({
 
             function massGauge(key, label, x) {
                 const reading = readings[key];
+                const max = massHistory.scale(key);
                 G.segBar(cv, t, x, 44, columnWidth, gaugeHeight, {
                     label: translate(label), value: reading ? reading.value : null,
-                    unit: 'g', decimals: 2, min: 0, max: 100, step: 5,
-                    ramp: 'hot', limit: 100,
-                    zones: [
-                        { from: 60, to: 73.333333, color: 'warn' },
-                        { from: 73.333333, to: 100, color: 'crit' }
-                    ],
-                    scale: { every: 20 }
+                    unit: 'g', decimals: 2, min: 0, max, step: max / 20,
+                    ramp: 'hot', limit: max,
+                    scale: { every: max / 5 }
                 });
                 if (stale(key)) cv.text('STALE', x + 18, 110, 15, t.warn, { font: 'bold' });
             }
@@ -492,7 +460,7 @@ mgu.run({
             const distanceKm = sinceReading && profile
                 ? ddeProfiles.km(sinceReading, profile.distanceFactor) : null;
             const distanceMax = distanceHistory.scale(averageKm, distanceKm);
-            G.segBar(cv, t, massX, 286, distanceWidth, gaugeHeight, {
+            G.segBar(cv, t, massX, 286, distanceWidth, 222, {
                 label: translate('Since last regen'), value: distanceKm, unit: 'km',
                 decimals: 1, min: 0, max: distanceMax, step: distanceMax / 16,
                 ramp: 'hot', limit: distanceMax, scale: { every: distanceMax / 4 },
@@ -513,80 +481,81 @@ mgu.run({
             const statusColor = inProgress ? t.ok : state === 'idle' ? t.dim : t.warn;
             cv.text(statusText, statusX + 18, 150, 30, statusColor, { font: 'bold' });
 
-            const estimateAvailable = !inProgress && averageKm > 0 && !stale('AVERAGE')
-                && hasReading('SINCE') && !stale('SINCE');
-            const sinceKm = estimateAvailable ? ddeProfiles.km(readings.SINCE, profile.distanceFactor) : null;
-            // Count down to the average interval; once exceeded, show +km beyond it.
-            // The average is not a guaranteed regeneration trigger.
-            const distanceToAverageKm = estimateAvailable ? averageKm - sinceKm : null;
-            const distanceText = distanceToAverageKm === null ? '--'
-                : (distanceToAverageKm < 0 ? '+' + (-distanceToAverageKm).toFixed(1)
-                    : distanceToAverageKm.toFixed(1)) + ' km';
-            cv.text('DISTANCE TO AVG REGEN', statusX + 18, 252, 16, t.dim, { font: 'bold' });
-            cv.text('Countdown to average; +km after average',
-                statusX + 18, 273, 12, t.dim);
-            cv.text(distanceText, statusX + 18, 315, 42, t.text, { font: 'num' });
-            if (estimateAvailable) {
-                G.segBar(cv, t, statusX + 18, 342, statusWidth - 36, 26, {
-                    panel: false, ramp: 'hot', min: 0, max: averageKm, step: averageKm / 12, value: sinceKm
-                });
-            }
-
-            if (!hasMeasurements()) {
-                cv.text(loading ? 'LOADING DPF DATA' : 'NO DPF DATA',
-                    statusX + 18, 438, 18, loading ? t.dim : t.warn, { font: 'bold' });
-            }
+            const dpfTemp = hasReading('TEMP') ? readings.TEMP.value : null;
+            G.segBar(cv, t, statusX + 18, 286, statusWidth - 36, 222,
+                temperatureGauge.gauge(dpfTemp, translate('TEMP BEFORE DPF')));
 
             G.frame(cv, t, TABS.map(label => translate(label)), 0, []);
+            if (notices.active()) {
+                const label = translate('OK');
+                if (label !== nativeNoticeLabel) {
+                    nativeNoticeLabel = label;
+                    ui.text('BTN_NOTICE_OK', label);
+                }
+                delete cv.text;
+                notices.draw(cv, t, () => {
+                    syncNoticeButtons();
+                    return render();
+                });
+            }
             return ui.image('MAIN_GFX', cv);
         }
 
         function openPage(next) {
-            const openingDetail = next === 'detail' && page !== 'detail';
             page = next;
-            if (openingDetail || next === 'overview') testSelected();
             return render();
         }
-
-        ctx.onScroll(delta => page === 'settings' ? settingsCanvas.scroll(delta) : false);
+        ctx.onScroll(delta => {
+            if (page === 'settings') return settingsCanvas.scroll(delta);
+            if (page !== 'about') return false;
+            const next = Math.max(0, Math.min(maxAboutScroll, aboutScroll + delta));
+            if (next === aboutScroll) return false;
+            aboutScroll = next;
+            return true;
+        });
+        ui.onClick('BTN_NOTICE_OK', () => {
+            if (!notices.active()) return;
+            notices.next();
+            syncNoticeButtons();
+            return render();
+        });
+        if (ctx.isPreview) ctx.settings.onChange(key => {
+            if (key === 'previewWelcome') {
+                syncNoticeButtons();
+                if (notices.active()) return openPage('overview');
+            }
+        });
         ctx.onTab(index => {
+            if (notices.active()) return;
             const next = ['overview', 'detail', 'settings', 'about'][index];
             if (next && next !== page) return openPage(next);
         });
         ui.onVisible((name, visible) => {
             if (name === 'MAIN' && visible) refreshClusterEquipment().catch(error => log.warn('DPF Car Equipment: ' + error));
-            if (name === 'MAIN' && visible && identified && !testing
-                && (page === 'detail' ? !hasDetailMeasurements() : !readAttempted)) {
-                testSelected();
-            }
         });
         ctx.loop('MAIN', 4, render);
-        // Let the app initialize while the diagnostic link is connecting.
         (async () => {
-            await identify();
-            identifying = false;
-            if (identified && page !== 'about' && ui.isVisible('MAIN')) await testSelected();
-            let nextPageRead = 0;
             while (true) {
-                const dataReady = page === 'detail' ? hasDetailMeasurements() : hasMeasurements();
-                await sleep(5000);
-                const pageVisible = page !== 'about' && page !== 'settings' && ui.isVisible('MAIN');
-                const clusterActive = clusterEnabled();
-                if (testing || (!pageVisible && !clusterActive)) continue;
-                if (!identified) await identify();
-                if (!identified) continue;
-
-                const now = Date.now();
-                if (pageVisible && now >= nextPageRead) {
-                    nextPageRead = now + (dataReady ? 60000 : 5000);
-                    await testSelected();
-                } else if (clusterActive) {
-                    if (profile && profile.regeneration) await testSelected(true);
-                }
+                const pageVisible = (page === 'overview' || page === 'detail') && ui.isVisible('MAIN');
+                const result = await managed.poll(pageVisible);
+                if (result.identity) {
+                    const nextProfile = ddeProfiles.forDde(result.identity);
+                    if (profile && profile !== nextProfile) for (const key of Object.keys(readings)) delete readings[key];
+                    profile = nextProfile; identified = !!profile;
+                    for (const key of Object.keys(result.readings)) {
+                        const row = result.readings[key];
+                        if (!readings[key] || readings[key].at !== row.at) {
+                            readings[key] = row;
+                            if (key === 'SINCE') distanceHistory.observe(ddeProfiles.km(row, profile.distanceFactor));
+                            if (key === 'SOOT' || key === 'ASH') massHistory.observe(key, row.value);
+                        }
+                    }
+                } else if (result.error) log.warn('DPF Data Tool: ' + result.error);
+                if (pageVisible) { identifying = false; readAttempted = true; detailReadAttempted = true; }
+                await sleep(500);
             }
         })().catch(e => log.warn('DPF polling: ' + e));
-        render()
-            .then(() => log.info('DPF Status first frame rendered'))
-            .catch((e) => log.warn('DPF Status first render: ' + e));
+        render().then(() => log.info('DPF Status first frame rendered'))
+            .catch(e => log.warn('DPF Status first render: ' + e));
     }
 });

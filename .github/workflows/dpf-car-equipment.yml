@@ -5,10 +5,9 @@ on:
       - feature/dpf-car-equipment-6wb
   pull_request:
     paths:
-      - 'apps/dpf/main.js'
+      - 'apps/dpf/**'
       - 'kit/tools/build.py'
       - 'kit/runtime/mgu.js'
-      - 'apps/dpf/app.json'
       - 'kit/runtime/car-equipment.js'
       - '.github/workflows/dpf-car-equipment.yml'
 jobs:
@@ -22,9 +21,15 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check apps/dpf/main.js
+          node --check apps/dpf/equipment.js
+          node --check apps/dpf/notification-config.js
+          node --check apps/dpf/background-registration.js
+          node --check apps/dpf/managed-data.js
           node --check kit/runtime/car-equipment.js
           node --check kit/runtime/mgu.js
           python3 -m py_compile kit/tools/build.py
+      - name: Validate DPF equipment logic
+        run: node apps/dpf/equipment.test.js
       - name: Validate DPF dependencies and conditional cluster settings
         run: |
           node - <<'NODE'
@@ -35,6 +40,9 @@ jobs:
           for (const [id, version] of Object.entries(original))
             assert.strictEqual(dpf.requires[id], version);
           assert.strictEqual(dpf.requires['bmrmodz-car-equipment'], '0.1.5');
+          assert.strictEqual(dpf.requires['bmrmodz-notification'], '0.3.5');
+          assert.strictEqual(dpf.requires['bmrmodz-data-tool'], '0.1.81');
+          assert.strictEqual(dpf.requires['bmrmodz-background-tool'], '0.3.16');
           assert.strictEqual(dpf.settings[dpf.settings.length - 1].key, 'reloadEquipment');
           assert.strictEqual(dpf.settings[dpf.settings.length - 1].type, 'action');
           assert.ok(fs.readFileSync('kit/tools/build.py','utf8').includes("items.append(comp('button', name, rows=[text_row('SET_' + s['key'], s['label'])]))"));
@@ -44,10 +52,13 @@ jobs:
           const gate = dpf.settings.find(s => s.key === 'cluster6wbAvailable');
           assert.strictEqual(gate.hidden, true);
           assert.strictEqual(gate.default, false);
-          for (const key of ['regenCluster','regenClusterTest'])
-            assert.strictEqual(dpf.settings.find(s => s.key === key).when.cluster6wbAvailable, true);
+          assert.strictEqual(dpf.settings.find(s => s.key === 'regenCluster').when.cluster6wbAvailable, true);
+          assert.strictEqual(dpf.settings.find(s => s.key === 'regenHud').when.hudAvailable, true);
+          const testButton = dpf.settings.find(s => s.key === 'regenNotificationTest');
+          assert.ok(testButton && testButton.type === 'action' && testButton.when.notificationTestAvailable === true);
           const main = fs.readFileSync('apps/dpf/main.js','utf8');
-          assert.ok(main.includes("CarEquipment.check(['6WB', '6U3']"));
-          assert.ok(main.includes("ctx.settings.values.cluster6wbAvailable === true && ctx.settings.get('regenCluster') === true"));
+          assert.ok(main.includes("CarEquipment.check(['6WB', '6U3', '610', '6BA']"));
+          assert.ok(main.includes("clusterEnabled: ctx.settings.get('regenCluster') === true"));
+          assert.ok(main.includes("hudEnabled: ctx.settings.get('regenHud') === true"));
           console.log('DPF Car Equipment integration manifest and logic validated.');
           NODE

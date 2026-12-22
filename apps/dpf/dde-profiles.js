@@ -21,12 +21,14 @@ const profiles={
     averageFactor:0.001,
     regeneration:true,
     detail:[
-      ['PRESSURE',0x44EB,2,0.03814755,500],
+      ['PRESSURE',0x4506,2,0.1],
       ['TEMP',0x44EF,2,0.03128099,-50],
       ['RUNTIME',0x44B7,4,1],
       ['LOCK',0x44C2,1,1],
       ['AVG TEMP',0x4B4A,2,0.1,-3276.7],
-      ['REMAINING',0x4C78,2,10]
+      ['REMAINING',0x4C78,2,10],
+      ['REGEN COUNT',0x44B8,2,1],
+      ['REGEN TOTAL',0x44A9,2,23.00297551]
     ]
   },
   [B47]:{

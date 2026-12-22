@@ -1,6 +1,6 @@
 # Car Equipment — BMRMODZ HU Tool
 
-**Version:** 0.1.4 · **iDrive 7 MGU** · **Persistent VO cache**
+**Version:** 0.1.5 · **iDrive 7 MGU** · **Persistent VO cache**
 
 Car Equipment is a background HU Tool that provides a shared read-only BMW Vehicle Order (FA/VO) equipment-check API to **OSA, DPF Monitor**, and other BMRMODZ applications. A client may ask once for a single option or an entire list, and receive yes / no / waiting. Car Equipment does not render on the instrument cluster or HUD.
 

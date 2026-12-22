@@ -1,20 +1,33 @@
-# BMRMODZ Notification Tool v0.1.1
+# BMRMODZ Notification Tool v0.3.5
 
-Central, experimental KOMBI notification display tool for iDrive 7 MGU. DPF and future apps call `require('./kit/notification-tool').show(app, segments, options)`. Text rasterization happens in the shared client (using MGU Canvas/font atlas); the HU tool receives only rendered RGBA and controls time, blink, repeat and cleanup. DPF no longer opens cluster-render itself.
+Central notification output tool for iDrive 7 MGU. Applications supply localized text segments and timing; the Notification Tool owns text rasterization, queueing, deduplication, blink timing and display lifetime. It supports the KOMBI panel and the experimental HUD target.
 
-## API
-```js
-const notify=require('./kit/notification-tool');
-notify.show('dpf',[
-  {text:'DPF Regeneration: ',color:'#ffffff'},
-  {text:'Started',color:'#ff2a2a'}
-],{durationMs:3000,blinkMs:500,repeat:1,repeatIntervalMs:0});
+Notification Tool requires the external MGU Store dependencies `idrive7-renderd >= 2.1.19` and `mgu-deploy >= 0.7.11`. OSA 0.2.78, DPF Status 0.1.117 and App Update Manager 0.2.1 require Notification Tool 0.3.5.
+
+## Text API
+
+Send newline-delimited JSON to `/run/bmrmodz-notification/ctl.sock` or use the shared client `kit/runtime/notification-tool.js`:
+
+```json
+{"api":1,"op":"showText","target":"kombi","app":"dpf","id":"unique-id","durationMs":3000,"ttlMs":15000,"segments":[{"text":"DPF Regeneration: ","color":"#ffffff","blinkMs":0},{"text":"Started","color":"#ff2a2a","blinkMs":0}]}
 ```
-App sends localized message segments, not locale keys. Inputs: durationMs 500–15000; blinkMs 0 (solid) or 1–3000; repeat 1–10; repeatIntervalMs 0–60000. Total run limited to 120 seconds. One active message; concurrent requests respond `{ok:false,error:'busy'}`. App must inspect the response. HU socket `/run/bmrmodz-notification/ctl.sock`. Renderer `/dev/shm/cluster-render/render.sock`. Tool owns panel x745 y539 430x76 and calls `drop` on completion.
 
-The tool returns `sent_to_renderer`, **not** a real car display acknowledgment. Socket permission matches Car Equipment for first integration, local clients must be trusted.
+- `target`: `kombi` or `hud`.
+- `app`: lowercase identifier `^[a-z][a-z0-9_-]{0,31}$`.
+- `id`: unique per `app`; used for deduplication (`app:id`).
+- `durationMs`: 500–15000; `ttlMs`: 1000–60000.
+- `segments`: 1–8 items with `text`, `color` (`#RRGGBB`) and `blinkMs` (0 or 125–3000); total text length 1–90 characters.
 
-## Testing
-`node tools/notification/test.js` (mock renderer), `node apps/dpf/regen-message.test.js`. Install via MGU Store dependency `bmrmodz-notification >=0.1.1` in DPF v0.1.56. Test only while parked.
+The tool replies `queued`, `duplicate`, or `sent_to_renderer`. A renderer submission is not proof that the display was physically visible. Factory BC coexistence is unverified; use only while parked. The experimental HUD target is bounded by the renderer scene and may displace stock HUD content while shown.
 
-**Known blocker:** renderer can replace the BMW BC information slot. This change does not fix the BC conflict. No guarantee of BMW original content restoration; HUD output remains unsupported.
+## Package and testing
+
+`component.json` declares the service, renderer, font atlases and `bmrmodz-notification.service`. The renderer uses `cluster-render` at `BMRMODZ_CLUSTER_RENDER_SOCKET` (default `/dev/shm/cluster-render/render.sock`).
+
+Run the offline mock-renderer test and app notification regressions:
+
+```sh
+node tools/notification/test.js
+node apps/dpf/regen-message.test.js
+node apps/osa/oil-notification.test.js
+```

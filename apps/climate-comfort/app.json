@@ -2,7 +2,7 @@
   "id": "climate-comfort",
   "title": "Climate Comfort",
   "description": "Development preview of seat heating, seat ventilation and steering wheel heating rules for BMW iDrive 7.",
-  "version": "0.1.61",
+  "version": "0.1.73",
   "vendor": "custom",
   "loggingId": "CLCM",
   "settings": [
@@ -184,6 +184,16 @@
       "hidden": true
     },
     {
+      "key": "seatBeltCheckMinutes",
+      "label": "Time to check seatbelt",
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "hidden": true
+    },
+    {
       "key": "temperatureSource",
       "label": "Front seat temperature source",
       "type": "choice",
@@ -295,7 +305,7 @@
     ],
     "customSettings": true,
     "allowEngineOffTest": false,
-    "garageThresholdTest": true,
+    "garageThresholdTest": false,
     "frontStartStopTest": false,
     "rearStartStopTest": false
   },
@@ -312,14 +322,14 @@
         "sendTasuResponse"
       ],
       "_optional": "Automatic Vehicle Order detection"
-    },
-    "de.bmw.infrastructure.EnvironmentalInformation": {
-      "ExteriorTemperature": "s"
     }
   },
   "requires": {
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
-    "bmrmodz-car-equipment": "0.1.5"
+    "bmrmodz-car-equipment": "0.1.5",
+    "bmrmodz-background-tool": "0.3.16",
+    "bmrmodz-data-tool": "0.1.81",
+    "data-native-provider": "0.1.7"
   }
 }
