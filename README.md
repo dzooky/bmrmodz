@@ -16,6 +16,12 @@ Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I t
 
 ![BMRMODZ applications](docs/bmrmodz_apps.png)
 
+- **App Update Manager (AUM)** — Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured application repositories for available updates, notify users when updates are available, and optionally install updates automatically. Includes an information screen showing background update status and configurable update and notification settings.
+
+![App Update Manager information](docs/aum/aum-info.png)
+![App Update Manager settings](docs/aum/aum-settings.png)
+
+
 - **Oil Service Assistant (OSA)** — An independent BMW MGU application for monitoring engine oil, engine coolant and transmission oil temperatures during service procedures.
 
   - **Engine warm-up:** Monitors engine oil and coolant temperatures, displays live estimates for reaching the selected target temperatures, and compares the current warm-up with previous sessions under similar starting conditions.
