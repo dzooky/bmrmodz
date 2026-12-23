@@ -258,14 +258,15 @@ mgu.run({
             if (!aboutLayers) {
                 aboutLogoRuns = rasterRuns(decodePng(path.join(__dirname, 'brmodz_logo.png'), 300, 124));
                 const feedback = [
-                    ['dpf_about_bug', 'qr_report_bug.png', 102, 102, 667, 384, 'Report a bug'],
-                    ['dpf_about_feature', 'qr_request_feature.png', 102, 102, 831, 384, 'Request a feature']
+                    ['dpf_about_bug', 'qr_report_bug.png', 102, 102, 742, 384, 'Report a bug'],
+                    ['dpf_about_feature', 'qr_request_feature.png', 102, 102, 874, 384, 'Request a feature']
                 ];
                 const hasFeedback = feedback.every(([, file]) => fs.existsSync(path.join(__dirname, file)));
                 const y = hasFeedback ? 375 : 390;
                 const links = [
-                    ['dpf_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 332 : 500, y, hasFeedback ? 'Instagram' : null],
-                    ['dpf_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 496 : 664, y, hasFeedback ? 'Facebook' : null]
+                    ['dpf_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 304 : 420, y, hasFeedback ? 'Instagram' : null],
+                    ['dpf_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 450 : 582, y, hasFeedback ? 'Facebook' : null],
+                    ['dpf_about_kofi', 'qr_kofi.png', 116, 120, hasFeedback ? 596 : 744, y, 'Support BMRMODZ']
                 ];
                 aboutLayers = links.concat(hasFeedback ? feedback : []).map(([key, file, width, height, x, y, label]) => {
                     const runs = rasterRuns(decodePng(path.join(__dirname, file), width, height));
@@ -304,6 +305,7 @@ mgu.run({
             const newsX = 1120;
             // Key milestones only: user-visible features, not every diagnostic iteration.
             const milestones = [
+                ['0.1.118', 'Ko-fi support QR code in About'],
                 ['0.1.117', 'One notification test button follows equipment and enabled targets'],
                 ['0.1.116', 'Notification targets, display duration and 800 °C gauge'],
                 ['0.1.104', 'Pressure before DPF now matches ISTA'],

@@ -63,7 +63,7 @@ mgu.run({
         let formScroll = 0;
         let savedEntryId;
         let refreshOnOpen = false;
-        const maxFormScroll = () => entry === 'Fuel' ? 915 : 184;
+        const maxFormScroll = () => entry === 'Fuel' ? 939 : 184;
         let page = MY_CAR;
         let aboutScroll = 0;
         let artwork;
@@ -857,13 +857,13 @@ mgu.run({
                 }
             });
             if (entry === 'Fuel') renderDrivingConditions(cv, theme, offset);
-            const stationY = entry === 'Fuel' ? 1040 : 480;
+            const stationY = entry === 'Fuel' ? 1064 : 480;
             renderDetails(cv, theme, 'Gas Station', stationFields, stationY - offset, true);
             cv.text(draft.gpsResult || stationStatus(), 1506, stationY - offset, 19, theme.dim, { align: 'right' });
             if (entry === 'Fuel') {
                 draft.consumption = reading(data.consumption, data.consumptionUnit, 1);
                 draft.averageSpeed = reading(data.speed, data.speedUnit, 1);
-                renderDetails(cv, theme, 'Board Computer (BC1)', computerFields, 1216 - offset, false);
+                renderDetails(cv, theme, 'Board Computer (BC1)', computerFields, 1240 - offset, false);
             }
             cv.noclip();
             {
@@ -948,6 +948,7 @@ mgu.run({
         };
 
         const releases = [
+            ['0.1.46', 'Ko-fi support QR code in About'],
             ['0.1.45', 'List each language once and mark the iDrive language (auto)'],
             ['0.1.44', 'Add 12 languages and label the detected iDrive language (auto)'],
             ['0.1.43', 'Allow a full-tank threshold in litres'],
@@ -1012,10 +1013,11 @@ mgu.run({
             if (!artwork) {
                 artwork = [
                     ['brmodz_logo.png', 300, 124, 490, 58],
-                    ['qr_instagram.png', 116, 120, 332, 375, 'Instagram'],
-                    ['qr_facebook.png', 116, 120, 496, 375, 'Facebook'],
-                    ['qr_report_bug.png', 103, 104, 666.5, 383, 'Report a bug'],
-                    ['qr_request_feature.png', 103, 104, 830.5, 383, 'Request a feature']
+                    ['qr_instagram.png', 116, 120, 303, 375, 'Instagram'],
+                    ['qr_facebook.png', 116, 120, 449, 375, 'Facebook'],
+                    ['qr_kofi.png', 116, 120, 595, 375, 'Support BMRMODZ'],
+                    ['qr_report_bug.png', 103, 104, 741, 383, 'Report a bug'],
+                    ['qr_request_feature.png', 103, 104, 874, 383, 'Request a feature']
                 ].map(([file, width, height, x, y, label]) => ({
                     x, y, width, label,
                     runs: rasterRuns(decodePng(path.join(__dirname, file), width, height))
@@ -1046,8 +1048,9 @@ mgu.run({
                 const y = 105 + index * 20 - offset;
                 if (y < ABOUT_TOP || y > ABOUT_BOTTOM) return;
                 if (version) cv.text(version, 1120, y, 14, theme.text, { font: 'bold', literal: true });
-                const width = cv.textWidth(description, 14, { literal: true });
-                cv.text(description, 1186, y, width > 360 ? 14 * 360 / width : 14, theme.dim, { literal: true });
+                const label = t(description);
+                const width = cv.textWidth(label, 14, { literal: true });
+                cv.text(label, 1186, y, width > 360 ? 14 * 360 / width : 14, theme.dim, { literal: true });
             });
             cv.noclip();
             const bar = { x: 1563, y: ABOUT_TOP, w: 6, h: ABOUT_BOTTOM - ABOUT_TOP };

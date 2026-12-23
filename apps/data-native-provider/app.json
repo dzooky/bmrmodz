@@ -2,7 +2,7 @@
   "id": "data-native-provider",
   "title": "Data Provider",
   "description": "Autostart BMW vehicle source with a private Climate Comfort adapter",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "vendor": "custom",
   "loggingId": "DNP1",
   "iconGlyph": "temp",

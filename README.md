@@ -32,7 +32,7 @@ Whether it's monitoring engine temperatures, tracking DPF status, managing vehic
 
 - **App Update Manager (AUM) 0.2.1** — Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured MGU Store repositories in the background for available updates, notify users when updates are available, and optionally install them automatically and restart the head unit, with KOMBI and HUD notifications where supported. Includes an information screen showing background update status and configurable update and notification settings.
 
-- **Oil Service Assistant (OSA) 0.2.78** — An independent BMW MGU application for monitoring engine oil, engine coolant and transmission oil temperatures during service procedures.
+- **Oil Service Assistant (OSA) 0.2.79** — An independent BMW MGU application for monitoring engine oil, engine coolant and transmission oil temperatures during service procedures.
 
   - **Engine warm-up:** Monitors engine oil and coolant temperatures, displays live estimates for reaching the selected target temperatures, and compares the current warm-up with previous sessions under similar starting conditions.
   - **Transmission temperature:** Monitors transmission oil temperature and records warm-up and cool-down times to provide useful service-temperature information.
@@ -40,16 +40,16 @@ Whether it's monitoring engine temperatures, tracking DPF status, managing vehic
   - **Live estimates:** Estimates are based on current temperature trends and driving conditions, while the locally stored history provides a reference from comparable previous sessions.
 ![Oil Service Assistant engine view](docs/osa/osa_engine.png)
 
-- **DPF Status 0.1.117** — Read-only diesel particulate filter monitor for BMW iDrive 7. Supports B57 and B47 DDE units. B57 shows soot and ash mass, regeneration distances and status, pressure before DPF (0x4506, 0.1 hPa), regeneration count and total time, and the supported Detail measurements. B47 shows only the four validated Overview values (soot, ash, distance since last regeneration and average distance); B47 regeneration state, pressure and temperature are not decoded.
+- **DPF Status 0.1.118** — Read-only diesel particulate filter monitor for BMW iDrive 7. Supports B57 and B47 DDE units. B57 shows soot and ash mass, regeneration distances and status, pressure before DPF (0x4506, 0.1 hPa), regeneration count and total time, and the supported Detail measurements. B47 shows only the four validated Overview values (soot, ash, distance since last regeneration and average distance); B47 regeneration state, pressure and temperature are not decoded.
 ![DPF Status overview](docs/dpf/dpf-status_overview.png)
 
-- **Climate Comfort 0.1.73** — A BMW MGU application for convenient control of vehicle comfort features directly from the iDrive display. Provides dedicated controls for front and rear climate comfort, seat heating and steering wheel heating, depending on vehicle equipment. Uses the shared BMRMODZ Car Equipment component to identify supported vehicle features and avoid displaying unavailable controls; Data Tool supplies foreground temperatures and Background Tool 0.3.16 executes the automatic climate rules from settings published by the app.
+- **Climate Comfort 0.1.74** — A BMW MGU application for convenient control of vehicle comfort features directly from the iDrive display. Provides dedicated controls for front and rear climate comfort, seat heating and steering wheel heating, depending on vehicle equipment. Uses the shared BMRMODZ Car Equipment component to identify supported vehicle features and avoid displaying unavailable controls; Data Tool supplies foreground temperatures and Background Tool 0.3.16 executes the automatic climate rules from settings published by the app.
 
 ![Climate Comfort – Front](docs/cc/climate-comfort_front.png)
 
-- **Data Native Provider 0.1.7** — Autostart companion for Climate Comfort and Background Tool that exposes the owner-only local bridge for vehicle condition, selector state, seat-belt inputs and bounded steering-wheel heating operations.
+- **Data Native Provider 0.1.8** — Autostart companion for Climate Comfort and Background Tool that exposes the owner-only local bridge for vehicle condition, selector state, seat-belt inputs and bounded steering-wheel heating operations.
 
-- **Spritmonitor (in development) 0.1.45** — A third-party BMW iDrive 7 app for Spritmonitor.de, designed to log fuel and AdBlue fill-ups directly from the car.
+- **Spritmonitor (in development) 0.1.46** — A third-party BMW iDrive 7 app for Spritmonitor.de, designed to log fuel and AdBlue fill-ups directly from the car.
 
 ## Head-unit tools
 

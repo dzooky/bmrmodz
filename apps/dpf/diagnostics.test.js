@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('assert'),fs=require('fs');
 const app=require('./app.json'),source=fs.readFileSync(__dirname+'/main.js','utf8');
-assert.strictEqual(app.version,'0.1.117');
+assert.strictEqual(app.version,'0.1.118');
 assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.16')
 assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
 assert.strictEqual(app.requires['bmrmodz-data-tool'],'0.1.81');

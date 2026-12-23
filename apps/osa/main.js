@@ -171,14 +171,15 @@ mgu.run({
             if (!aboutLayers) {
                 aboutLogoRuns = rasterRuns(decodePng(path.join(__dirname, 'brmodz_logo.png'), 300, 124));
                 const feedback = [
-                    ['osa_about_bug', 'qr_report_bug.png', 104, 104, 666, 383, 'Report a bug'],
-                    ['osa_about_feature', 'qr_request_feature.png', 104, 104, 830, 383, 'Request a feature']
+                    ['osa_about_bug', 'qr_report_bug.png', 104, 104, 740, 383, 'Report a bug'],
+                    ['osa_about_feature', 'qr_request_feature.png', 104, 104, 874, 383, 'Request a feature']
                 ];
                 const hasFeedback = feedback.every(([, file]) => fs.existsSync(path.join(__dirname, file)));
                 const y = hasFeedback ? 375 : 390;
                 const links = [
-                    ['osa_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 332 : 500, y, hasFeedback ? 'Instagram' : null],
-                    ['osa_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 496 : 664, y, hasFeedback ? 'Facebook' : null]
+                    ['osa_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 302 : 420, y, hasFeedback ? 'Instagram' : null],
+                    ['osa_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 448 : 582, y, hasFeedback ? 'Facebook' : null],
+                    ['osa_about_kofi', 'qr_kofi.png', 116, 120, hasFeedback ? 594 : 744, y, 'Support BMRMODZ']
                 ];
                 aboutLayers = links.concat(hasFeedback ? feedback : []).map(([key, file, width, height, x, y, label]) => {
                     const runs = rasterRuns(decodePng(path.join(__dirname, file), width, height));
@@ -216,6 +217,7 @@ mgu.run({
 
             const newsX = 1120;
             const milestones = [
+                ['0.2.79', 'Ko-fi support QR code in About'],
                 ['0.2.78', 'Oil notification re-arms after engine cooling'],
                 ['0.2.77', 'One notification test button follows equipment and enabled targets'],
                 ['0.2.76', 'Show notification message requires an available target'],

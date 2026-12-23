@@ -36,7 +36,7 @@ assert.deepStrictEqual(config.normalizeTargets('both'), []);
 assert.deepStrictEqual(config.normalizeTargets(undefined), []);
 
 const app = JSON.parse(fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8'));
-assert.strictEqual(app.version, '0.1.117');
+assert.strictEqual(app.version, '0.1.118');
 assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.5');
 const duration = app.settings.find(s => s.key === 'notificationDuration');
 assert.ok(duration, 'Missing notification duration setting');

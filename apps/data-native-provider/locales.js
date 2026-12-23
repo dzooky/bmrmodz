@@ -6,7 +6,12 @@ module.exports = {
     "Runs automatically in the background.",
     "No settings or user action are required.",
     "Version",
-    "Close"
+    "Close",
+    "Developed by dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Support BMRMODZ",
+    "WHAT'S NEW"
   ],
   "de": [
     "Hier gibt es nichts zu sehen.",
@@ -14,7 +19,12 @@ module.exports = {
     "Läuft automatisch im Hintergrund.",
     "Keine Einstellungen oder Bedienung erforderlich.",
     "Version",
-    "Schließen"
+    "Schließen",
+    "Entwickelt von dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "BMRMODZ unterstützen",
+    "Neuigkeiten"
   ],
   "es": [
     "No hay nada que ver aquí.",
@@ -22,7 +32,12 @@ module.exports = {
     "Funciona automáticamente en segundo plano.",
     "No requiere ajustes ni intervención del usuario.",
     "Versión",
-    "Cerrar"
+    "Cerrar",
+    "Desarrollado por dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Apoya a BMRMODZ",
+    "Novedades"
   ],
   "fr": [
     "Rien à voir ici.",
@@ -30,7 +45,12 @@ module.exports = {
     "Fonctionne automatiquement en arrière-plan.",
     "Aucun réglage ni intervention nécessaire.",
     "Version",
-    "Fermer"
+    "Fermer",
+    "Développé par dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Soutenez BMRMODZ",
+    "Nouveautés"
   ],
   "hu": [
     "Itt nincs semmi látnivaló.",
@@ -38,7 +58,12 @@ module.exports = {
     "Automatikusan fut a háttérben.",
     "Nincs szükség beállításra vagy felhasználói műveletre.",
     "Verzió",
-    "Bezárás"
+    "Bezárás",
+    "Fejlesztő: dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Támogasd a BMRMODZ-t",
+    "Újdonságok"
   ],
   "pl": [
     "Nie ma tu nic do oglądania.",
@@ -46,7 +71,12 @@ module.exports = {
     "Działa automatycznie w tle.",
     "Nie wymaga ustawień ani działań użytkownika.",
     "Wersja",
-    "Zamknij"
+    "Zamknij",
+    "Autor: dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Wesprzyj BMRMODZ",
+    "Co nowego"
   ],
   "sk": [
     "Tu nie je nič na pozeranie.",
@@ -54,7 +84,12 @@ module.exports = {
     "Funguje automaticky na pozadí.",
     "Nevyžaduje nastavenia ani zásah používateľa.",
     "Verzia",
-    "Zavrieť"
+    "Zavrieť",
+    "Autor: dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Podporte BMRMODZ",
+    "Čo je nové"
   ],
   "cs": [
     "Tady není nic k vidění.",
@@ -62,7 +97,12 @@ module.exports = {
     "Běží automaticky na pozadí.",
     "Nevyžaduje nastavení ani zásah uživatele.",
     "Verze",
-    "Zavřít"
+    "Zavřít",
+    "Autor: dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Podpořte BMRMODZ",
+    "Novinky"
   ],
   "it": [
     "Non c'è nulla da vedere qui.",
@@ -70,7 +110,12 @@ module.exports = {
     "Funziona automaticamente in background.",
     "Non richiede impostazioni né interventi dell'utente.",
     "Versione",
-    "Chiudi"
+    "Chiudi",
+    "Sviluppato da dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Sostieni BMRMODZ",
+    "Novità"
   ],
   "ru": [
     "Здесь не на что смотреть.",
@@ -78,7 +123,12 @@ module.exports = {
     "Работает автоматически в фоновом режиме.",
     "Настройки и действия пользователя не требуются.",
     "Версия",
-    "Закрыть"
+    "Закрыть",
+    "Разработчик: dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Поддержите BMRMODZ",
+    "Что нового"
   ],
   "da": [
     "Her er intet at se.",
@@ -86,7 +136,12 @@ module.exports = {
     "Kører automatisk i baggrunden.",
     "Ingen indstillinger eller brugerhandlinger kræves.",
     "Version",
-    "Luk"
+    "Luk",
+    "Udviklet af dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Støt BMRMODZ",
+    "Nyheder"
   ],
   "el": [
     "Δεν υπάρχει κάτι να δείτε εδώ.",
@@ -94,7 +149,12 @@ module.exports = {
     "Λειτουργεί αυτόματα στο παρασκήνιο.",
     "Δεν απαιτούνται ρυθμίσεις ή ενέργειες χρήστη.",
     "Έκδοση",
-    "Κλείσιμο"
+    "Κλείσιμο",
+    "Ανάπτυξη από dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Υποστηρίξτε το BMRMODZ",
+    "Τι νέο υπάρχει"
   ],
   "zh-CN": [
     "这里没有可查看的内容。",
@@ -102,7 +162,12 @@ module.exports = {
     "自动在后台运行。",
     "无需设置或操作。",
     "版本",
-    "关闭"
+    "关闭",
+    "由 dzooky@bmrmodz 开发",
+    "Instagram",
+    "Facebook",
+    "支持 BMRMODZ",
+    "更新内容"
   ],
   "nl": [
     "Hier valt niets te zien.",
@@ -110,7 +175,12 @@ module.exports = {
     "Werkt automatisch op de achtergrond.",
     "Geen instellingen of gebruikershandelingen nodig.",
     "Versie",
-    "Sluiten"
+    "Sluiten",
+    "Ontwikkeld door dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Steun BMRMODZ",
+    "Wat is er nieuw"
   ],
   "nb": [
     "Ingenting å se her.",
@@ -118,7 +188,12 @@ module.exports = {
     "Kjører automatisk i bakgrunnen.",
     "Ingen innstillinger eller brukerhandlinger kreves.",
     "Versjon",
-    "Lukk"
+    "Lukk",
+    "Utviklet av dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Støtt BMRMODZ",
+    "Nyheter"
   ],
   "pt": [
     "Nada para ver aqui.",
@@ -126,7 +201,12 @@ module.exports = {
     "Funciona automaticamente em segundo plano.",
     "Não requer configurações nem intervenção do utilizador.",
     "Versão",
-    "Fechar"
+    "Fechar",
+    "Desenvolvido por dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Apoie a BMRMODZ",
+    "Novidades"
   ],
   "ro": [
     "Nimic de văzut aici.",
@@ -134,7 +214,12 @@ module.exports = {
     "Rulează automat în fundal.",
     "Nu necesită setări sau intervenția utilizatorului.",
     "Versiune",
-    "Închide"
+    "Închide",
+    "Dezvoltat de dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Sprijină BMRMODZ",
+    "Noutăți"
   ],
   "sl": [
     "Tukaj ni ničesar za ogled.",
@@ -142,7 +227,12 @@ module.exports = {
     "Samodejno deluje v ozadju.",
     "Nastavitve ali dejanja uporabnika niso potrebna.",
     "Različica",
-    "Zapri"
+    "Zapri",
+    "Razvil dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Podprite BMRMODZ",
+    "Novosti"
   ],
   "fi": [
     "Täällä ei ole mitään nähtävää.",
@@ -150,7 +240,12 @@ module.exports = {
     "Toimii automaattisesti taustalla.",
     "Asetuksia tai käyttäjän toimia ei tarvita.",
     "Versio",
-    "Sulje"
+    "Sulje",
+    "Kehittäjä dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Tue BMRMODZ",
+    "Uutta"
   ],
   "sv": [
     "Inget att se här.",
@@ -158,7 +253,12 @@ module.exports = {
     "Körs automatiskt i bakgrunden.",
     "Inga inställningar eller användaråtgärder krävs.",
     "Version",
-    "Stäng"
+    "Stäng",
+    "Utvecklad av dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Stöd BMRMODZ",
+    "Nyheter"
   ],
   "tr": [
     "Burada görülecek bir şey yok.",
@@ -166,7 +266,12 @@ module.exports = {
     "Arka planda otomatik olarak çalışır.",
     "Ayar veya kullanıcı işlemi gerekmez.",
     "Sürüm",
-    "Kapat"
+    "Kapat",
+    "Geliştiren dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "BMRMODZ'u destekle",
+    "Yenilikler"
   ],
   "uk": [
     "Тут немає на що дивитися.",
@@ -174,6 +279,11 @@ module.exports = {
     "Працює автоматично у фоновому режимі.",
     "Налаштування та дії користувача не потрібні.",
     "Версія",
-    "Закрити"
+    "Закрити",
+    "Розробник dzooky@bmrmodz",
+    "Instagram",
+    "Facebook",
+    "Підтримайте BMRMODZ",
+    "Що нового"
   ]
 };

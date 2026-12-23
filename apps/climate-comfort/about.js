@@ -9,6 +9,7 @@ const BOTTOM = 512;
 const RELEASE_START = 105;
 const RELEASE_STEP = 22;
 const RELEASES = [
+    ['0.1.74', 'Add a Ko-fi support QR code to About.'],
     ['0.1.73', 'Read the steering wheel inside temperature from the driver side sensor.'],
     ['0.1.72', 'Show the steering side from the vehicle order national version in the steering test.'],
     ['0.1.71', 'Open the diagnostic link before the steering side test and show why it is unavailable.'],
@@ -104,10 +105,11 @@ function renderAbout(cv, theme, offset) {
     if (!artwork) {
         artwork = [
             ['brmodz_logo.png', 300, 124, 490, 58],
-            ['qr_instagram.png', 116, 120, 332, 375, 'Instagram'],
-            ['qr_facebook.png', 116, 120, 496, 375, 'Facebook'],
-            ['qr_report_bug.png', 103, 104, 667, 383, 'Report a bug'],
-            ['qr_request_feature.png', 103, 104, 831, 383, 'Request a feature']
+            ['qr_instagram.png', 116, 120, 303, 375, 'Instagram'],
+            ['qr_facebook.png', 116, 120, 449, 375, 'Facebook'],
+            ['qr_kofi.png', 116, 120, 595, 375, 'Support BMRMODZ'],
+            ['qr_report_bug.png', 103, 104, 741, 383, 'Report a bug'],
+            ['qr_request_feature.png', 103, 104, 874, 383, 'Request a feature']
         ].map(([file, width, height, x, y, label]) => ({
             x, y, width, label,
             runs: rasterRuns(decodePng(path.join(__dirname, file), width, height))

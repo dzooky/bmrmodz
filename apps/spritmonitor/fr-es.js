@@ -139,6 +139,8 @@ const rows = [
     ['City and country received from navigation', 'Localité et pays reçus de la navigation', 'Localidad y país recibidos de la navegación'],
     ['Report a bug', 'Signaler un problème', 'Informar de un fallo'],
     ['Request a feature', 'Suggérer une fonction', 'Solicitar una función'],
+    ['Support BMRMODZ', 'Soutenez BMRMODZ', 'Apoya a BMRMODZ'],
+    ['Ko-fi support QR code in About', 'QR code de soutien Ko-fi dans À propos', 'Código QR de soporte de Ko-fi en Acerca de'],
     ['Third-party app for Spritmonitor.de.', 'Application tierce pour Spritmonitor.de.', 'Aplicación de terceros para Spritmonitor.de.'],
     ['Log fuel and AdBlue refills from BMW iDrive 7.', 'Enregistrez vos pleins et ajouts d’AdBlue depuis BMW iDrive 7.',
         'Registra repostajes de combustible y AdBlue desde BMW iDrive 7.'],

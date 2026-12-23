@@ -124,7 +124,7 @@ async function flush() {
 
     const app = JSON.parse(fs.readFileSync(__dirname + '/app.json', 'utf8'));
     const main = fs.readFileSync(__dirname + '/main.js', 'utf8');
-    assert.strictEqual(app.version, '0.2.78');
+    assert.strictEqual(app.version, '0.2.79');
     assert.strictEqual(app.requires['bmrmodz-data-tool'], '0.1.81');
     assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.5');
     assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.16');

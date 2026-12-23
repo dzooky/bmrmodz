@@ -158,6 +158,8 @@ module.exports = {
     'City and country received from navigation': 'Ort und Land von der Navigation empfangen',
     'Report a bug': 'Fehler melden',
     'Request a feature': 'Funktion vorschlagen',
+    'Support BMRMODZ': 'BMRMODZ unterstützen',
+    'Ko-fi support QR code in About': 'Ko-fi-Support-QR-Code unter Info',
     'Third-party app for Spritmonitor.de.': 'Drittanbieter-App für Spritmonitor.de.',
     'Log fuel and AdBlue refills from BMW iDrive 7.': 'Kraftstoff und AdBlue in BMW iDrive 7 erfassen.',
     'Developed by dzooky@bmrmodz': 'Entwickelt von dzooky@bmrmodz',

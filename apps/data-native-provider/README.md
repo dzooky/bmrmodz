@@ -1,4 +1,4 @@
-# Data Provider v0.1.7
+# Data Provider v0.1.8
 
 Data Provider is an autostart MGU OAP companion for compatible BMRMODZ applications. It exposes a private, owner-only local Unix socket (`data/bmrmodz-cc-native.sock`) used by Background Tool's Climate Comfort native adapter. The app has no user-visible configuration and its screen only explains that it runs in the background.
 
