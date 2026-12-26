@@ -14,17 +14,16 @@
 
 ## Description
 
-Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured MGU Store repositories in the background for available updates, notify users when updates are available, and optionally install them automatically and restart the head unit, with KOMBI and HUD notifications where supported. Includes an information screen showing background update status and configurable update and notification settings.
+Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured MGU Store repositories for available app updates, notify users when updates are available, and optionally install them automatically. Automatic installation and automatic MGU restart are controlled independently. When automatic restart is enabled and an update requires a restart, the head unit is restarted only after the vehicle is confirmed to be in Park (P). Includes an information screen showing background update status and configurable update and notification settings.
 
 ## Features
 
+- **Simple Settings** – Provides straightforward controls for managing background updates.
 - **Background Update Checks** – Automatically checks configured MGU Store repositories for available app updates without requiring user interaction.
-- **Automatic Update Notifications** – Notifies the driver when updates are available, with support for KOMBI and HUD notifications.
-- **Automatic Installation** – Optionally installs available updates automatically.
-- **Automatic MGU Restart** – Optionally restart MGU (if needed) but only if transmission is in P.
-- **Update Status Overview** – Displays background update status and available updates.
+- **User Notifications** – Notifies the driver about update availability and installation status, with support for KOMBI and HUD notifications.
 - **Configurable Notifications** – Allows users to enable or disable notifications and select supported notification destinations.
-- **Simple Settings** – Provides straightforward controls for managing background updates, notifications and automatic installation.
+- **Automatic Installation** – Automatically installs available updates when enabled.
+- **Automatic MGU Restart** – Restarts the MGU when required and enabled, but only when the transmission is in Park (P).
 
 ## Prerequisites
 <table>
