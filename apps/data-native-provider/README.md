@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/brmodz_logo_github.png" alt="BMRMODZ logo" width="220">
 </p>
 
-<h1 align="center">BMRMODZ — App Update Manager</h1>
+<h1 align="center">BMRMODZ — Data Provider</h1>
 
 <p align="center">
   <a href="https://www.instagram.com/bmrmodz">Instagram</a>
