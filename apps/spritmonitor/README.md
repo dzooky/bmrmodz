@@ -11,3 +11,6 @@
   ·
   <a href="https://ko-fi.com/bmrmodz">Ko-Fi</a>
 </p>
+## Description
+
+Fuel and AdBlue tracking application for BMW iDrive 7 that integrates with the Spritmonitor.de service. Allows drivers to record fuel and AdBlue refills directly from the vehicle, automatically using available vehicle data such as mileage, trip distance and onboard computer readings. Supports online synchronisation with Spritmonitor, offline fuelling storage and historical statistics, including consumption, distance and fuel price charts.
