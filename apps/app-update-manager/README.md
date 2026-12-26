@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../../../../docs/brmodz_logo_github.png" alt="BMRMODZ logo" width="220">
+  <img src="https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/brmodz_logo_github.png" alt="BMRMODZ logo" width="220">
 </p>
 
 <h1 align="center">BMRMODZ — App Update Manager</h1>
@@ -16,9 +16,18 @@
 
 Background application update manager for BMW iDrive 7 and iDrive 8. Works with the BMRMODZ Background Tool to check configured MGU Store repositories in the background for available updates, notify users when updates are available, and optionally install them automatically and restart the head unit, with KOMBI and HUD notifications where supported. Includes an information screen showing background update status and configurable update and notification settings.
 
-![App Update Manager - Info card](docs/aum/aum-info.png)
+![App Update Manager - Info card](https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/aum/aum-info.png)
 
 ## Fetures ##
+
+- **Background Update Checks** – Automatically checks configured MGU Store repositories for available app updates without requiring user interaction.
+- **Automatic Update Notifications** – Notifies the driver when updates are available, with support for KOMBI and HUD notifications.
+- **Automatic Installation** – Optionally installs available updates automatically.
+- **Update Status Overview** – Displays background update status and available updates.
+- **Configurable Notifications** – Allows users to enable or disable notifications and select supported notification destinations.
+- **Simple Settings** – Provides straightforward controls for managing background updates, notifications and automatic installation.
+  
+![App Update Manager - Settings](https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/aum/aum-settings.png)
 
 ## Prerequisites ##
 <table>
