@@ -14,13 +14,12 @@
 
 Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I test these apps in an emulator and on my own BMW G31 LCI. The apps are developed for European-specification BMW vehicles and include AI-generated translations into 20 languages. On first launch, the apps detect the iDrive system language and automatically select it.
 
-## Built for Everyday Use. Designed to Work in the Background.
+## BMRMODZ takes a different approach
 
-Most BMW iDrive apps are something you open occasionally, explore a few times and may eventually stop using.
+Our apps aren't just for BMW enthusiasts. They're also designed for everyday drivers, helping them enjoy their cars and every journey. 
 
-**BMRMODZ takes a different approach.**
-
-Our applications are designed for everyday use. Instead of requiring constant interaction, supported apps work in the background, continuously monitor vehicle data, evaluate relevant conditions and proactively notify the driver when something matters.
+**Built for Everyday Use. Designed to Work in the Background**
+As we know, many BMW drivers only open their iDrive apps occasionally. They explore them a few times, but eventually forget about them and stop using them. Our applications are designed to become part of your everyday driving experience. Instead of requiring you to constantly open apps and check information, supported applications work quietly in the background, keeping an eye on your vehicle and letting you know when something needs your attention.
 
 You don't have to remember to open an app, check a parameter or look for an update. The applications do the work for you.
 
