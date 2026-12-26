@@ -51,7 +51,7 @@ Background application update manager for BMW iDrive 7 and iDrive 8. Works with 
 </tr>
 </table>
 
-## Workflow ##
+## Workflow
 
 ```mermaid
 flowchart TD
