@@ -16,16 +16,33 @@ Independent repository for BMRMODZ's custom BMW MGU / iDrive 7 applications. I t
 
 ## BMRMODZ takes a different approach
 
-Our apps aren't just for BMW enthusiasts. They're also designed for everyday drivers, helping them enjoy their cars and every journey. 
+Our apps aren't just for BMW enthusiasts. They're also designed for everyday drivers, helping them enjoy their cars and every journey.
 
-**Built for Everyday Use. Designed to Work in the Background**
-As we know, many BMW drivers only open their iDrive apps occasionally. They explore them a few times, but eventually forget about them and stop using them. Our applications are designed to become part of your everyday driving experience. Instead of requiring you to constantly open apps and check information, supported applications work quietly in the background, keeping an eye on your vehicle and letting you know when something needs your attention.
+We created these apps because we felt something was missing. We wanted to make everyday driving easier and more enjoyable, while making sure our apps never get in your way or become a distraction.
 
-You don't have to remember to open an app, check a parameter or look for an update. The applications do the work for you.
+**Because your BMW is about the joy of driving — not the apps.**
 
-Whether it's monitoring engine temperatures, tracking DPF status, managing vehicle comfort or notifying you about relevant events, BMRMODZ is designed to become a natural part of your everyday driving experience.
+## Built for Everyday Use. Designed to Work in the Background ##
 
-**Apps that work for the driver — not the other way around.**
+Many BMW drivers only open their iDrive apps occasionally. They explore them a few times, but eventually forget about them and stop using them.
+
+Our applications are designed to become part of your daily driving experience. Instead of requiring you to constantly open apps and check information, supported applications work quietly in the background, keeping an eye on your vehicle and letting you know when something needs your attention.
+
+You don't have to remember to open an app, check vehicle information or keep an eye on things yourself. The applications do the work for you.
+
+Whether it's monitoring engine temperatures, tracking DPF status, managing vehicle comfort or notifying you about relevant events, BMRMODZ brings useful features together to make your driving experience easier and more enjoyable.
+
+**Less time managing apps. More time enjoying the drive.**
+
+## Stay connected with us ##
+If you enjoy our work, stay connected with us on our social media channels, <a href="https://www.instagram.com/bmrmodz">Instagram</a> and <a href="https://www.facebook.com/profile.php?id=61590181470490">Facebook</a>.
+
+There are many ways you can support BMRMODZ. You can try our apps, share your ideas for new useful features, or help us improve by reporting bugs whenever you find them. You'll find the relevant QR codes directly in our apps.
+
+And if you really enjoy what we do and would like to support the project financially, you can also "buy us a coffee" through <a href="https://ko-fi.com/bmrmodz">Ko-Fi</a>. Every bit of support helps us keep improving and developing new apps for the BMW community.
+
+**Thank you for being part of BMRMODZ!**
+
 
 ## Applications
 
