@@ -79,6 +79,9 @@ flowchart TD
     N --> F
 
     F --> O([Wait for next update cycle])
+```
+
+
 	
 ## Screenshots ##
 ![App Update Manager - Info card](https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/aum/aum-info.png)
