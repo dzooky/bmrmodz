@@ -63,26 +63,36 @@ flowchart TD
     E -->|No| F([Wait for next cycle])
     E -->|Yes| G[Update available apps status]
 
-    G --> H{Vehicle in P?}
-
+    G --> H{Automatic installation enabled?}
     H -->|No| I[Notify driver about available updates]
     I --> F
 
-    H -->|Yes| J{Automatic installation enabled?}
+    H -->|Yes| J[Notify driver and start installation]
+    J --> K[Install available updates]
+    K --> L{Installation successful?}
 
-    J -->|No| K[Notify driver about available updates]
-    K --> F
+    L -->|No| M[Notify driver about installation failure]
+    M --> F
 
-    J -->|Yes| L[Install available updates]
-    L --> M{Installation successful?}
-
-    M -->|Yes| N[Restart MGU]
-    M -->|No| O[Notify driver about installation failure]
-
-    N --> F
+    L -->|Yes| N{MGU restart required?}
+    N -->|No| O[Notify driver about completion]
     O --> F
+
+    N -->|Yes| P{Automatic restart enabled?}
+    P -->|No| Q[Notify driver - restart required]
+    Q --> F
+
+    P -->|Yes| R{Vehicle in P?}
+    R -->|No| S[Notify driver - waiting for P]
+    S --> T([Wait for next wake or boot cycle])
+    T --> R
+
+    R -->|Yes| U[Confirm gear position P]
+    U --> V[Notify driver - MGU restarting]
+    V --> W[Restart MGU]
+    W --> F
 ```
-	
+
 ## Screenshots 
 ![App Update Manager - Info card](https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/aum/aum-info.png)
 ![App Update Manager - Settings](https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/aum/aum-settings.png)
