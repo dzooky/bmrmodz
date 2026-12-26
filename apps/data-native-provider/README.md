@@ -52,5 +52,3 @@ flowchart TD
     H --> E
     I --> E
 ```
-node apps/data-native-provider/manifest.test.js
-```
