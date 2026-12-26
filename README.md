@@ -22,7 +22,7 @@ We created these apps because we felt something was missing. We wanted to make e
 
 **Because your BMW is about the joy of driving — not the apps.**
 
-## Built for Everyday Use. Designed to Work in the Background ##
+## Built for Everyday Use. Designed to Work in the Background
 
 Many BMW drivers only open their iDrive apps occasionally. They explore them a few times, but eventually forget about them and stop using them.
 
@@ -34,7 +34,7 @@ Whether it's monitoring engine temperatures, tracking DPF status, managing vehic
 
 **Less time managing apps. More time enjoying the drive.**
 
-## Stay connected with us ##
+## Stay connected with us
 If you enjoy our work, stay connected with us on our social media channels, <a href="https://www.instagram.com/bmrmodz">Instagram</a> and <a href="https://www.facebook.com/profile.php?id=61590181470490">Facebook</a>.
 
 There are many ways you can support BMRMODZ. You can try our apps, share your ideas for new useful features, or help us improve by reporting bugs whenever you find them. You'll find the relevant QR codes directly in our apps.
