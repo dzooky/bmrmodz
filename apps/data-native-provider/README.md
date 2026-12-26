@@ -1,3 +1,18 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/dzooky/bmrmodz/main/docs/brmodz_logo_github.png" alt="BMRMODZ logo" width="220">
+</p>
+
+<h1 align="center">BMRMODZ — App Update Manager</h1>
+
+<p align="center">
+  <a href="https://www.instagram.com/bmrmodz">Instagram</a>
+  ·
+  <a href="https://www.facebook.com/profile.php?id=61590181470490">Facebook</a>
+  ·
+  <a href="https://ko-fi.com/bmrmodz">Ko-Fi</a>
+</p>
+
+
 # Data Provider v0.1.7
 
 Data Provider is an autostart MGU OAP companion for compatible BMRMODZ applications. It exposes a private, owner-only local Unix socket (`data/bmrmodz-cc-native.sock`) used by Background Tool's Climate Comfort native adapter. The app has no user-visible configuration and its screen only explains that it runs in the background.
