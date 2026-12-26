@@ -11,3 +11,7 @@
   ·
   <a href="https://ko-fi.com/bmrmodz">Ko-Fi</a>
 </p>
+
+## Description
+
+Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 7, supporting B57 and B47 diesel engines. Displays soot and ash levels, distance since the last regeneration and average regeneration distance. Provides additional DPF diagnostic data and live regeneration status monitoring on supported B57 engines. Includes automatic regeneration notifications with KOMBI and HUD support where available, based on detected vehicle equipment.
