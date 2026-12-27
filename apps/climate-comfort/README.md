@@ -58,38 +58,52 @@ Climate Comfort is a BMW iDrive 7 application that automatically manages seat he
 
 ```mermaid
 flowchart TD
-    A([Vehicle Startup]) --> B[Wait for fresh engine data]
-    B --> C{Engine running?}
-    C -->|No| B
-    C -->|Yes: RPM >= 300| D[Start 60-second activation window]
+    A([Vehicle Startup]) --> B[Background Tool starts activation cycle]
+    B --> C{Climate Comfort enabled?}
 
-    D --> E{Climate Comfort enabled?}
-    E -->|No| Z([Wait for next startup])
-    E -->|Yes| F[Load settings and detect vehicle equipment]
+    C -->|No| Z([Wait for next startup])
+    C -->|Yes| D[Read engine data]
 
-    F --> G[Evaluate configured comfort functions]
-    G --> H{Function supported and configured?}
-    H -->|No| M[Skip function]
-    H -->|Yes| I[Read temperature]
+    D --> E{Engine data fresh and valid?}
+    E -->|No| D
+    E -->|Yes| F{Engine running - RPM >= 300?}
 
-    I --> J{Temperature condition met?}
-    J -->|No| M
-    J -->|Yes| K{Function type?}
+    F -->|No| D
+    F -->|Yes| G[Start 60-second activation window]
 
-    K -->|Steering wheel heating| N[Activate steering wheel heating]
-    K -->|Seat heating or ventilation| L{Seatbelt secured?}
+    G --> H[Load vehicle equipment and configured settings]
+    H --> I[Select next supported comfort function]
+    I --> J{More functions available?}
 
-    L -->|No| O[Wait and check seatbelt repeatedly]
-    O --> P{Activation conditions still valid?}
-    P -->|No| M
-    P -->|Yes| L
-    L -->|Yes| Q[Activate configured seat level]
+    J -->|No| Z
+    J -->|Yes| K[Read configured temperature source]
 
-    N --> R{More functions to process?}
-    Q --> R
-    M --> R
-    R -->|Yes| G
-    R -->|No| S([End activation cycle])
+    K --> L{Temperature condition met?}
+    L -->|No| I
+    L -->|Yes| M{Function already active or pending?}
+
+    M -->|Yes| I
+    M -->|No| N[Check driver or passenger seatbelt]
+
+    N --> O{Seatbelt secured?}
+    O -->|No| P[Wait and check seatbelt repeatedly]
+    P --> Q{Activation conditions still valid?}
+
+    Q -->|No| I
+    Q -->|Yes| O
+
+    O -->|Yes| R[Recheck activation conditions]
+    R --> S{Within activation window and conditions valid?}
+
+    S -->|No| I
+    S -->|Yes| T[Activate configured comfort function]
+
+    T --> U{Activation successful?}
+    U -->|Yes| V[Mark function as completed]
+    U -->|No| W[Schedule another attempt]
+
+    V --> I
+    W --> I
 ```
 
 ## Screenshots
