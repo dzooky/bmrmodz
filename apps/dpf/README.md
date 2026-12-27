@@ -18,23 +18,24 @@ Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 
 
 ## **Features**
 
-- **Live Temperature Monitoring** – displays real-time engine oil, coolant and transmission oil temperatures.
-- **Engine Warm-Up Estimates** – estimates the time required for engine oil and coolant to reach their configured target temperatures.
-- **Transmission Warm-Up Tracking** – monitors transmission oil warm-up and displays elapsed time towards the service temperature.
-- **Transmission Cool-Down Tracking** – tracks transmission oil cool-down after the engine is switched off.
-- **Configurable Temperature Targets** – set the desired warm-up temperatures for engine oil and coolant.
-- **Warm-Up History** – stores engine oil and coolant warm-up records locally for later comparison.
-- **Transmission Temperature Statistics** – records transmission warm-up and cool-down sessions and calculates average times.
-- **Automatic Equipment Detection** – detects supported instrument clusters and head-up display equipment.
-- **KOMBI and HUD Notifications** – displays oil temperature notifications on supported vehicle displays.
-- **Configurable Notifications** – enable available notification destinations and set the message display duration.
-- **Multilingual Interface** – supports multiple languages, including automatic iDrive language selection.
-- **Customisable Appearance** – offers several colour themes.
+- **Live DPF Monitoring** – displays soot and ash levels using live vehicle data.
+- **Regeneration Distance Tracking** – shows the distance travelled since the last regeneration and the average distance between regenerations.
+- **Estimated Filter Distance** – displays the estimated remaining distance of the DPF.
+- **Live Regeneration Status** – monitors regeneration requests and active regeneration on supported B57 engines.
+- **Advanced DPF Diagnostics** – provides additional measurements, including pressure before the DPF, average temperature during regeneration and regeneration statistics on supported B57 engines.
+- **Pre-DPF Temperature Monitoring** – displays the exhaust temperature before the DPF.
+- **Automatic Regeneration Notifications** – provides alerts for requested, started, in-progress and completed regeneration.
+- **KOMBI and HUD Notifications** – displays regeneration alerts on supported instrument clusters and head-up displays.
+- **Automatic Equipment Detection** – detects supported vehicle equipment and adapts available notification options.
+- **B57 and B47 Support** – automatically identifies the DDE profile and displays validated measurements for each supported engine.
+- **Read-Only Monitoring** – reads and displays DPF data without modifying vehicle settings or initiating regeneration.
+- **Multilingual Interface** – supports multiple languages, including automatic iDrive language selection.&#x20;
 
-## Prerequisites
 <table>
 <tr>
 <td valign="top">
+
+## Prerequisites
 
 **BMRMODZ Tools**
 
@@ -52,8 +53,8 @@ Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 
 
 | **Tool**        | **Min. Version** |
 | --------------- | ---------------- |
-| iDrive7 Renderd | 2.1.19           |
-| MGU Inputgate   | 1.2.1            |
+| iDrive7 Renderd | 2.1.19            |
+| MGU Inputgate   | 1.2.1             |
 </td>
 </tr>
 </table>
