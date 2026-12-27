@@ -58,33 +58,38 @@ Climate Comfort is a BMW iDrive 7 application that automatically manages seat he
 
 ```mermaid
 flowchart TD
-    A([Vehicle Startup]) --> B[Background Tool starts Climate Comfort]
-    B --> C{Application enabled?}
+    A([Vehicle Startup]) --> B[Wait for fresh engine data]
+    B --> C{Engine running?}
+    C -->|No| B
+    C -->|Yes: RPM >= 300| D[Start 60-second activation window]
 
-    C -->|No| Z([Wait for next startup])
-    C -->|Yes| D[Load configuration]
+    D --> E{Climate Comfort enabled?}
+    E -->|No| Z([Wait for next startup])
+    E -->|Yes| F[Load settings and detect vehicle equipment]
 
-    D --> E[Read vehicle equipment and sensor data]
-    E --> F[Evaluate configured comfort functions]
+    F --> G[Evaluate configured comfort functions]
+    G --> H{Function supported and configured?}
+    H -->|No| M[Skip function]
+    H -->|Yes| I[Read temperature]
 
-    F --> G{Function supported?}
-    G -->|No| P[Skip function]
-    G -->|Yes| H{Temperature condition met?}
+    I --> J{Temperature condition met?}
+    J -->|No| M
+    J -->|Yes| K{Function type?}
 
-    H -->|No| P
-    H -->|Yes| I{Seatbelt secured?}
+    K -->|Steering wheel heating| N[Activate steering wheel heating]
+    K -->|Seat heating or ventilation| L{Seatbelt secured?}
 
-    I -->|Yes| J[Activate configured comfort level]
-    I -->|No| K[Wait for seatbelt or configured timeout]
+    L -->|No| O[Wait and check seatbelt repeatedly]
+    O --> P{Activation conditions still valid?}
+    P -->|No| M
+    P -->|Yes| L
+    L -->|Yes| Q[Activate configured seat level]
 
-    K --> L{Activation conditions still valid?}
-    L -->|Yes| J
-    L -->|No| P
-
-    J --> M{More functions to process?}
-    P --> M
-    M -->|Yes| F
-    M -->|No| Z
+    N --> R{More functions to process?}
+    Q --> R
+    M --> R
+    R -->|Yes| G
+    R -->|No| S([End activation cycle])
 ```
 
 ## Screenshots
