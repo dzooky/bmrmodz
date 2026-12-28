@@ -115,7 +115,6 @@ module.exports = {
     "Run": "Spustiť",
     "One notification test button follows equipment and enabled targets": "Jedno tlačidlo testu notifikácie sa riadi výbavou a zapnutými cieľmi",
     "Notification targets and display duration": "Ciele notifikácií a dĺžka zobrazenia",
-    "6BA head-up display detected": "Zistený head-up display 6BA",
     "Notification test target detected": "Zistený cieľ testu notifikácie"
   },
   cs: {
@@ -231,7 +230,6 @@ module.exports = {
     "Run": "Spustit",
     "One notification test button follows equipment and enabled targets": "Jedno tlačítko testu oznámení se řídí výbavou a zapnutými cíli",
     "Notification targets and display duration": "Cíle oznámení a délka zobrazení",
-    "6BA head-up display detected": "Zjištěn head-up display 6BA",
     "Notification test target detected": "Zjištěn cíl testu oznámení"
   },
   de: {
@@ -347,7 +345,6 @@ module.exports = {
     "Run": "Ausführen",
     "One notification test button follows equipment and enabled targets": "Eine Testschaltfläche für Benachrichtigungen folgt der Ausstattung und den aktivierten Zielen",
     "Notification targets and display duration": "Benachrichtigungsziele und Anzeigedauer",
-    "6BA head-up display detected": "6BA Head-Up-Display erkannt",
     "Notification test target detected": "Benachrichtigungs-Testziel erkannt"
   },
   es: {
@@ -463,7 +460,6 @@ module.exports = {
     "Run": "Ejecutar",
     "One notification test button follows equipment and enabled targets": "Un solo botón de prueba de notificación sigue el equipamiento y los destinos activados",
     "Notification targets and display duration": "Destinos de notificación y duración de visualización",
-    "6BA head-up display detected": "Head-up display 6BA detectado",
     "Notification test target detected": "Destino de prueba de notificación detectado"
   },
   fr: {
@@ -579,7 +575,6 @@ module.exports = {
     "Run": "Exécuter",
     "One notification test button follows equipment and enabled targets": "Un seul bouton de test de notification suit l’équipement et les cibles activées",
     "Notification targets and display duration": "Cibles de notification et durée d’affichage",
-    "6BA head-up display detected": "Affichage tête haute 6BA détecté",
     "Notification test target detected": "Cible de test de notification détectée"
   },
   hu: {
@@ -695,7 +690,6 @@ module.exports = {
     "Run": "Futtatás",
     "One notification test button follows equipment and enabled targets": "Egyetlen értesítésteszt gomb követi a felszereltséget és az engedélyezett célokat",
     "Notification targets and display duration": "Értesítési célok és megjelenítési idő",
-    "6BA head-up display detected": "6BA head-up display észlelve",
     "Notification test target detected": "Értesítési tesztcél észlelve"
   },
   pl: {
@@ -811,7 +805,6 @@ module.exports = {
     "Run": "Uruchom",
     "One notification test button follows equipment and enabled targets": "Jeden przycisk testu powiadomienia działa zgodnie z wyposażeniem i włączonymi celami",
     "Notification targets and display duration": "Cele powiadomień i czas wyświetlania",
-    "6BA head-up display detected": "Wykryto head-up display 6BA",
     "Notification test target detected": "Wykryto cel testu powiadomień"
   },
   it: {
@@ -927,7 +920,6 @@ module.exports = {
     "Run": "Esegui",
     "One notification test button follows equipment and enabled targets": "Un unico pulsante di test della notifica segue l’equipaggiamento e le destinazioni attivate",
     "Notification targets and display duration": "Destinazioni notifiche e durata di visualizzazione",
-    "6BA head-up display detected": "Head-up display 6BA rilevato",
     "Notification test target detected": "Destinazione di test della notifica rilevata"
   },
   ru: {
@@ -1043,7 +1035,6 @@ module.exports = {
     "Run": "Запустить",
     "One notification test button follows equipment and enabled targets": "Одна кнопка проверки уведомления следует комплектации и включённым целям",
     "Notification targets and display duration": "Цели уведомлений и длительность показа",
-    "6BA head-up display detected": "Обнаружен проекционный дисплей 6BA",
     "Notification test target detected": "Обнаружена цель теста уведомлений"
   },
   da: {
@@ -1159,7 +1150,6 @@ module.exports = {
     "Run": "Kør",
     "One notification test button follows equipment and enabled targets": "Én testknap til notifikation følger udstyret og de aktiverede mål",
     "Notification targets and display duration": "Notifikationsmål og visningsvarighed",
-    "6BA head-up display detected": "6BA head-up-display registreret",
     "Notification test target detected": "Notifikationstestmål registreret"
   },
   el: {
@@ -1275,7 +1265,6 @@ module.exports = {
     "Run": "Εκτέλεση",
     "One notification test button follows equipment and enabled targets": "Ένα κουμπί δοκιμής ειδοποίησης ακολουθεί τον εξοπλισμό και τους ενεργοποιημένους προορισμούς",
     "Notification targets and display duration": "Προορισμοί ειδοποιήσεων και διάρκεια εμφάνισης",
-    "6BA head-up display detected": "Ανιχνεύθηκε head-up display 6BA",
     "Notification test target detected": "Ανιχνεύθηκε προορισμός δοκιμής ειδοποίησης"
   },
   "zh-CN": {
@@ -1391,7 +1380,6 @@ module.exports = {
     "Run": "运行",
     "One notification test button follows equipment and enabled targets": "一个通知测试按钮根据车辆配置和已启用的目标发送",
     "Notification targets and display duration": "通知目标和显示时长",
-    "6BA head-up display detected": "检测到 6BA 抬头显示器",
     "Notification test target detected": "检测到通知测试目标"
   },
   nl: {
@@ -1507,7 +1495,6 @@ module.exports = {
     "Run": "Uitvoeren",
     "One notification test button follows equipment and enabled targets": "Eén testknop voor meldingen volgt de uitrusting en de ingeschakelde doelen",
     "Notification targets and display duration": "Meldingsdoelen en weergaveduur",
-    "6BA head-up display detected": "6BA head-updisplay gedetecteerd",
     "Notification test target detected": "Testdoel voor meldingen gedetecteerd"
   },
   nb: {
@@ -1623,7 +1610,6 @@ module.exports = {
     "Run": "Kjør",
     "One notification test button follows equipment and enabled targets": "Én testknapp for varsler følger utstyret og de aktiverte målene",
     "Notification targets and display duration": "Varselmål og visningsvarighet",
-    "6BA head-up display detected": "6BA head-up-display registrert",
     "Notification test target detected": "Testmål for varsling registrert"
   },
   pt: {
@@ -1739,7 +1725,6 @@ module.exports = {
     "Run": "Executar",
     "One notification test button follows equipment and enabled targets": "Um único botão de teste de notificação segue o equipamento e os destinos ativados",
     "Notification targets and display duration": "Destinos de notificação e duração de exibição",
-    "6BA head-up display detected": "Head-up display 6BA detetado",
     "Notification test target detected": "Destino de teste de notificação detetado"
   },
   ro: {
@@ -1855,7 +1840,6 @@ module.exports = {
     "Run": "Execută",
     "One notification test button follows equipment and enabled targets": "Un singur buton de testare a notificării urmează dotarea și destinațiile activate",
     "Notification targets and display duration": "Destinații de notificare și durată de afișare",
-    "6BA head-up display detected": "Head-up display 6BA detectat",
     "Notification test target detected": "Destin de test al notificării detectat"
   },
   sl: {
@@ -1971,7 +1955,6 @@ module.exports = {
     "Run": "Zaženi",
     "One notification test button follows equipment and enabled targets": "En gumb za preizkus obvestila upošteva opremo in omogočene cilje",
     "Notification targets and display duration": "Cilji obvestil in trajanje prikaza",
-    "6BA head-up display detected": "Zaznan head-up zaslon 6BA",
     "Notification test target detected": "Zaznan cilj preizkusa obvestila"
   },
   fi: {
@@ -2087,7 +2070,6 @@ module.exports = {
     "Run": "Suorita",
     "One notification test button follows equipment and enabled targets": "Yksi ilmoituksen testipainike noudattaa varustelua ja käytössä olevia kohteita",
     "Notification targets and display duration": "Ilmoituskohteet ja näyttöaika",
-    "6BA head-up display detected": "6BA head-up-näyttö havaittu",
     "Notification test target detected": "Ilmoituksen testikohde havaittu"
   },
   sv: {
@@ -2203,7 +2185,6 @@ module.exports = {
     "Run": "Kör",
     "One notification test button follows equipment and enabled targets": "En testknapp för aviseringar följer utrustningen och de aktiverade målen",
     "Notification targets and display duration": "Aviseringsmål och visningslängd",
-    "6BA head-up display detected": "6BA head-up-display upptäckt",
     "Notification test target detected": "Testmål för avisering upptäckt"
   },
   tr: {
@@ -2319,7 +2300,6 @@ module.exports = {
     "Run": "Çalıştır",
     "One notification test button follows equipment and enabled targets": "Tek bildirim testi düğmesi donanıma ve etkin hedeflere göre çalışır",
     "Notification targets and display duration": "Bildirim hedefleri ve görüntüleme süresi",
-    "6BA head-up display detected": "6BA head-up ekran algılandı",
     "Notification test target detected": "Bildirim testi hedefi algılandı"
   },
   uk: {
@@ -2435,7 +2415,6 @@ module.exports = {
     "Run": "Запустити",
     "One notification test button follows equipment and enabled targets": "Одна кнопка перевірки сповіщення враховує комплектацію та увімкнені цілі",
     "Notification targets and display duration": "Цілі сповіщень і тривалість показу",
-    "6BA head-up display detected": "Виявлено проекційний дисплей 6BA",
     "Notification test target detected": "Виявлено ціль тесту сповіщень"
   },
 };

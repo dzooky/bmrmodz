@@ -45,7 +45,7 @@ jobs:
           const app=JSON.parse(fs.readFileSync('apps/osa/app.json','utf8'));
           const tool=JSON.parse(fs.readFileSync('tools/notification/component.json','utf8'));
           const main=fs.readFileSync('apps/osa/main.js','utf8');
-          assert.strictEqual(app.version,'0.2.78');
+          assert.strictEqual(app.version,'0.2.79');
           assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
           assert.strictEqual(app.requires['bmrmodz-data-tool'],'0.1.81');
           assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.16');
@@ -58,5 +58,5 @@ jobs:
           assert(app.settings.some(x=>x.key==='notificationDuration'&&x.when&&x.when.notificationTestAvailable===true));
           assert(main.includes("oilNotification.show(log"));
           assert(main.includes("background.start(log"));
-          console.log('OSA Notification Tool 0.2.78 package check: passed');
+          console.log('OSA Notification Tool 0.2.79 package check: passed');
           NODE

@@ -41,7 +41,7 @@ Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 
 
 | **Tool**          | **Min. Version** |
 | ----------------- | ---------------- |
-| Background Tool   | 0.3.16           |
+| Background Tool   | 0.3.19           |
 | Car Equipment     | 0.1.5            |
 | Data Tool         | 0.1.81           |
 | Notification Tool | 0.3.5            |

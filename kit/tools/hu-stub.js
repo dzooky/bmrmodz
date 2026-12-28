@@ -79,6 +79,81 @@ function headUnit(stage, o) {
         if (fresh) settings.values.demo = 'on';          // first run: the demo drive
         Object.assign(settings.values, o.sets);
     }
+    // Emulator-only Car Equipment options. Each checkbox is one raw vehicle order
+    // option; the app's hidden availability settings stay derived from these results.
+    const equipmentPreview = (spec.settings || []).some(s => s.key === 'cluster6wbAvailable') ? [
+        { key: 'emu6WB', label: '6WB', type: 'bool', default: false },
+        { key: 'emu6U3', label: '6U3', type: 'bool', default: false },
+        { key: 'emu610', label: '610', type: 'bool', default: false }
+    ] : [];
+    for (const item of equipmentPreview) {
+        if (!(item.key in settings.values)) settings.values[item.key] = item.default;
+    }
+    hu.equipmentPreview = equipmentPreview;
+    const equipmentState = {
+        wb: settings.get('emu6WB') === true,
+        u3: settings.get('emu6U3') === true,
+        hud: settings.get('emu610') === true
+    };
+    hu.setEquipmentSetting = (key, value) => {
+        if (key === 'emu6WB') equipmentState.wb = value === true;
+        else if (key === 'emu6U3') equipmentState.u3 = value === true;
+        else if (key === 'emu610') equipmentState.hud = value === true;
+    };
+    hu.syncEquipment = () => {
+        if (!equipmentPreview.length) return;
+        const supported = equipmentState.wb === true || equipmentState.u3 === true;
+        const hud = equipmentState.hud === true;
+        const setHidden = (key, value) => {
+            if ((spec.settings || []).some(s => s.key === key) && settings.get(key) !== value)
+                settings.set(key, value);
+        };
+        setHidden('cluster6wbAvailable', supported);
+        setHidden('hudAvailable', hud);
+        setHidden('notificationTestAvailable', supported || hud);
+    };
+    const equipmentResults = (codes) => {
+        const results = {};
+        (Array.isArray(codes) ? codes : [codes]).forEach(code => {
+            if (code === '6WB') results[code] = equipmentState.wb;
+            else if (code === '6U3') results[code] = equipmentState.u3;
+            else if (code === '610') results[code] = equipmentState.hud;
+            else results[code] = false;
+        });
+        return results;
+    };
+    const equipmentMock = {
+        SOCKET: '/run/bmrmodz-car-equipment/ctl.sock',
+        async check(codes) {
+            return {
+                ok: true,
+                results: equipmentResults(codes),
+                cached: true,
+                source: 'emulator',
+                updatedAt: new Date().toISOString(),
+                error: null
+            };
+        },
+        async has(code, options) {
+            const answer = await this.check([code], options);
+            return answer.results[code];
+        },
+        async request(payload) {
+            if (payload && payload.op === 'check') return this.check(payload.codes, payload);
+            if (payload && payload.op === 'reload') {
+                return {
+                    ok: true,
+                    available: true,
+                    fresh: true,
+                    source: 'emulator',
+                    updatedAt: new Date().toISOString(),
+                    error: null
+                };
+            }
+            return { ok: false, error: 'Unsupported emulator car-equipment request' };
+        }
+    };
+    if (equipmentPreview.length) hu.syncEquipment();
 
     let display = null;
     const softImage = (n, cv) => ui._image(n, cv);
@@ -150,6 +225,7 @@ function headUnit(stage, o) {
         } : async (impl) => impl.start(ctx);
         Module._load = function (req) {
             if (/kit[\\/]mgu$/.test(req) || req === './kit/mgu') return { run, log: ctx.log, SPEC: spec, Settings };
+            if (/kit[\\/]car-equipment$/.test(req) || req === './kit/car-equipment') return equipmentMock;
             return realLoad.apply(this, arguments);
         };
         require(path.join(stage, 'source', 'javascript', 'app.js'));
@@ -374,7 +450,13 @@ function runLive(stage, dataDir) {
     settings.onChange(() => send({ t: 'settings', values: values() }));
     hu.on('screens', (stack) => { send({ t: 'screens', stack }); focus(null); });
     hu.on('hmiscreen', (n) => send({ t: 'note', s: n === 'SETTINGS' ? 'The HMI\'s own settings screen opens here on the car: the panel has the settings.' : 'The HMI screen ' + n + ' is not drawn here.' }));
-    send({ t: 'spec', spec: { id: spec.id, title: spec.title, version: spec.version, settings: spec.settings || [], previewEquipment: (spec.config && spec.config.previewEquipment) || [], screens: spec.screens || [] }, values: values() });
+    send({ t: 'spec', spec: {
+        id: spec.id, title: spec.title, version: spec.version,
+        settings: (spec.settings || []).filter(s =>
+            ['cluster6wbAvailable', 'hudAvailable', 'notificationTestAvailable'].indexOf(s.key) < 0),
+        previewEquipment: (hu.equipmentPreview || []).concat((spec.config && spec.config.previewEquipment) || []),
+        screens: spec.screens || []
+    }, values: values() });
 
     // the HMI's focus over the shown screen's buttons, for the controller while the app does not hold it
     let focused = null;
@@ -444,8 +526,11 @@ function runLive(stage, dataDir) {
     }, 50);
 
     process.on('message', (m) => {
-        if (m.t === 'set') settings.set(m.k, m.v);
-        else if (m.t === 'sig') {
+        if (m.t === 'set') {
+            hu.setEquipmentSetting(m.k, m.v);
+            settings.set(m.k, m.v);
+            if (m.k === 'emu6WB' || m.k === 'emu6U3' || m.k === 'emu610') hu.syncEquipment();
+        } else if (m.t === 'sig') {
             manual = m.mode === 'manual' ? m.v : null;
             hu.atf = manual ? manual.atf : null;
             hu.dpf = m.v.dpf;

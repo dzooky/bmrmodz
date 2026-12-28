@@ -42,7 +42,7 @@ jobs:
           assert.strictEqual(dpf.requires['bmrmodz-car-equipment'], '0.1.5');
           assert.strictEqual(dpf.requires['bmrmodz-notification'], '0.3.5');
           assert.strictEqual(dpf.requires['bmrmodz-data-tool'], '0.1.81');
-          assert.strictEqual(dpf.requires['bmrmodz-background-tool'], '0.3.16');
+          assert.strictEqual(dpf.requires['bmrmodz-background-tool'], '0.3.19');
           assert.strictEqual(dpf.settings[dpf.settings.length - 1].key, 'reloadEquipment');
           assert.strictEqual(dpf.settings[dpf.settings.length - 1].type, 'action');
           assert.ok(fs.readFileSync('kit/tools/build.py','utf8').includes("items.append(comp('button', name, rows=[text_row('SET_' + s['key'], s['label'])]))"));
@@ -57,7 +57,8 @@ jobs:
           const testButton = dpf.settings.find(s => s.key === 'regenNotificationTest');
           assert.ok(testButton && testButton.type === 'action' && testButton.when.notificationTestAvailable === true);
           const main = fs.readFileSync('apps/dpf/main.js','utf8');
-          assert.ok(main.includes("CarEquipment.check(['6WB', '6U3', '610', '6BA']"));
+          assert.ok(main.includes("CarEquipment.check(['6WB', '6U3', '610']"));
+          assert.ok(!main.includes('6BA') && !main.includes('hudTestAvailable'));
           assert.ok(main.includes("clusterEnabled: ctx.settings.get('regenCluster') === true"));
           assert.ok(main.includes("hudEnabled: ctx.settings.get('regenHud') === true"));
           console.log('DPF Car Equipment integration manifest and logic validated.');

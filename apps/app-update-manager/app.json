@@ -175,13 +175,6 @@
       "hidden": true
     },
     {
-      "key": "hudTestAvailable",
-      "label": "6BA head-up display detected",
-      "type": "bool",
-      "default": false,
-      "hidden": true
-    },
-    {
       "key": "notificationTestAvailable",
       "label": "Notification test target detected",
       "type": "bool",

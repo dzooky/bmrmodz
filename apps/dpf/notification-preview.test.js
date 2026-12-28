@@ -47,6 +47,9 @@ assert(main.includes('targets: notificationTargets()') && main.includes('duratio
 assert(main.includes('clusterTestStartedAt !== null ? previewTargets() : notificationTargets()'),
   'Foreground previews use enabled detected targets; live messages use configured targets');
 assert(main.includes('notificationDurationMs())'), 'Foreground messages must use the configured duration');
-assert(main.includes('!profile || !profile.regeneration'),'Live B47 guard must remain');
+const regenStateSource = fs.readFileSync(__dirname + '/regen-state.js', 'utf8');
+assert(main.includes("require('./regen-state')") &&
+  regenStateSource.includes("profile.engine === 'B57' && profile.regeneration === true"),
+  'Live B47 guard must remain');
 assert(!main.includes("': detected'"),'Settings must not expose detected message');
 console.log('DPF preview without DDE: passed');

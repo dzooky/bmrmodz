@@ -77,7 +77,15 @@ const required = [
   'Soot comparison', 'Difference', 'Sample age',
   'Compare all DPF data with Data Tool', 'Manual comparison of all DPF data via Data Tool',
   'Data comparison', 'All DPF data comparison via Data Tool', 'Incomplete', 'Correct data comparison result status',
-  'Complete missing reference data during manual comparison', 'Manual comparison using scheduler cache'
+  'Complete missing reference data during manual comparison', 'Manual comparison using scheduler cache',
+  'Support BMRMODZ', 'Ko-fi support QR code in About',
+  'Safer B57 regeneration status and stale value display',
+  'Consistent navigation titles and clearer stale data indicators',
+  'TEMP BEFORE DPF',
+  'Regeneration completed successfully',
+  'Regeneration interrupted',
+  'Successful and interrupted regeneration results',
+  'Safer regeneration completion check'
 ];
 
 test('all 21 non-English DPF locales have aligned nonempty translations', () => {
@@ -96,6 +104,50 @@ test('all 21 non-English DPF locales have aligned nonempty translations', () => 
       assert.notEqual(catalog[key], key, code + ' untranslated ' + key);
     }
   }
+});
+
+test('navigation tabs and card titles use consistent uppercase localized labels', () => {
+  const keys = ['Overview', 'Detail', 'Settings', 'About', 'REGENERATION', 'DPF DETAIL', "WHAT'S NEW",
+    'Soot mass', 'Ash mass', 'Since last regen', 'Avg regen interval',
+    'TEMP BEFORE DPF', 'PRESSURE BEFORE DPF',
+    'TEMPERATURE BEFORE DPF', 'AVG TEMP DURING REGEN', 'SUCCESSFUL REGENERATIONS',
+    'EST. FILTER DISTANCE LEFT', 'ENGINE TIME SINCE REGEN', 'TOTAL REGEN TIME',
+    'REGENERATION PERMISSION', 'STALE', 'AVG STALE'];
+  for (const code of Object.keys(translations)) {
+    for (const key of keys) {
+      const value = translations[code][key];
+      assert.ok(value, code + ' missing ' + key);
+      assert.equal(value, value.toUpperCase(), code + ' not uppercase: ' + key + ' = ' + value);
+    }
+    assert.equal(translations[code]['TEMP BEFORE DPF'], translations[code]['TEMPERATURE BEFORE DPF'],
+      code + ' TEMP BEFORE DPF must reuse the existing localized title');
+  }
+  const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
+  assert.match(main, /const TABS = \['OVERVIEW', 'DETAIL', 'SETTINGS', 'ABOUT'\]/);
+  assert.ok(main.includes("massGauge('SOOT', 'SOOT MASS'"));
+  assert.ok(main.includes("massGauge('ASH', 'ASH MASS'"));
+  assert.ok(main.includes("translate('SINCE LAST REGEN')"));
+  assert.ok(main.includes("'PRESSURE BEFORE DPF'") && main.includes("'AVG TEMP DURING REGEN'"));
+  assert.ok(main.includes('profile && !profile.detail.length'),
+    'public DPF must keep the validated B47 Overview-only detail restriction');
+});
+
+test('Slovak and Czech translations use natural localized wording', () => {
+  assert.equal(translations.sk['Reload'], 'Znova načítať');
+  assert.equal(translations.cs['Reload'], 'Znovu načíst');
+  assert.equal(translations.sk['EST. FILTER DISTANCE LEFT'], 'ODHAD ZOSTÁVAJÚCEJ VZDIALENOSTI FILTRA');
+  assert.equal(translations.cs['EST. FILTER DISTANCE LEFT'], 'ODHAD ZBÝVAJÍCÍ VZDÁLENOSTI FILTRU');
+  assert.equal(translations.sk['Notification display duration'], 'Trvanie zobrazenia notifikácie');
+  assert.equal(translations.cs['Notification display duration'], 'Doba zobrazení oznámení');
+  assert.equal(translations.sk['Regeneration completed successfully'], 'Regenerácia úspešne ukončená');
+  assert.equal(translations.sk['Regeneration interrupted'], 'Regenerácia prerušená');
+  assert.equal(translations.sk['Feedback QR codes in About'], 'QR kódy na spätnú väzbu v časti O aplikácii');
+  assert.equal(translations.cs['Feedback QR codes in About'], 'QR kódy pro zpětnou vazbu v části O aplikaci');
+  assert.ok(!/\bAbout\b/.test(translations.sk['Ko-fi support QR code in About']));
+  assert.ok(!/\bAbout\b/.test(translations.cs['Ko-fi support QR code in About']));
+  assert.ok(!/\bSettings\b/.test(translations.sk['Correct Settings text after repeated page renders']));
+  assert.ok(translations.sk['Soot, ash and regeneration distances are available in Overview'].includes('v prehľade'));
+  assert.ok(translations.cs['Soot, ash and regeneration distances are available in Overview'].includes('v přehledu'));
 });
 
 test('new Detail B47 texts pass through localization', () => {

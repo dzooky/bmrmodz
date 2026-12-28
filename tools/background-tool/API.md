@@ -1,4 +1,4 @@
-# Background Tool v0.3.16 API v1 — open local registration
+# Background Tool v0.3.19 API v1 — open local registration
 
 Socket: `/run/bmrmodz-background-tool/ctl.sock`. Messages are UTF-8 newline-delimited JSON, one request per connection. `appId` is a voluntary namespace, not authentication; never expose the socket over a network. Reserved namespaces: `diagnostics` and `background-test`.
 
@@ -28,6 +28,9 @@ Example:
 - `state` rules define up to eight ordered states `{id, condition, actions, from?, repeat?}`. The first matching state wins; `from` restricts entry actions to listed previous state IDs; `repeat` uses `{delayMs 1000–300000, intervalMs 10000–3600000, actions}`.
 - Actions are notification-only: `type: "notification"`, `name: "kombi"` or `"hud"`, and a Notification Tool payload with `durationMs` 500–15000, `ttlMs` 1000–60000, 1–8 segments and 1–90 total characters. Segment colors use `#RRGGBB`; `blinkMs` is 0 or 125–3000.
 - Limits: 64 rules globally, eight per app, 12 shared fields; rule JSON at most 16 KiB. Rule failures are isolated and actions are not retried ambiguously.
+- v0.3.17: state rules re-synchronise silently after missing/stale/invalid samples (or unreadable sentinel conditions) and after a service restart; the first valid matching state after such a break updates the persisted state without firing entry or repeat actions.
+- v0.3.18: state rules may declare `capture:{name:field}` and `track:{name:{field,mode:'min'|'max'}}` persisted in `rules.json`; comparisons may use `{field,op:'deltaEq',variable,value}`; rule fields may be marked `optional:true` so missing/stale optional samples do not invalidate state evaluation.
+- v0.3.19: state rules persist `stateEnteredAt`; states may declare `entryTimeFrom:[field...]` and `requireFrom:true`; comparison leaves may declare `afterStateEntry:true` and/or `minStateAgeMs`. On resync/restart a persisted matching state keeps its entry timestamp and captures, and an action-ready transition is deferred until the next normal tick.
 
 ## App integrations
 

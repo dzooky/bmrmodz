@@ -37,14 +37,14 @@ mgu.run({
         let page = 0;
         // Cluster output is disabled until VO confirms 6WB or Live Cockpit Professional (6U3).
         // Never overwrite the user's notification preference when equipment is unresolved.
-        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'hudTestAvailable', 'notificationTestAvailable']) {
+        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'notificationTestAvailable']) {
             if (ctx.settings.get(key) !== false) ctx.settings.set(key, false);
         }
         // Keep the derived test-button and duration visibility in sync with the equipment state,
         // including equipment values changed by the PC emulator panel while the app is running.
         ctx.settings.onChange(() => {
             const available = ctx.settings.get('cluster6wbAvailable') === true ||
-                ctx.settings.get('hudTestAvailable') === true;
+                ctx.settings.get('hudAvailable') === true;
             if (ctx.settings.get('notificationTestAvailable') !== available)
                 ctx.settings.set('notificationTestAvailable', available);
         });
@@ -71,26 +71,24 @@ mgu.run({
                         log.warn('OSA Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
                 }
                 // Only a cache check. The shared tool owns all gateway reads and retries.
-                const checked = await CarEquipment.check(['6WB', '6U3', '610', '6BA'], { timeout: 12000 });
+                const checked = await CarEquipment.check(['6WB', '6U3', '610'], { timeout: 12000 });
                 const equipment = interpretEquipment(checked.results);
                 if (ctx.settings.values.cluster6wbAvailable !== equipment.supported)
                     ctx.settings.set('cluster6wbAvailable', equipment.supported);
                 if (ctx.settings.values.hudAvailable !== equipment.hudAvailable)
                     ctx.settings.set('hudAvailable', equipment.hudAvailable);
-                if (ctx.settings.values.hudTestAvailable !== equipment.hudTestAvailable)
-                    ctx.settings.set('hudTestAvailable', equipment.hudTestAvailable);
                 if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
                     ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
                 log.info('OSA Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
-                    ', 610=' + equipment.hud + ', 6BA=' + equipment.hud6ba);
+                    ', 610=' + equipment.hud);
                 if (!equipment.confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
                 return reloadOk;
             } catch (error) {
                 if (ctx.settings.values.cluster6wbAvailable !== false)
                     ctx.settings.set('cluster6wbAvailable', false);
-                if (ctx.settings.values.hudTestAvailable !== false)
-                    ctx.settings.set('hudTestAvailable', false);
+                if (ctx.settings.values.hudAvailable !== false)
+                    ctx.settings.set('hudAvailable', false);
                 if (ctx.settings.values.notificationTestAvailable !== false)
                     ctx.settings.set('notificationTestAvailable', false);
                 log.warn('OSA Car Equipment 6WB: ' + String(error && error.message || error));
@@ -171,14 +169,15 @@ mgu.run({
             if (!aboutLayers) {
                 aboutLogoRuns = rasterRuns(decodePng(path.join(__dirname, 'brmodz_logo.png'), 300, 124));
                 const feedback = [
-                    ['osa_about_bug', 'qr_report_bug.png', 104, 104, 666, 383, 'Report a bug'],
-                    ['osa_about_feature', 'qr_request_feature.png', 104, 104, 830, 383, 'Request a feature']
+                    ['osa_about_bug', 'qr_report_bug.png', 104, 104, 740, 383, 'Report a bug'],
+                    ['osa_about_feature', 'qr_request_feature.png', 104, 104, 874, 383, 'Request a feature']
                 ];
                 const hasFeedback = feedback.every(([, file]) => fs.existsSync(path.join(__dirname, file)));
                 const y = hasFeedback ? 375 : 390;
                 const links = [
-                    ['osa_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 332 : 500, y, hasFeedback ? 'Instagram' : null],
-                    ['osa_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 496 : 664, y, hasFeedback ? 'Facebook' : null]
+                    ['osa_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 302 : 420, y, hasFeedback ? 'Instagram' : null],
+                    ['osa_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 448 : 582, y, hasFeedback ? 'Facebook' : null],
+                    ['osa_about_kofi', 'qr_kofi.png', 116, 120, hasFeedback ? 594 : 744, y, 'Support BMRMODZ']
                 ];
                 aboutLayers = links.concat(hasFeedback ? feedback : []).map(([key, file, width, height, x, y, label]) => {
                     const runs = rasterRuns(decodePng(path.join(__dirname, file), width, height));
@@ -216,10 +215,10 @@ mgu.run({
 
             const newsX = 1120;
             const milestones = [
+                ['0.2.79', 'Ko-fi support QR code in About'],
                 ['0.2.78', 'Oil notification re-arms after engine cooling'],
                 ['0.2.77', 'One notification test button follows equipment and enabled targets'],
                 ['0.2.76', 'Show notification message requires an available target'],
-                ['0.2.75', 'HUD test button requires 6BA'],
                 ['0.2.74', 'Notification targets and display duration'],
                 ['0.2.73', 'HUD oil notification'],
                 ['0.2.72', 'Oil test message drawn by Notification Tool'],
@@ -432,7 +431,7 @@ mgu.run({
             hud: ctx.settings.get('oilHud') === true
         }, {
             cluster: ctx.settings.values.cluster6wbAvailable === true,
-            hud: ctx.settings.values.hudAvailable === true || ctx.settings.values.hudTestAvailable === true
+            hud: ctx.settings.values.hudAvailable === true
         });
         // Preview is a user-requested display sample; no oil temperature or DDE is needed.
         ctx.settings.onAction('clusterBcTest', () => {

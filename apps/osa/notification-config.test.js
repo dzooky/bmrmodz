@@ -46,7 +46,7 @@ assert.deepStrictEqual(config.normalizeTargets('both'), []);
 assert.deepStrictEqual(config.normalizeTargets(undefined), []);
 
 const app = JSON.parse(fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8'));
-assert.strictEqual(app.version, '0.2.78');
+assert.strictEqual(app.version, '0.2.79');
 assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.5');
 assert.strictEqual(app.requires['bmrmodz-data-tool'], '0.1.81');
 assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.16');
@@ -73,7 +73,8 @@ const keys = [
     'Notification targets and display duration',
     'Show notification message requires an available target',
     'One notification test button follows equipment and enabled targets',
-    'Oil notification re-arms after engine cooling'
+    'Oil notification re-arms after engine cooling',
+    'Support BMRMODZ', 'Ko-fi support QR code in About'
 ];
 const reference = Object.keys(catalogs[languageCodes[0]]).sort();
 for (const code of languageCodes) {

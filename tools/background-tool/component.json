@@ -1,7 +1,7 @@
 {
   "id": "bmrmodz-background-tool",
   "kind": "tool",
-  "version": "0.3.16",
+  "version": "0.3.19",
   "title": "Background Tool",
   "description": "Experimental BMRMODZ background rule evaluation service",
   "optional": true,

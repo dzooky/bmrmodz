@@ -43,7 +43,8 @@ jobs:
           const source=fs.readFileSync('apps/osa/main.js','utf8');
           assert.ok(source.includes("CarEquipment.request({ op: 'reload' }"));
           assert.ok(source.includes("scheduleEquipmentCheck()"));
-          assert.ok(source.includes("CarEquipment.check(['6WB', '6U3', '610', '6BA']"));
+          assert.ok(source.includes("CarEquipment.check(['6WB', '6U3', '610']"));
+          assert.ok(!source.includes('6BA') && !source.includes('hudTestAvailable'));
           assert.ok(source.includes("interpretEquipment"));
           assert.ok(!source.includes("ctx.settings.set('oilCluster', false)"));
           assert.ok(repo.tools.some(t=>t.id==='bmrmodz-car-equipment'));

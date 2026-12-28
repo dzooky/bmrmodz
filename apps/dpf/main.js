@@ -13,14 +13,16 @@ const temperatureGauge = require('./temperature-gauge');
 const ddeProfiles = require('./dde-profiles');
 const managedData = require('./managed-data');
 const distanceRecord = require('./distance-record');
+const regenState = require('./regen-state');
+const staleView = require('./stale-view');
 const { t: translate } = require('./kit/i18n');
 const Language = require('./language');
 const CarEquipment = require('./kit/car-equipment');
-const createSettingsCanvas = require('./kit/settings-canvas');
+const createSettingsCanvas = require('./settings-canvas');
 
 const W = 1600;
 const H = 520;
-const TABS = ['Overview', 'Detail', 'Settings', 'About'];
+const TABS = ['OVERVIEW', 'DETAIL', 'SETTINGS', 'ABOUT'];
 
 // Duration formatter shared by the Detail measurements (h:mm:ss when needed).
 function clock(value) {
@@ -50,14 +52,14 @@ mgu.run({
         let nativeNoticeLabel;
         // Enable cluster messages only when VO confirms 6WB or Live Cockpit Professional (6U3).
         // An unresolved VO is a temporary state, not a reason to overwrite user preferences.
-        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'hudTestAvailable', 'notificationTestAvailable']) {
+        for (const key of ['cluster6wbAvailable', 'hudAvailable', 'notificationTestAvailable']) {
             if (ctx.settings.get(key) !== false) ctx.settings.set(key, false);
         }
         // Keep the derived test-button and duration visibility in sync with the equipment state,
         // including equipment values changed by the PC emulator panel while the app is running.
         ctx.settings.onChange(() => {
             const available = ctx.settings.get('cluster6wbAvailable') === true ||
-                ctx.settings.get('hudTestAvailable') === true;
+                ctx.settings.get('hudAvailable') === true;
             if (ctx.settings.get('notificationTestAvailable') !== available)
                 ctx.settings.set('notificationTestAvailable', available);
         });
@@ -84,7 +86,7 @@ mgu.run({
                     if (!reloaded || reloaded.ok !== true || reloaded.available !== true)
                         log.warn('DPF Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
                 }
-                const checked = await CarEquipment.check(['6WB', '6U3', '610', '6BA'], { timeout: 12000 });
+                const checked = await CarEquipment.check(['6WB', '6U3', '610'], { timeout: 12000 });
                 const equipment = interpretEquipment(checked.results);
                 const supported = equipment.supported;
                 const hudAvailable = equipment.hudAvailable;
@@ -93,22 +95,20 @@ mgu.run({
                 ctx.settings.set('cluster6wbAvailable', supported);
                 if (ctx.settings.values.hudAvailable !== hudAvailable)
                     ctx.settings.set('hudAvailable', hudAvailable);
-                if (ctx.settings.values.hudTestAvailable !== equipment.hudTestAvailable)
-                    ctx.settings.set('hudTestAvailable', equipment.hudTestAvailable);
                 if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
                     ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
                 // Keep automatic equipment detection silent in Settings.
                 if (force) ctx.settings.actionStatus.reloadEquipment = reloadOk ? '' : 'Equipment reload failed';
                 log.info('DPF Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
-                    ', 610=' + equipment.hud + ', 6BA=' + equipment.hud6ba);
+                    ', 610=' + equipment.hud);
                 if (!confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
                 return reloadOk;
             } catch (error) {
                 backgroundEquipment = null;
                 ctx.settings.set('cluster6wbAvailable', false);
-                if (ctx.settings.values.hudTestAvailable !== false)
-                    ctx.settings.set('hudTestAvailable', false);
+                if (ctx.settings.values.hudAvailable !== false)
+                    ctx.settings.set('hudAvailable', false);
                 if (ctx.settings.values.notificationTestAvailable !== false)
                     ctx.settings.set('notificationTestAvailable', false);
                 log.warn('DPF Car Equipment 6WB: ' + String(error && error.message || error));
@@ -147,19 +147,18 @@ mgu.run({
         const detailDids = () => profile ? profile.detail : [];
         const hasReading = key => !!readings[key];
         const hasMeasurements = () => ['SOOT', 'ASH', 'SINCE', 'AVERAGE'].some(hasReading);
-        const hasDetailMeasurements = () => detailDids().some(([key]) => hasReading(key) && !stale(key));
-        const stale = key => hasReading(key) && Date.now() - readings[key].at > readings[key].validityMs;
+        const stale = key => hasReading(key) && staleView.isStale(readings[key], Date.now());
+        let regenIdentity = null;
+        let regenBaseline = regenState.baselineFor(null);
+        let lastKnownRegenState = null;
+        let lastDistanceMax = null;
+        let lastDistanceAvgAt = null;
+        let lastDistanceSinceAt = null;
 
-        function regenState() {
+        function evaluateRegen(now) {
             // Never reuse B57 mode bit semantics on unverified B47 values.
-            if (!profile || !profile.regeneration) return null;
-            const now = Date.now();
-            const mode = readings.MODE;
-            if (!mode || now - mode.at > mode.validityMs) return null;
-            if (mode.raw & 0x02) return 'active';
-            const request = readings.REQUEST;
-            if (!request || now - request.at > request.validityMs) return null;
-            return request.raw >= 4 && request.raw <= 6 ? 'requested' : 'idle';
+            const seenLow = regenBaseline && regenBaseline.identity === regenIdentity && regenBaseline.modeSeenLow === true;
+            return regenState.evaluate({ profile, readings, now: now === undefined ? Date.now() : now, modeSeenLow: seenLow });
         }
 
         const notificationTargets = () => notificationConfig.selectTargets({
@@ -171,7 +170,7 @@ mgu.run({
         const previewTargets = () => notificationConfig.selectTargets({
             clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,
             clusterEnabled: ctx.settings.get('regenCluster') === true,
-            hudAvailable: ctx.settings.values.hudAvailable === true || ctx.settings.values.hudTestAvailable === true,
+            hudAvailable: ctx.settings.values.hudAvailable === true,
             hudEnabled: ctx.settings.get('regenHud') === true
         });
         const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
@@ -258,14 +257,15 @@ mgu.run({
             if (!aboutLayers) {
                 aboutLogoRuns = rasterRuns(decodePng(path.join(__dirname, 'brmodz_logo.png'), 300, 124));
                 const feedback = [
-                    ['dpf_about_bug', 'qr_report_bug.png', 102, 102, 667, 384, 'Report a bug'],
-                    ['dpf_about_feature', 'qr_request_feature.png', 102, 102, 831, 384, 'Request a feature']
+                    ['dpf_about_bug', 'qr_report_bug.png', 102, 102, 742, 384, 'Report a bug'],
+                    ['dpf_about_feature', 'qr_request_feature.png', 102, 102, 874, 384, 'Request a feature']
                 ];
                 const hasFeedback = feedback.every(([, file]) => fs.existsSync(path.join(__dirname, file)));
                 const y = hasFeedback ? 375 : 390;
                 const links = [
-                    ['dpf_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 332 : 500, y, hasFeedback ? 'Instagram' : null],
-                    ['dpf_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 496 : 664, y, hasFeedback ? 'Facebook' : null]
+                    ['dpf_about_instagram', 'qr_instagram.png', 116, 120, hasFeedback ? 304 : 420, y, hasFeedback ? 'Instagram' : null],
+                    ['dpf_about_facebook', 'qr_facebook.png', 116, 120, hasFeedback ? 450 : 582, y, hasFeedback ? 'Facebook' : null],
+                    ['dpf_about_kofi', 'qr_kofi.png', 116, 120, hasFeedback ? 596 : 744, y, 'Support BMRMODZ']
                 ];
                 aboutLayers = links.concat(hasFeedback ? feedback : []).map(([key, file, width, height, x, y, label]) => {
                     const runs = rasterRuns(decodePng(path.join(__dirname, file), width, height));
@@ -304,6 +304,11 @@ mgu.run({
             const newsX = 1120;
             // Key milestones only: user-visible features, not every diagnostic iteration.
             const milestones = [
+                ['0.1.122', 'Safer regeneration completion check'],
+                ['0.1.121', 'Successful and interrupted regeneration results'],
+                ['0.1.120', 'Consistent navigation titles and clearer stale data indicators'],
+                ['0.1.119', 'Safer B57 regeneration status and stale value display'],
+                ['0.1.118', 'Ko-fi support QR code in About'],
                 ['0.1.117', 'One notification test button follows equipment and enabled targets'],
                 ['0.1.116', 'Notification targets, display duration and 800 °C gauge'],
                 ['0.1.104', 'Pressure before DPF now matches ISTA'],
@@ -355,7 +360,7 @@ mgu.run({
                     800, 289, 19, t.dim, { align: 'center' });
                 return;
             }
-            if (!hasDetailMeasurements()) {
+            if (!detailDids().some(([key]) => hasReading(key))) {
                 const loading = identifying || (identified && !detailReadAttempted);
                 cv.text(loading ? 'LOADING DETAIL DATA' : 'NO DETAIL DATA',
                     1552, 75, 18, loading ? t.dim : t.warn, { align: 'right', font: 'bold' });
@@ -383,10 +388,11 @@ mgu.run({
             rows.forEach(([label, value, key], i) => {
                 const x = 48 + (i % 2) * 768;
                 const y = 96 + Math.floor(i / 2) * 128;
+                const rowStale = stale(key);
                 cv.roundRect(x, y, 736, 108, 8, t.panel || t.bg);
                 cv.text(label, x + 16, y + 32, 18, t.dim, { font: 'bold' });
                 cv.text(value, x + 716, y + 80, 35, t.text, { align: 'right' });
-                if (stale(key)) cv.text('STALE', x + 16, y + 80, 14, t.warn);
+                if (rowStale) cv.text('STALE', x + 16, y + 80, 14, t.warn);
             });
         }
 
@@ -440,50 +446,73 @@ mgu.run({
             const gaugeHeight = 213;
             const loading = !readAttempted && (identifying || identified);
 
+            const now = Date.now();
             function massGauge(key, label, x) {
                 const reading = readings[key];
                 const max = massHistory.scale(key);
-                G.segBar(cv, t, x, 44, columnWidth, gaugeHeight, {
+                const isStale = stale(key);
+                const options = {
                     label: translate(label), value: reading ? reading.value : null,
                     unit: 'g', decimals: 2, min: 0, max, step: max / 20,
                     ramp: 'hot', limit: max,
                     scale: { every: max / 5 }
-                });
-                if (stale(key)) cv.text('STALE', x + 18, 110, 15, t.warn, { font: 'bold' });
+                };
+                G.segBar(cv, t, x, 44, columnWidth, gaugeHeight, options);
+                if (isStale) cv.text('STALE', x + 18, 110, 15, t.warn, { font: 'bold' });
             }
-            massGauge('SOOT', 'Soot mass', massX);
-            massGauge('ASH', 'Ash mass', secondX);
+            massGauge('SOOT', 'SOOT MASS', massX);
+            massGauge('ASH', 'ASH MASS', secondX);
 
-            const averageKm = profile && readings.AVERAGE
-                ? ddeProfiles.km(readings.AVERAGE, profile.averageFactor) : 0;
+            // Only fresh samples may influence scales, markers or derived values.
+            const fresh = staleView.freshReadings(readings, now);
+            const averageKm = profile && fresh.AVERAGE
+                ? ddeProfiles.km(fresh.AVERAGE, profile.averageFactor) : null;
+            const freshDistanceKm = profile && fresh.SINCE
+                ? ddeProfiles.km(fresh.SINCE, profile.distanceFactor) : null;
+            const averageAt = fresh.AVERAGE ? fresh.AVERAGE.at : null;
+            const sinceAt = fresh.SINCE ? fresh.SINCE.at : null;
+            const newFresh = (averageAt !== null && averageAt !== lastDistanceAvgAt) ||
+                (sinceAt !== null && sinceAt !== lastDistanceSinceAt);
+            if (lastDistanceMax === null || newFresh) {
+                lastDistanceMax = distanceHistory.scale(averageKm, freshDistanceKm);
+                lastDistanceAvgAt = averageAt;
+                lastDistanceSinceAt = sinceAt;
+            }
+            const distanceMax = lastDistanceMax;
             const sinceReading = readings.SINCE;
             const distanceKm = sinceReading && profile
                 ? ddeProfiles.km(sinceReading, profile.distanceFactor) : null;
-            const distanceMax = distanceHistory.scale(averageKm, distanceKm);
-            G.segBar(cv, t, massX, 286, distanceWidth, 222, {
-                label: translate('Since last regen'), value: distanceKm, unit: 'km',
+            const sinceStale = stale('SINCE');
+            const distanceOptions = {
+                label: translate('SINCE LAST REGEN'), value: distanceKm, unit: 'km',
                 decimals: 1, min: 0, max: distanceMax, step: distanceMax / 16,
                 ramp: 'hot', limit: distanceMax, scale: { every: distanceMax / 4 },
-                marks: averageKm > 0 && averageKm <= distanceMax
+                marks: averageKm !== null && averageKm > 0 && averageKm <= distanceMax
                     ? [{ value: averageKm, color: 'warn' }] : []
-            });
-            if (stale('SINCE')) cv.text('STALE', massX + 18, 352, 15, t.warn, { font: 'bold' });
-            if (!loading && averageKm <= 0 && !stale('SINCE'))
+            };
+            G.segBar(cv, t, massX, 286, distanceWidth, 222, distanceOptions);
+            if (sinceStale) cv.text('STALE', massX + 18, 352, 15, t.warn, { font: 'bold' });
+            else if (hasReading('AVERAGE') && stale('AVERAGE'))
+                cv.text('AVG STALE', massX + 18, 352, 15, t.warn, { font: 'bold' });
+            else if (!loading && (!hasReading('AVERAGE') || (averageKm !== null && averageKm <= 0)))
                 cv.text('AVG UNAVAILABLE', massX + 18, 352, 15, t.dim, { font: 'bold' });
 
             G.panel(cv, t, statusX, 44, statusWidth, 464, null);
             cv.text('REGENERATION', statusX + 18, 83, 20, t.text, { font: 'bold' });
             // Regeneration statuses are B57-only until B47 state bits are validated.
-            const state = regenState();
-            const inProgress = state === 'active';
-            const statusText = inProgress ? 'IN PROGRESS' : state === 'requested' ? 'REQUESTED'
-                : state === 'idle' ? 'NOT NEEDED' : 'UNKNOWN';
-            const statusColor = inProgress ? t.ok : state === 'idle' ? t.dim : t.warn;
-            cv.text(statusText, statusX + 18, 150, 30, statusColor, { font: 'bold' });
+            const regen = evaluateRegen(now);
+            if (regen.state) lastKnownRegenState = regen.state;
+            else if (regen.available) lastKnownRegenState = null;
+            const status = staleView.regenStatusView(regen, lastKnownRegenState);
+            cv.text(status.text, statusX + 18, 150, 30, t[status.color] || t.text, { font: 'bold' });
+            if (status.stale) cv.text('STALE', statusX + 18, 184, 15, t.warn, { font: 'bold' });
 
             const dpfTemp = hasReading('TEMP') ? readings.TEMP.value : null;
-            G.segBar(cv, t, statusX + 18, 286, statusWidth - 36, 222,
-                temperatureGauge.gauge(dpfTemp, translate('TEMP BEFORE DPF')));
+            const tempStale = stale('TEMP');
+            const tempOptions = temperatureGauge.gauge(dpfTemp, translate('TEMP BEFORE DPF'));
+            G.segBar(cv, t, statusX + 18, 286, statusWidth - 36, 222, tempOptions);
+            if (tempStale) cv.text('STALE', statusX + statusWidth - 36, 268, 15, t.warn,
+                { font: 'bold', align: 'right' });
 
             G.frame(cv, t, TABS.map(label => translate(label)), 0, []);
             if (notices.active()) {
@@ -539,8 +568,19 @@ mgu.run({
                 const pageVisible = (page === 'overview' || page === 'detail') && ui.isVisible('MAIN');
                 const result = await managed.poll(pageVisible);
                 if (result.identity) {
+                    if (result.identity !== regenIdentity) {
+                        regenIdentity = result.identity;
+                        regenBaseline = regenState.baselineFor(result.identity);
+                        lastKnownRegenState = null;
+                    }
                     const nextProfile = ddeProfiles.forDde(result.identity);
-                    if (profile && profile !== nextProfile) for (const key of Object.keys(readings)) delete readings[key];
+                    if (profile !== nextProfile) {
+                        for (const key of Object.keys(readings)) delete readings[key];
+                        lastDistanceMax = null;
+                        lastDistanceAvgAt = null;
+                        lastDistanceSinceAt = null;
+                        lastKnownRegenState = null;
+                    }
                     profile = nextProfile; identified = !!profile;
                     for (const key of Object.keys(result.readings)) {
                         const row = result.readings[key];
@@ -550,6 +590,13 @@ mgu.run({
                             if (key === 'SOOT' || key === 'ASH') massHistory.observe(key, row.value);
                         }
                     }
+                    regenBaseline = regenState.observeBaseline({
+                        identity: regenIdentity,
+                        profile,
+                        reading: readings.MODE,
+                        now: Date.now(),
+                        baseline: regenBaseline
+                    });
                 } else if (result.error) log.warn('DPF Data Tool: ' + result.error);
                 if (pageVisible) { identifying = false; readAttempted = true; detailReadAttempted = true; }
                 await sleep(500);

@@ -23,7 +23,7 @@ const KEYS = [
   'Installation completed with errors', 'No updates available', 'Background Updates',
   'Notifications', 'Automatic Installation', 'Enable background updates',
   'Notify about updates', '6WB or 6U3 cluster detected', 'Head-up display detected',
-  '6BA head-up display detected', 'Notification test target detected',
+  'Notification test target detected',
   'KOMBI notifications', 'HUD notifications', 'Automatic installation',
   'Automatic MGU restart', 'Number of notification flashes',
   'Notification display duration', '1 second', '2 seconds', '3 seconds', '4 seconds', '5 seconds',
@@ -113,9 +113,8 @@ assert.equal(setting('cluster6wbAvailable').hidden, true);
 assert.equal(setting('hudAvailable').type, 'bool');
 assert.equal(setting('hudAvailable').default, false);
 assert.equal(setting('hudAvailable').hidden, true);
-assert.equal(setting('hudTestAvailable').type, 'bool');
-assert.equal(setting('hudTestAvailable').default, false);
-assert.equal(setting('hudTestAvailable').hidden, true);
+assert.ok(!app.settings.some(item => item.key === 'hudTestAvailable'),
+  'legacy 6BA availability state must be removed');
 assert.equal(setting('notificationTestAvailable').type, 'bool');
 assert.equal(setting('notificationTestAvailable').default, false);
 assert.equal(setting('notificationTestAvailable').hidden, true);
@@ -241,33 +240,82 @@ assert.ok(!main.includes('checker') && !main.includes('background-tool') && !mai
   'background checking and automatic installation must not be implemented in the scaffold');
 assert.ok(!fs.existsSync(path.join(__dirname, 'PROGRESS.md')) && !fs.existsSync(path.join(__dirname, 'ROADMAP.md')), 'internal planning docs must not be distributed');
 
-assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false, '6BA': false } }),
+// Unified equipment interpretation shared with OSA and DPF: cluster = 6WB or 6U3,
+// HUD = 610, notification test = either detected target; 6BA has no effect.
+assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false } }),
   {
-    cluster: true, hudAvailable: false, hudTestAvailable: false, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: true, sixU3: false, hud: false, hud6ba: false }
+    cluster: true, hudAvailable: false, notificationTestAvailable: true,
+    confirmed: true, results: { sixWb: true, sixU3: false, hud: false }
   });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': true, '610': true, '6BA': false } }),
+assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': true, '610': false } }),
   {
-    cluster: true, hudAvailable: true, hudTestAvailable: false, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: false, sixU3: true, hud: true, hud6ba: false }
+    cluster: true, hudAvailable: false, notificationTestAvailable: true,
+    confirmed: true, results: { sixWb: false, sixU3: true, hud: false }
+  });
+assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': true } }),
+  {
+    cluster: false, hudAvailable: true, notificationTestAvailable: true,
+    confirmed: true, results: { sixWb: false, sixU3: false, hud: true }
+  });
+assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': true } }),
+  {
+    cluster: true, hudAvailable: true, notificationTestAvailable: true,
+    confirmed: true, results: { sixWb: true, sixU3: false, hud: true }
+  });
+assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': true, '610': true } }),
+  {
+    cluster: true, hudAvailable: true, notificationTestAvailable: true,
+    confirmed: true, results: { sixWb: false, sixU3: true, hud: true }
+  });
+assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false } }),
+  {
+    cluster: false, hudAvailable: false, notificationTestAvailable: false,
+    confirmed: true, results: { sixWb: false, sixU3: false, hud: false }
   });
 assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false, '6BA': true } }),
+  equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false } }),
+  '6BA with no supported equipment must have no effect');
+assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false, '6BA': true } }),
+  equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false } }),
+  '6BA with 6WB must have no effect');
+assert.equal(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': false } }).confirmed, false);
+assert.equal(equipment.interpret({ results: {} }).confirmed, false, 'missing results are not confirmed');
+assert.equal(equipment.interpret({ results: { '6WB': undefined, '6U3': undefined, '610': undefined } }).confirmed, false);
+assert.equal(equipment.interpret({ results: { '6WB': null, '6U3': null, '610': null } }).confirmed, false);
+assert.equal(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '610': false } }).cluster, true);
+// Unconfirmed global state must not block independently confirmed equipment.
+assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '610': 'unknown' } }),
   {
-    cluster: false, hudAvailable: true, hudTestAvailable: true, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: false, sixU3: false, hud: false, hud6ba: true }
+    cluster: true, hudAvailable: false, notificationTestAvailable: true,
+    confirmed: false, results: { sixWb: true, sixU3: 'unknown', hud: 'unknown' }
   });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': true, '6BA': false } }),
+assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': true, '610': 'unknown' } }),
   {
-    cluster: false, hudAvailable: true, hudTestAvailable: false, notificationTestAvailable: false,
-    confirmed: true, results: { sixWb: false, sixU3: false, hud: true, hud6ba: false }
+    cluster: true, hudAvailable: false, notificationTestAvailable: true,
+    confirmed: false, results: { sixWb: 'unknown', sixU3: true, hud: 'unknown' }
   });
-assert.equal(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': false, '6BA': false } }).confirmed, false);
-assert.equal(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '610': false, '6BA': false } }).cluster, true);
+assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': true } }),
+  {
+    cluster: false, hudAvailable: true, notificationTestAvailable: true,
+    confirmed: false, results: { sixWb: 'unknown', sixU3: false, hud: true }
+  });
+assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': 'unknown' } }),
+  {
+    cluster: false, hudAvailable: false, notificationTestAvailable: false,
+    confirmed: false, results: { sixWb: 'unknown', sixU3: false, hud: 'unknown' }
+  });
+assert.ok(!/if\s*\([^)]*confirmed[^)]*\)\s*\{?[^}]*settings\.set/.test(
+    fs.readFileSync(path.join(__dirname, 'equipment.js'), 'utf8')),
+  'Global confirmed state must not gate the independent equipment settings');
+assert.ok(!fs.readFileSync(path.join(__dirname, 'equipment.js'), 'utf8').includes('6BA'),
+  'equipment.js must not reference 6BA');
+assert.ok(!fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8').includes('6BA'),
+  'app.json must not reference 6BA');
 
 (async () => {
   const previewValues = {
     cluster6wbAvailable: true, hudAvailable: false,
-    hudTestAvailable: false, notificationTestAvailable: true
+    notificationTestAvailable: true
   };
   let checked = false;
   const preview = equipment.start({
@@ -282,21 +330,21 @@ assert.equal(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '61
   assert.equal(checked, false);
   assert.deepEqual(previewValues, {
     cluster6wbAvailable: true, hudAvailable: false,
-    hudTestAvailable: false, notificationTestAvailable: true
+    notificationTestAvailable: true
   });
 
   const defaults = {};
   equipment.start({ isPreview: true, settings: { values: defaults }, log: { info() {}, warn() {} } });
   assert.deepEqual(defaults, {
     cluster6wbAvailable: false, hudAvailable: false,
-    hudTestAvailable: false, notificationTestAvailable: false
+    notificationTestAvailable: false
   });
 
   const values = {
     cluster6wbAvailable: false, hudAvailable: false,
-    hudTestAvailable: false, notificationTestAvailable: false
+    notificationTestAvailable: false
   };
-  let response = { results: { '6WB': false, '6U3': false, '610': true, '6BA': false } };
+  let response = { results: { '6WB': false, '6U3': false, '610': true } };
   const ctx = {
     isPreview: false,
     settings: { values, set(key, value) { values[key] = value; } },
@@ -311,25 +359,71 @@ assert.equal(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '61
       }
     }
   });
-  assert.deepEqual(equipment.CODES, ['6WB', '6U3', '610', '6BA']);
+  assert.deepEqual(equipment.CODES, ['6WB', '6U3', '610']);
   assert.equal(await car.refresh(), true);
   assert.deepEqual(values, {
     cluster6wbAvailable: false, hudAvailable: true,
-    hudTestAvailable: false, notificationTestAvailable: false
+    notificationTestAvailable: true
   });
-  response = { results: { '6WB': true, '6U3': false, '610': false, '6BA': false } };
+  response = { results: { '6WB': true, '6U3': false, '610': false } };
   assert.equal(await car.refresh(true), true);
   assert.deepEqual(values, {
     cluster6wbAvailable: true, hudAvailable: false,
-    hudTestAvailable: false, notificationTestAvailable: true
+    notificationTestAvailable: true
+  });
+  response = { results: { '6WB': false, '6U3': true, '610': true } };
+  assert.equal(await car.refresh(true), true);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: true, hudAvailable: true,
+    notificationTestAvailable: true
+  });
+  response = { results: { '6WB': false, '6U3': false, '610': false } };
+  assert.equal(await car.refresh(true), true);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: false, hudAvailable: false,
+    notificationTestAvailable: false
   });
   response = { results: { '6WB': false, '6U3': false, '610': false, '6BA': true } };
   assert.equal(await car.refresh(true), true);
   assert.deepEqual(values, {
+    cluster6wbAvailable: false, hudAvailable: false,
+    notificationTestAvailable: false
+  });
+  response = { results: {} };
+  assert.equal(await car.refresh(true), false);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: false, hudAvailable: false,
+    notificationTestAvailable: false
+  });
+  // Unconfirmed global state must still publish independently confirmed equipment.
+  response = { results: { '6WB': true, '6U3': 'unknown', '610': 'unknown' } };
+  assert.equal(await car.refresh(true), false);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: true, hudAvailable: false,
+    notificationTestAvailable: true
+  });
+  response = { results: { '6WB': 'unknown', '6U3': true, '610': 'unknown' } };
+  assert.equal(await car.refresh(true), false);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: true, hudAvailable: false,
+    notificationTestAvailable: true
+  });
+  response = { results: { '6WB': 'unknown', '6U3': false, '610': true } };
+  assert.equal(await car.refresh(true), false);
+  assert.deepEqual(values, {
     cluster6wbAvailable: false, hudAvailable: true,
-    hudTestAvailable: true, notificationTestAvailable: true
+    notificationTestAvailable: true
+  });
+  response = { results: { '6WB': 'unknown', '6U3': false, '610': 'unknown' } };
+  assert.equal(await car.refresh(true), false);
+  assert.deepEqual(values, {
+    cluster6wbAvailable: false, hudAvailable: false,
+    notificationTestAvailable: false
   });
   car.stop();
+  const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
+  assert.ok(!main.includes('6BA') && !main.includes('hudTestAvailable'),
+    'main.js must not reference 6BA or the legacy HUD test state');
 
   console.log('app-update-manager scaffold, settings, translations, equipment and info state checks passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
