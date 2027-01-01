@@ -560,5 +560,1051 @@
       ]
     }
   ],
-  "applications": []
+  "applications": [
+    {
+      "key": "app-update-manager",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "app-update-manager",
+      "title": "App Update Manager",
+      "description": "Automatic update management for MGU applications.",
+      "version": "0.2.7"
+    },
+    {
+      "key": "climate-comfort",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "climate-comfort",
+      "title": "Climate Comfort",
+      "description": "Development preview of seat heating, seat ventilation and steering wheel heating rules for BMW iDrive 7.",
+      "version": "0.1.73"
+    },
+    {
+      "key": "data-native-provider",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "data-native-provider",
+      "title": "Data Provider",
+      "description": "Autostart BMW vehicle source with a private Climate Comfort adapter",
+      "version": "0.1.7"
+    },
+    {
+      "key": "dpf",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "dpf",
+      "title": "DPF Status",
+      "description": "Read-only BMW DPF monitoring for B57 and B47 diesel engines, with validated soot, ash and regeneration distance gauges.",
+      "version": "0.1.129"
+    },
+    {
+      "key": "notification-center",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "notification-center",
+      "title": "Notification Center",
+      "description": "Central notification management for BMRMODZ applications.",
+      "version": "0.2.12"
+    },
+    {
+      "key": "osa",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "osa",
+      "title": "Oil Service Assistant",
+      "description": "Engine, coolant and transmission oil temperature monitoring with live warm-up estimates and locally stored service history",
+      "version": "0.2.86"
+    },
+    {
+      "key": "spritmonitor",
+      "repositoryKey": "bmrmodz-dev",
+      "packageId": "spritmonitor",
+      "title": "Spritmonitor",
+      "description": "Third-party app for Spritmonitor.de that lets you log fuel and AdBlue refills from BMW iDrive 7.",
+      "version": "0.1.45"
+    },
+    {
+      "key": "robertn-waze-cluster",
+      "repositoryKey": "robertnisipeanu-idrive-apps",
+      "packageId": "robertn_waze_cluster",
+      "title": "Robertn Waze Cluster",
+      "description": "Robertn Waze Cluster",
+      "version": "0.11.7"
+    },
+    {
+      "key": "cluster-themes",
+      "repositoryKey": "bimmer-lab-apps",
+      "packageId": "cluster_themes",
+      "title": "Cluster Themes",
+      "description": "Redraws the instrument cluster: GT3 race dash, M-style, M view, Vector (with a music panel), Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno (BMW-coloured readout tiles) or Ribbon (with holiday editions), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
+      "version": "0.19.11"
+    },
+    {
+      "key": "idrive-hud-widgets",
+      "repositoryKey": "bimmer-lab-apps",
+      "packageId": "idrive_hud_widgets",
+      "title": "HUD Widgets",
+      "description": "Gear, shift lights, boost, oil, coolant and intake temperatures, a G-meter, trip figures and the song playing on the windshield HUD, in Classic, M or Night themes",
+      "version": "0.15.10"
+    },
+    {
+      "key": "carplay-map-toggle",
+      "repositoryKey": "isaakbruno2-carplay-map-cluster",
+      "packageId": "carplay_map_toggle",
+      "title": "CarPlay Map Toggle",
+      "description": "CarPlay Map Toggle",
+      "version": "0.1.0"
+    },
+    {
+      "key": "eva-hud",
+      "repositoryKey": "penguindukeydauto-idrive7-evahud",
+      "packageId": "eva_hud",
+      "title": "EVA",
+      "description": "NERV battle display on the windshield HUD and the instrument cluster: giant gear, rev bar, speed and full-screen title-card alerts",
+      "version": "0.5.3"
+    },
+    {
+      "key": "mx-classic-cluster",
+      "repositoryKey": "cruzen991-cluster",
+      "packageId": "mx_classic_cluster",
+      "title": "ARC Cluster",
+      "description": "Custom gauges on the instrument cluster: the Arc layout (a round tach, big readouts) and Half Moon (a wide arc of blocks)",
+      "version": "0.22.0"
+    },
+    {
+      "key": "gear-cluster",
+      "repositoryKey": "sergshamiryan-mgu-gear-cluster",
+      "packageId": "gear_cluster",
+      "title": "Gear on Cluster",
+      "description": "Shows the engaged gear (D1-D8, R, N, P) on the instrument cluster",
+      "version": "1.0.0"
+    },
+    {
+      "key": "jap-waze-cluster",
+      "repositoryKey": "justanotherpu-waze-hud",
+      "packageId": "jap_waze_cluster",
+      "title": "Jap Waze Cluster",
+      "description": "Jap Waze Cluster",
+      "version": "1.0.2"
+    },
+    {
+      "key": "vizualyse-cast",
+      "repositoryKey": "vizualyse-idrive-apps",
+      "packageId": "vizualyse_cast",
+      "title": "Cast",
+      "description": "Cast",
+      "version": "0.4.1"
+    },
+    {
+      "key": "vizualyse-chromium",
+      "repositoryKey": "vizualyse-idrive-apps",
+      "packageId": "vizualyse_chromium",
+      "title": "Chromium",
+      "description": "Chromium",
+      "version": "0.3.1"
+    },
+    {
+      "key": "vizualyse-cluster",
+      "repositoryKey": "vizualyse-idrive-apps",
+      "packageId": "vizualyse_cluster",
+      "title": "Cluster",
+      "description": "Cluster",
+      "version": "0.3.1"
+    },
+    {
+      "key": "vizualyse-moonlight",
+      "repositoryKey": "vizualyse-idrive-apps",
+      "packageId": "vizualyse_moonlight",
+      "title": "Moonlight",
+      "description": "Moonlight",
+      "version": "0.3.1"
+    },
+    {
+      "key": "vizualyse-steam",
+      "repositoryKey": "vizualyse-idrive-apps",
+      "packageId": "vizualyse_steam",
+      "title": "Steam",
+      "description": "Steam",
+      "version": "0.2.1"
+    },
+    {
+      "key": "vlad-carplay-mirror",
+      "repositoryKey": "impossible43-vlad-mgu-apps",
+      "packageId": "vlad_carplay_mirror",
+      "title": "CarPlay Map Mirror",
+      "description": "CarPlay Map Mirror",
+      "version": "0.1.3",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "apm-airplay",
+      "repositoryKey": "noth4m4d-mgu-hamadstools",
+      "packageId": "apm_airplay",
+      "title": "AirPlay",
+      "description": "Your iPhone's screen on the central display, by AirPlay screen mirroring, while parked. Open the app, disconnect CarPlay, join the car's Wi-Fi, then on the iPhone: Control Centre, Screen Mirroring, the car's Bluetooth name (BMW 12345).",
+      "version": "1.0.6"
+    },
+    {
+      "key": "wzc-wazecards",
+      "repositoryKey": "noth4m4d-mgu-hamadstools",
+      "packageId": "wzc_wazecards",
+      "title": "Waze Cards",
+      "description": "Waze's turn and arrival cards, or Waze's map with them, on the instrument cluster while Waze guides on the central screen. Settings here switch it on or off, pick what the cluster shows and the card sizes.",
+      "version": "1.0.1"
+    },
+    {
+      "key": "ambient-config",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "ambient_config",
+      "title": "Ambient config",
+      "description": "Any colour on the ambient light, animations, and a look for each driving mode",
+      "version": "2.9.3",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "brake-test",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "brake_test",
+      "title": "Brake Test",
+      "description": "100-0 and 200-0 braking distance, peak decel and brake-fade tracking",
+      "version": "1.6.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "car-vitals",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "car_vitals",
+      "title": "M Vitals",
+      "description": "Live engine, thermal, intake / fuel / ignition, tyre and chassis gauges",
+      "version": "2.29.2",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "doom",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "doom",
+      "title": "Doom",
+      "description": "Doom (Freedoom: Phase 1) on the iDrive. Main menu with all settings; the game drawn in full resolution across the whole screen, on the controller; BACK returns to the menu and saves",
+      "version": "1.8.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "draggy",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "draggy",
+      "title": "Drag Timer",
+      "description": "Standing 0-100 and 1/4 mile, rolling 100-200, valid runs, slope, air and shifts per run, best times",
+      "version": "2.8.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "dtc-scanner",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "dtc_scanner",
+      "title": "Fault Scanner",
+      "description": "Read and clear the faults of every control unit: the most important first, new ones and those that came back marked",
+      "version": "2.17.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "dyno",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "dyno",
+      "title": "Virtual Dyno",
+      "description": "Power and torque curves from a full-throttle pull, saved and compared",
+      "version": "1.8.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "edrive",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "edrive",
+      "title": "eDrive",
+      "description": "Real electric range (plug-in hybrids and fully electric cars such as the iX3), live battery power, cells and climate power, HV battery health (SOH) and energy, last charge, charge log, the 12 V battery (charge, voltage, what it does, regen, history) and a home-screen widget; on a 48 V mild hybrid its 48 V battery and DC/DC converter",
+      "version": "2.12.2",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "flex-fuel",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "flex_fuel",
+      "title": "Flex Fuel",
+      "description": "The ethanol content of your fuel (E%) live from the engine unit (MHD, bootmod3 or any flex fuel kit that feeds the DME), how much E85 and pump fuel to fill for a target blend (litres or gallons), and its history. Read only",
+      "version": "0.17.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "gforce",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "gforce",
+      "title": "G-Force",
+      "description": "Friction circle with grip envelope, peak g per direction and session records, and the last minute of driving saved when it matters, with replay",
+      "version": "1.8.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "live-adjustments",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "live_adjustments",
+      "title": "Engine Config",
+      "description": "Engine Config for BMW MGU ID7. Exhaust Flap: OEM, OPEN and CLOSE over the car's own diagnostic link, or following the driving mode (Sport open, Eco Pro closed); held against the DME's timeout, Close handed back above a set engine speed. With BM3, MHD or MG Flasher picked in Settings: engine map switching with your own map names, burbles, ASD, Max Cooling and valet mode. Data Log: values of the engine unit recorded, to a phone by QR code or to a USB stick. Experimental: xDrive off until the ignition cycle (DSC LMV_FUNKTION), behind its own setting",
+      "version": "0.10.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "live-data",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "live_data",
+      "title": "Live Data",
+      "description": "Read-only live values from the car and its control units, a trip computer with fuel cost, and gauge screens of your own, one of them as the home-screen widget",
+      "version": "1.4.3",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "redline",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "redline",
+      "title": "Redline",
+      "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns; HUD by @biscotit",
+      "version": "2.3.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "service",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "service",
+      "title": "Service",
+      "description": "Service requirements from the instrument cluster: oil, brakes, brake fluid, vehicle check, inspection - distance, date, details; brake fluid and vehicle check reset; your own intervals, wheels, the 12 V battery, refuels, parts and milestones",
+      "version": "1.8.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "warmup",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "warmup",
+      "title": "Warm-Up",
+      "description": "Oil and coolant warm-up calculator (time to ready), ready for harder driving, safe rev limit, turbo cool-down, a cold start counter, and each drive summed up, compared and before / after a change",
+      "version": "1.13.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "zf8hp",
+      "repositoryKey": "cauliflowermossgrape-idrive7-apps",
+      "packageId": "zf8hp",
+      "title": "Transmission Config",
+      "description": "Transmission Config, experimental ZF 8HP monitor: live data, clutch fill adaptations, shift maps and temperature history",
+      "version": "1.6.1",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "active-sound",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "active_sound",
+      "title": "Active Sound",
+      "description": "Active sound design: 21 synthesized engine sounds (inline-6, V8, V10, V12, rotary, boxer, six diesels incl. big rig with engine brake, electric, turbine) that follow the real engine speed and torque. Exhaust pipe model with two banks in stereo; every sound is tunable: pops, bangs, exhaust bass, rasp, resonance, turbo, blow-off, engine brake and more. Plays on the phone (QR code, through CarPlay or Bluetooth) or on head-unit ALSA where available.",
+      "version": "0.6.5",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "cluster-lyrics",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "cluster_lyrics",
+      "title": "Cluster Lyrics",
+      "description": "Shows the synchronised lyrics of the song playing on your Spotify account, optionally in the instrument cluster's map window with a compact overlay for Waze coexistence.",
+      "version": "0.1.6",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "custom-cluster",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "custom_cluster",
+      "title": "Custom Cluster",
+      "description": "Own KOMBI layouts (round dials with an animated GIF in the centre, Live Cockpit, G21, 6WB, ...): colour from the ambient light, driving mode or palette; diesel or petrol rev counter; parked or also while driving; live preview, diagnostics and crash guard.",
+      "version": "0.10.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "diag-link",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "diag_link",
+      "title": "Diag Link",
+      "description": "Diagnostics over the car hotspot for MotorScope, BM3 and BimmerLink (experimental), and the service history of the head unit for MotorScope, over the hotspot or an OBD adapter.",
+      "version": "1.4.3",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "dpf-monitor",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "dpf_monitor",
+      "title": "DPF Monitor",
+      "description": "View live DPF sensor data and recorded regeneration history from the engine control unit.",
+      "version": "0.2.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "eco-coach",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "eco_coach",
+      "title": "Eco Coach",
+      "description": "Analyses your driving for fuel, learns your car's consumption by speed, gear, slope, temperature and driving mode, and runs an interactive consumption test that finds your most economical speed, gear, acceleration and roll-out. Diesel and petrol. Read only.",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "equalizer",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "equalizer",
+      "title": "Equalizer",
+      "description": "Parametric 15-band equalizer with peaking and shelving filters, CarPlay live EQ, BMW sound controls and saved presets.",
+      "version": "0.5.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "g21-ambient",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "g21_ambient",
+      "title": "Ambient Lighting",
+      "description": "Choose an ambient-light color and brightness, save looks, and check vehicle compatibility.",
+      "version": "0.4.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "g21-wheelheat",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "g21_wheelheat",
+      "title": "Heating Comfort",
+      "description": "Automatic seat, steering-wheel and window heating with control-unit detection (BDC or seat modules), adjustable settings, manual controls, and diagnostic logs. Stable.",
+      "version": "0.6.10",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "gif-home",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "gif_home",
+      "title": "GIF Home",
+      "description": "Animated BMW home widget with a local phone GIF library, groups and playlists.",
+      "version": "0.4.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "light-flasher",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "light_flasher",
+      "title": "Light Flasher",
+      "description": "Compact flash control, separate settings and service tools; automatic diagnostic reports.",
+      "version": "0.1.27",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "light-show",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "light_show",
+      "title": "Light Show",
+      "description": "Exterior light shows for BMW G-series: vehicle scan, headlamp LEDs and body-controller lights, effect library, 3D car and phone remote via QR code. Parked in P only.",
+      "version": "0.4.10",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "mgu-gamestation",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "mgu_gamestation",
+      "title": "Game Station",
+      "description": "Offline retro games with GPU fullscreen, game audio, iDrive or phone controls and local saves. Parked by default, with optional passenger play.",
+      "version": "0.19.3",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "mgu-phone-terminal",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "mgu_phone_terminal",
+      "title": "Phone Terminal",
+      "description": "Temporary phone-browser terminal with QR pairing, command output, and file downloads.",
+      "version": "0.1.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "mgu-video-hub",
+      "repositoryKey": "namelsmissing-mgu-apps",
+      "packageId": "mgu_video_hub",
+      "title": "MGU Video Hub",
+      "description": "Play local videos and YouTube links, with optional central display playback while driving and parked mirroring to the instrument cluster and head-up display. Extra playback tools may be required.",
+      "version": "0.7.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "aurelm-engine-care",
+      "repositoryKey": "aurelmarius-bmw-apps",
+      "packageId": "aurelm_engine_care",
+      "title": "Engine Care",
+      "description": "PHEV B48 operating hours, EV vs ICE split, cold hard starts, engine runs that never warm the oil, battery charge at engine starts and true oil degradation next to BMW CBS",
+      "version": "1.5.2"
+    },
+    {
+      "key": "aurelm-hybrid-cost",
+      "repositoryKey": "aurelmarius-bmw-apps",
+      "packageId": "aurelm_hybrid_cost",
+      "title": "Hybrid Cost",
+      "description": "PHEV running cost calculator: live electric vs petrol cost per 100 km in 11 currencies, dynamic torque split, trip savings and a price editor for fuel and electricity",
+      "version": "1.1.2"
+    },
+    {
+      "key": "aurelm-myairplay",
+      "repositoryKey": "aurelmarius-bmw-apps",
+      "packageId": "aurelm_myairplay",
+      "title": "myAirPlay",
+      "description": "The head unit as an AirPlay receiver for an iPhone: screen mirroring on the centre screen with the sound on the car's speakers (also with wireless CarPlay connected), and videos sent with the AirPlay button (YouTube) played by the head unit itself, with their controls on the iDrive. The picture shows while parked. Needs the myAirPlay service.",
+      "version": "1.0.3"
+    },
+    {
+      "key": "aurelm-tvhplayer",
+      "repositoryKey": "aurelmarius-bmw-apps",
+      "packageId": "aurelm_tvhplayer",
+      "title": "TVH Player",
+      "description": "Tvheadend's TV channels on the centre screen: sign in once from the phone (QR code), then Watch, Channel + / -, or the channel list over the picture. Skip < > on the steering wheel changes the channel. The picture shows while parked, the sound plays on the car's speakers. The server transcodes (profiles mgu-hd, mgu-sd, mgu-low: H.264 deinterlaced, AAC) and the profile goes down by itself when the internet is slow. Needs the TVH Player service.",
+      "version": "1.0.7"
+    },
+    {
+      "key": "aurelm-wheel-heat",
+      "repositoryKey": "aurelmarius-bmw-apps",
+      "packageId": "aurelm_wheel_heat",
+      "title": "Wheel Heating",
+      "description": "Steering wheel heating on/off from a favourite button: for a heated iDrive 8 (LCI) steering wheel without its own button, fitted to an iDrive 7 car",
+      "version": "1.0.6"
+    },
+    {
+      "key": "aref-ambient",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_ambient",
+      "title": "Cabin Light",
+      "description": "Aref's ambient lighting: any colour, animations, a look for each driving mode, door and turn-signal lights, and Music: the lights move with the song's beat (beat maps from the owner's homelab).",
+      "version": "0.4.19"
+    },
+    {
+      "key": "aref-apps",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_apps",
+      "title": "App Manager",
+      "description": "Every app running on the head unit, biggest first, with its memory and CPU, and a Close button for the Store apps (BMW's own apps and the Store are locked). Closing goes through BMW's own app controller, which gives the app a few seconds to finish; open it again from the menu to start it.",
+      "version": "0.1.9"
+    },
+    {
+      "key": "aref-carcare",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_carcare",
+      "title": "Car Care",
+      "description": "Your own service intervals, apart from BMW's: engine oil (3,000 mi by default), spark plugs, coils, diff, transfer case and transmission fluid, brake fluid, air and cabin filters, each with how much is left. Done today records the odometer and the date; Done earlier sets a service from before. It never resets BMW's own service reminders, so a dealer's free service still comes due on BMW's schedule. Read-only toward the car.",
+      "version": "0.2.11"
+    },
+    {
+      "key": "aref-carlyrics",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_carlyrics",
+      "title": "Car Lyrics",
+      "description": "Synced lyrics for whatever the car plays: Apple Music over CarPlay, Bluetooth or USB, no Spotify needed. A full-screen page drawn like Apple Music's: the album art blurred behind, the cover and a progress line on the left, and the lyrics gliding line by line on the right, timed to the song from the car's own clock. Lyrics from LRCLIB, artwork from Apple's iTunes search. A Probe tab shows what the car reports. Read-only toward the car. Needs internet through the Store's uplink.",
+      "version": "0.28.5"
+    },
+    {
+      "key": "aref-carwatch",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_carwatch",
+      "title": "Car Watch",
+      "description": "Misfire Watch, Fault Watch and Drive Log in one app that starts with the car: every misfire per cylinder with the conditions, a timeline of fault codes from every control unit, and every drive's numbers (distance, top speed, 0-60, g, oil and coolant). One process instead of three. On first start it brings over the old apps' history. Read-only.",
+      "version": "0.1.12"
+    },
+    {
+      "key": "aref-drivelog",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_drivelog",
+      "title": "Drive Log",
+      "description": "Replaced by Car Watch (install it, then remove this app). Records every drive in the background: distance, time moving, top speed, best 0-60 mph, peak rpm, the most acceleration, braking and cornering g, and the highest oil and coolant temperatures. Compare with Dragy (off by default): enter a Dragy's time after a run, and after 3 runs every 0-60 also shows a Dragy-adjusted time. History, 0-60 runs and Save CSV. Read-only. Starts with the car.",
+      "version": "0.3.5"
+    },
+    {
+      "key": "aref-eta",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_eta",
+      "title": "ETA Bar",
+      "description": "Apple Maps' arrival time, time left and distance on the instrument cluster while Apple Maps guides on CarPlay. Two presets: the bottom strip's blank space (black, smoked, outline or plain), or an island at the top that pops out of the driver attention camera like iPhone's Dynamic Island, once or every 10 s to 5 min. Updates with every route change. Starts with the car. Needs the Cluster renderer tool from the Store.",
+      "version": "1.46.0"
+    },
+    {
+      "key": "aref-explorer",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_explorer",
+      "title": "Car Explorer",
+      "description": "Finds the head unit's services behind a car feature (ambient light, route guidance and ETA, GPS position, now playing, climate, lights, doors, fuel) in its interface catalog and shows what each offers. Writes everything to explorer-report.txt, which new apps are designed from. Read-only: it reads two platform files and sends nothing to the car. For developers and curious owners.",
+      "version": "0.2.12"
+    },
+    {
+      "key": "aref-faultwatch",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_faultwatch",
+      "title": "Fault Watch",
+      "description": "Replaced by Car Watch (install it, then remove this app). Reads every control unit's fault memory in the background every few minutes while the car is on, and keeps a timeline of what changed: new faults, faults that turn active, faults that clear. Each entry has the time and the drive at that moment (speed, gear, rpm, oil, drive mode), so an intermittent fault can be matched to when it happened. Read-only: it never clears or writes anything. Starts with the car.",
+      "version": "0.2.5"
+    },
+    {
+      "key": "aref-hub",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_hub",
+      "title": "Car Hub",
+      "description": "ETA Bar, HUD, Start Climate, Car Watch and Cabin Light in one app: each runs as it does on its own, with its own settings, but the head unit runs one app instead of five (each app costs ~60 MB on its own). Tap a tile to open one.",
+      "version": "0.1.82"
+    },
+    {
+      "key": "aref-hud",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_hud",
+      "title": "HUD",
+      "description": "Aref's head-up display in one app: while the engine warms up a rev bar whose redline climbs with the oil temperature, then \"Warmed up\"; stopped (or always, or only in Park), the Store's installs, the network and the battery. Settings come back after a reinstall. Read-only.",
+      "version": "0.5.12"
+    },
+    {
+      "key": "aref-leaving",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_leaving",
+      "title": "Leaving Check",
+      "description": "After a drive, when you open and shut the driver's door with the engine off, it looks at what is still open (doors, windows, sunroof, hood, trunk) and tells your homelab. Read-only. Runs inside Car Hub.",
+      "version": "0.1.3"
+    },
+    {
+      "key": "aref-misfire",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_misfire",
+      "title": "Misfire Watch",
+      "description": "Replaced by Car Watch (install it, then remove this app). Logs every misfire the engine counts, per cylinder, across every drive. It reads the engine unit's own misfire counters every few seconds while the engine runs and records each new misfire with the conditions at that moment: rpm, speed, gear, torque, coolant and drive mode. Shows this drive per cylinder, all-time totals, the DME's 10-drive average, a misfire log and a list of drives, and exports CSV. Finds a weak coil or worn plug early. Read-only. Starts with the car.",
+      "version": "0.1.4"
+    },
+    {
+      "key": "aref-replay",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_replay",
+      "title": "Drive Replay",
+      "description": "Records a drive (position, speed, g) and sends it to your homelab after you park. Drives it could not send are kept and sent later. Runs inside Car Hub.",
+      "version": "0.1.1"
+    },
+    {
+      "key": "aref-startclimate",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_startclimate",
+      "title": "Start Climate",
+      "description": "Choose what remote start warms: cabin temperature, automatic heat for each front seat and the steering wheel. On a remote start it sets the warm-up temperature, and turns the seats and wheel on when you get in (when it was cold); a start you make yourself gets the driving temperature and no heat. Keeps remote start climate on. Put back every time you park. Only while stopped.",
+      "version": "0.7.1"
+    },
+    {
+      "key": "aref-stremio",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_stremio",
+      "title": "Stremio",
+      "description": "Your Stremio account on the centre screen: continue watching from where your phone left it, your library, your add-ons' catalogs, search, and a full-screen player with subtitles. Sign in with a QR code. Plays direct links (a debrid service in your add-on, or free sources), H.264 and H.265, on the car itself. The picture shows while parked (a setting, with a disclaimer to accept, lets a passenger watch while driving). An unofficial app, not affiliated with Stremio. Needs the Stremio service and a GPU renderer from the Store.",
+      "version": "0.3.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "aref-themes",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_themes",
+      "title": "Sport Themes",
+      "description": "Redraws the instrument cluster in Sport and Sport Individual with a full theme (GT3, M, Sport, Rally and more), and hands over to and from ETA Bar in one soft fade instead of black gaps and pieces popping in. A fork of Cluster Themes (bimmer-lab, via alexpereap), kept so it can be installed beside the original while testing. Close the original first: only one of the two draws.",
+      "version": "0.1.1"
+    },
+    {
+      "key": "aref-tires",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_tires",
+      "title": "Tire Setup",
+      "description": "The tire pressure monitor as your BMW sees it, in plain English: why auto detect fails, the car's tire list, what's fitted, the last reset, pressures and targets. Sends the iDrive tire menu's own actions (tire list, pick a tire, auto detect, reset, season) with DSC guarded: every write leaves DSC alone, only parked, and DSC is checked before and after.",
+      "version": "0.2.9"
+    },
+    {
+      "key": "aref-touchpad",
+      "repositoryKey": "arefahmad-idrive7-apps",
+      "packageId": "aref_touchpad",
+      "title": "Touchpad",
+      "description": "A test, only in P: whether swipes on top of the iDrive knob can scroll CarPlay. Runs inside Car Hub.",
+      "version": "0.1.1"
+    },
+    {
+      "key": "adam-carlogs",
+      "repositoryKey": "pinguinooo-idrive7-apps",
+      "packageId": "adam_carlogs",
+      "title": "Car Logs",
+      "description": "Collect the car's logs into one file and download it once to your phone over the car's Wi-Fi hotspot (needs the Car Logs helper, which the Store installs with it)",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "adam-mtrack",
+      "repositoryKey": "pinguinooo-idrive7-apps",
+      "packageId": "adam_mtrack",
+      "title": "M Track Cluster",
+      "description": "An M Track style cover on the instrument cluster in Sport+: bar tachs to 7,000 rpm, gear and mph, side panels, shift-light slats. Off until you turn it on",
+      "version": "0.1.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "adam-shiftlights",
+      "repositoryKey": "pinguinooo-idrive7-apps",
+      "packageId": "adam_shiftlights",
+      "title": "Shift Lights",
+      "description": "RPM shift lights on the instrument cluster and HUD, with per-drive-mode thresholds and a cold-engine limit; boost and oil gauges and a heat-soak mark (the car pulling power back on a hard pull) on the HUD",
+      "version": "0.4.7",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "adam-vitals",
+      "repositoryKey": "pinguinooo-idrive7-apps",
+      "packageId": "adam_vitals",
+      "title": "Engine Vitals",
+      "description": "Boost, power, torque, gear, oil, coolant and transmission temperatures, with a warm-up guide and turbo cool-down",
+      "version": "0.2.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "jap-ridetube",
+      "repositoryKey": "pinguinooo-idrive7-apps",
+      "packageId": "jap_ridetube",
+      "title": "RideTube Plus",
+      "description": "Online video for iDrive 7: RideTube 0.6.7 (JustAnotherPU/ridetube, GPL-3.0-or-later) with Music (songs, albums, artists, liked songs, playlists and mixes, the sound only, playing on through the list and radio), Picture while driving and Typing while driving settings, on by default (off: the picture and the keyboard only in P and stopped), Read aloud, off by default (a video's first press says its title), a dark look and a no-internet note. Video the driver can see while moving is illegal in many places, and typing is restricted in many places too. Installs on its own: the Store adds its service (jap-ridetube-d 0.5.82, which speaks for Read aloud and plays songs) and Node.js 22 from this source. If RideTube is installed, remove its app and its service first. Unofficial, not affiliated with any video site.",
+      "version": "0.6.74",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "jap-sysmon",
+      "repositoryKey": "justanotherpu-mgu-apps",
+      "packageId": "jap_sysmon",
+      "title": "iDrive Monitor",
+      "description": "The head unit's CPU, memory and graphics load, and a short pop-up when the iDrive runs short of them (CPU busy for 30 s, little free memory, apps near their memory cap). Starts with the head unit; no pop-up in reverse.",
+      "version": "1.0.6",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "benspa-vitals",
+      "repositoryKey": "benspa900-mon-vitals-idrive7",
+      "packageId": "benspa_vitals",
+      "title": "Mon Vitals",
+      "description": "Tableau de bord personnel en lecture seule pour iDrive 7",
+      "version": "0.9.6"
+    },
+    {
+      "key": "f44-traffic-diag",
+      "repositoryKey": "benspa900-mon-vitals-idrive7",
+      "packageId": "f44_traffic_diag",
+      "title": "Diagnostic panneaux F44",
+      "description": "Recherche en lecture seule des interfaces de panneaux et de feux",
+      "version": "0.1.0"
+    },
+    {
+      "key": "m-copilot",
+      "repositoryKey": "hexlay-idrive7-custom-apps",
+      "packageId": "m_copilot",
+      "title": "M-Copilot",
+      "description": "AI co-driver that answers with your car's own data: live 3D telemetry, warning messages, service list, fault memory, model and engine from the car, plus your tune and mods. Read-only.",
+      "version": "2.0.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "spotify",
+      "repositoryKey": "hexlay-idrive7-custom-apps",
+      "packageId": "spotify",
+      "title": "Spotify",
+      "description": "Spotify Connect cockpit player and cover-art library browser for BMW iDrive 7",
+      "version": "2.0.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "justanotherpu-ridetube-jap-ridetube",
+      "repositoryKey": "justanotherpu-ridetube",
+      "packageId": "jap_ridetube",
+      "title": "RideTube",
+      "description": "Video in the car: an unofficial client for YouTube. Your Home, Subscriptions, Watch later, History and playlists (signed in on the car), search, channels and chapters; the sound through the car's media player, the picture only while parked (a podcast view while driving). Needs the jap-ridetube-d tool.",
+      "version": "0.7.5",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "jap-ridewatch",
+      "repositoryKey": "justanotherpu-ridewatch",
+      "packageId": "jap_ridewatch",
+      "title": "RideWatch",
+      "description": "Your UniFi Protect cameras on the iDrive 7 screen, parked only by default: the camera that matters big, the others beside it, a timeline of detections with their clips. Needs your own RideWatch server (Linux, ffmpeg) and a tunnel to it.",
+      "version": "0.3.2",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "jap-moonride",
+      "repositoryKey": "justanotherpu-moonride",
+      "packageId": "jap_moonride",
+      "title": "Moonride",
+      "description": "Moonlight game streaming from your PC (Sunshine / Apollo / Vibepollo) on the iDrive 7 screen, parked only by default. Needs a USB gamepad (XInput) or the touchscreen.",
+      "version": "0.3.4",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "mgu-browser",
+      "repositoryKey": "pllanaio-mgu-browser",
+      "packageId": "mgu_browser",
+      "title": "Browser (experimental)",
+      "description": "Experimental iDrive browser with BMW audio integration and support for an owner-provided CDM; hardware/provider qualification remains required.",
+      "version": "0.16.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "drake1804-checks",
+      "repositoryKey": "drake1804-bube-releases",
+      "packageId": "drake1804_checks",
+      "title": "YouTube Checks",
+      "description": "Tests the YouTube app's video and sound on this car, and prints the logs on the screen to take photos of. Remove it when you are done",
+      "version": "0.1.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "drake1804-youtube",
+      "repositoryKey": "drake1804-bube-releases",
+      "packageId": "drake1804_youtube",
+      "title": "Bube",
+      "description": "Search and watch YouTube at 720p on the centre screen. Sound is experimental and always on",
+      "version": "0.1.10",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "aurelm-apex-chase",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_apex_chase",
+      "title": "Apex Chase",
+      "description": "A maze chase in a city at night, drawn by the GPU renderer at 60 fps: the M car collects the fuel drops while four electric cars hunt it; a NITRO can drains their batteries. iDrive controller or swipes. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "aurelm-blackjack",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_blackjack",
+      "title": "Blackjack",
+      "description": "Casino blackjack for play credits, drawn by the GPU renderer at 60 fps: a felt table with a leather rail, cards dealt from the shoe, chips, six decks, 3 to 2, double, split, insurance, a strategy hint, statistics. iDrive controller or touch. Parked only.",
+      "version": "1.0.1"
+    },
+    {
+      "key": "aurelm-lap-record",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_lap_record",
+      "title": "Lap Record",
+      "description": "Time trial on a circuit seen from above, the camera on the car: the knob is the steering wheel, lap after lap against your best and its ghost, the gap live, sectors in purple, green and yellow. Two circuits, kerbs, gravel, tyre walls, grandstands, tyre smoke and marks. GPU renderer. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "aurelm-lucky-sevens",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_lucky_sevens",
+      "title": "Lucky Sevens",
+      "description": "A five reel slot machine for play credits, drawn by the GPU renderer at 60 fps: glossy symbols, reels that bounce to a stop, ten paylines, WILD, free spins, a progressive jackpot, statistics. iDrive controller or touch. Parked only.",
+      "version": "1.1.0"
+    },
+    {
+      "key": "aurelm-pinball",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_pinball",
+      "title": "M Pinball",
+      "description": "A pinball table on the circuit: wheels for bumpers, the CHICANE ramp, the PIT LANE, the M-POWER targets and SAFETY CAR MULTIBALL, seen in perspective with real ball physics; drawn by the GPU renderer at 60 fps. Flippers on the controller or a finger on each half of the table. Parked only.",
+      "version": "1.0.1"
+    },
+    {
+      "key": "aurelm-pit-wall",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_pit_wall",
+      "title": "Pit Wall",
+      "description": "Break the advertising panels off the pit wall: a night race scene drawn by the GPU renderer at 60 fps, the ball on an M front wing, start lights, combos and power-ups. iDrive controller or touch. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "aurelm-ridge-duel",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_ridge_duel",
+      "title": "Ridge Duel",
+      "description": "Two armed cars on hills at dusk, a turn each: aim with the knob, hold for power, fire. Ground that shells bite into, wind, four kinds of shell, a rival aimed by the game. Your car: a sport sedan (agile) or a performance SUV (armoured), in your colour. GPU renderer. Parked only.",
+      "version": "1.0.1"
+    },
+    {
+      "key": "aurelm-snake",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_snake",
+      "title": "Snake",
+      "description": "Snake on the central display, drawn by the GPU renderer at 60 fps: steer with the iDrive controller (push or turn) or swipe on the screen. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "aurelm-solitaire",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_solitaire",
+      "title": "Solitaire",
+      "description": "Klondike solitaire drawn by the GPU renderer at 60 fps: a felt card table, cards that fly, flip and bounce home. Tap or press for the best move, drag cards, draw one or three, undo, hint, auto finish, statistics. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "aurelm-street-siege",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_street_siege",
+      "title": "Street Siege",
+      "description": "Defend the M garage: cars storm the town by night and the M car stops them with its roof cannon. Five districts in turn (the yard, the docks, the warehouses, the parking, the scrapyard) laid out as mazes with wide streets: tyres, containers, warehouses, fences, pallets, wrecks, water, oil; power-ups; drawn by the GPU renderer at 60 fps. Parked only.",
+      "version": "1.1.0"
+    },
+    {
+      "key": "aurelm-track-defender",
+      "repositoryKey": "aurelmarius-bmw-games",
+      "packageId": "aurelm_track_defender",
+      "title": "Track Defender",
+      "description": "Arcade shooter on the central display, drawn by the GPU renderer at 60 fps: drones attack the track in waves, the M car shoots them down. iDrive controller or touch. Parked only.",
+      "version": "1.0.0"
+    },
+    {
+      "key": "iabadia-m-arcade",
+      "repositoryKey": "iabadia-idrive-games",
+      "packageId": "iabadia_m_arcade",
+      "title": "M Arcade",
+      "description": "M Arcade",
+      "version": "0.1.3",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "dk-backgammon",
+      "repositoryKey": "mistergahan-mgu-backgammon",
+      "packageId": "dk_backgammon",
+      "title": "Dk Backgammon",
+      "description": "Dk Backgammon",
+      "version": "0.1.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "dk-tetris",
+      "repositoryKey": "mistergahan-mgu-backgammon",
+      "packageId": "dk_tetris",
+      "title": "Dk Tetris",
+      "description": "Dk Tetris",
+      "version": "0.1.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "exhaust-flap",
+      "repositoryKey": "evangoyuk-mgu-store-apps",
+      "packageId": "exhaust_flap",
+      "title": "Exhaust & Start/Stop",
+      "description": "Open or close the exhaust flap in every driving mode, and switch auto start/stop off (DME actuator control and routine over UDS); starts with the head unit",
+      "version": "1.4.0"
+    },
+    {
+      "key": "gentleman",
+      "repositoryKey": "evangoyuk-mgu-store-apps",
+      "packageId": "gentleman",
+      "title": "Gentleman Function",
+      "description": "Move the passenger seat from the iDrive on one simple page: make room for the rear passenger, adjust the seat, two memories",
+      "version": "2.1.0"
+    },
+    {
+      "key": "shift-lights",
+      "repositoryKey": "evangoyuk-mgu-store-apps",
+      "packageId": "shift_lights",
+      "title": "Shift Lights",
+      "description": "BMW M-style shift lights on the instrument cluster: 6 yellow and 4 red slanted strips per side, lighting from the ends in; the whole bar turns red and flashes at the shift point. Move it and resize it on the cluster from the app. Needs the Cluster renderer tool from robertnisipeanu/idrive-apps",
+      "version": "1.6.0"
+    },
+    {
+      "key": "sembsa-ambient-probe",
+      "repositoryKey": "sembsa-idrive7-ambient",
+      "packageId": "sembsa_ambient_probe",
+      "title": "Ambient Probe",
+      "description": "Read-only: shows the ambient light fields of the head unit SOME/IP catalog (0xB512, 0xB09E) in full and logs the car's ambient colour notifications with a time stamp. Writes nothing to the car",
+      "version": "0.2.1"
+    },
+    {
+      "key": "istt1899-x3-jap-ridetube",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "jap_ridetube",
+      "title": "RideTube",
+      "description": "Video in the car: an unofficial client for YouTube. Your Home, Subscriptions and Watch later (signed in on the car), search, channels and chapters; the sound through the car's media player, the picture only while parked (a podcast view while driving). Needs the jap-ridetube-d tool.",
+      "version": "0.4.1",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-ambient-studio",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_ambient_studio",
+      "title": "Студия света",
+      "description": "Подсветка салона, стробоскоп фар BMW на стоянке и световые эффекты на экране iDrive.",
+      "version": "1.0.9",
+      "compatibility": "ID7, ID8"
+    },
+    {
+      "key": "marku-daily-hud",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_daily_hud",
+      "title": "Только важное",
+      "description": "Слой отклонений 12 В, шин и CBS на приборной панели/HUD с живым превью",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-kaluga-cameras",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_kaluga_cameras",
+      "title": "Яндекс Стрелка",
+      "description": "Независимое приложение для BMW ID7. Интерфейс «Маяк», карта камер, ограничения скорости, HUD и приборная панель.",
+      "version": "0.13.34",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-rutube",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_rutube",
+      "title": "RUTUBE",
+      "description": "RUTUBE: тестовый выпуск для MGU, поиск и видео напрямую, вход с телефона.",
+      "version": "0.1.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-vk-video",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_vk_video",
+      "title": "VK Видео",
+      "description": "VK Видео: тестовый выпуск для MGU, поиск и видео напрямую, вход с телефона.",
+      "version": "0.1.8",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-x3-coding",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_x3_coding",
+      "title": "Bimmer Code",
+      "description": "Каталог 10 функций G01 и чтение доступных блоков; запись кодировок отключена",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-x3-health",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_x3_health",
+      "title": "Здоровье X3",
+      "description": "Read-only приборная панель CBS, 12 В и блоков ECU: приборы, история снимков, отчёт",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-x3-home",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_x3_home",
+      "title": "X3 ↔ Дом",
+      "description": "Разрешённые сцены Home Assistant кнопками на экране и ручная телеметрия через локальный bridge",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-x3-trips",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_x3_trips",
+      "title": "Поездки и расходы",
+      "description": "Локальные поездки, категории, топливо, итоги за период и CSV без геолокации",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    },
+    {
+      "key": "marku-x3-warm",
+      "repositoryKey": "istt1899-x3",
+      "packageId": "marku_x3_warm",
+      "title": "Тёплый старт",
+      "description": "Приборы прогрева масла/ОЖ, кольцо готовности и рекомендация климата без записи в блоки",
+      "version": "0.2.0",
+      "compatibility": "ID7"
+    }
+  ]
 }
