@@ -1,0 +1,36 @@
+# Repo Explorer repository list for the daily Repo Monitor.
+# One GitHub repository URL per line: https://github.com/<owner>/<repository>
+# Blank lines and lines starting with # are ignored; duplicate URLs are removed.
+# Add a repository by adding its URL. Removing a URL here does not remove the
+# repository from catalog/catalog.json; use the explicit removal workflow input.
+
+https://github.com/dzooky/bmrmodz
+https://github.com/robertnisipeanu/idrive-apps
+https://github.com/bimmer-lab/apps
+https://github.com/isaakbruno2/carplay-map-cluster
+https://github.com/PenguinDukeYDAuto/idrive7-EVAHUD
+https://github.com/cruzen991/Cluster
+https://github.com/sergshamiryan/mgu-gear-cluster
+https://github.com/JustAnotherPU/waze-hud
+https://github.com/Vizualyse/idrive-apps
+https://github.com/Impossible43/vlad-mgu-apps
+https://github.com/noth4m4d/mgu-hamadstools
+https://github.com/cauliflowermossgrape/idrive7-apps
+https://github.com/NamelsMissing/mgu-apps
+https://github.com/aurelmarius/bmw-apps
+https://github.com/arefahmad/idrive7-apps
+https://github.com/pinguinooo/idrive7-apps
+https://github.com/JustAnotherPU/mgu-apps
+https://github.com/benspa900/mon-vitals-idrive7
+https://github.com/hexlay/idrive7-custom-apps
+https://github.com/JustAnotherPU/ridetube
+https://github.com/JustAnotherPU/ridewatch
+https://github.com/JustAnotherPU/moonride
+https://github.com/pllanaio/mgu-browser
+https://github.com/Drake1804/bube-releases
+https://github.com/aurelmarius/bmw-games
+https://github.com/iAbadia/idrive-games
+https://github.com/mistergahan/mgu-backgammon
+https://github.com/evangoyuk/mgu-store-apps
+https://github.com/sembsa/idrive7-ambient
+https://github.com/istt1899/x3

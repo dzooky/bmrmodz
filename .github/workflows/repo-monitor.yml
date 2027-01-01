@@ -1,0 +1,88 @@
+name: Repo Monitor
+on:
+  push:
+    paths:
+      - 'catalog/**'
+      - '.github/workflows/repo-monitor.yml'
+  pull_request:
+    paths:
+      - 'catalog/**'
+      - '.github/workflows/repo-monitor.yml'
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      remove_repository:
+        description: 'Explicitly remove a repository (GitHub URL or owner/repo) from catalog/catalog.json and catalog/repositories.txt'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-monitor
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check syntax
+        run: |
+          node --check catalog/catalog-validate.js
+          node --check catalog/repositories.js
+          node --check catalog/repo-monitor.js
+          node --check catalog/discovery.js
+      - name: Repo Monitor unit tests
+        run: |
+          node catalog/repositories.test.js
+          node catalog/repo-monitor.test.js
+
+  monitor:
+    needs: test
+    if: ${{ github.repository == 'dzooky/bmrmodz' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Repo Monitor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REMOVE_REPOSITORY: ${{ github.event.inputs.remove_repository }}
+        run: |
+          set -euo pipefail
+          if [ -n "${REMOVE_REPOSITORY:-}" ]; then
+            node catalog/repo-monitor.js --remove "$REMOVE_REPOSITORY" --summary "$GITHUB_STEP_SUMMARY"
+          else
+            node catalog/repo-monitor.js --summary "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Commit and publish catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- catalog/catalog.json catalog/repositories.txt; then
+            echo 'Catalog unchanged; nothing to publish.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog/catalog.json catalog/repositories.txt
+          git commit -m 'Update repository catalog with Repo Monitor [skip ci]'
+          git push origin HEAD:main
+          gh release upload catalog catalog/catalog.json --clobber
