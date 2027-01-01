@@ -14,7 +14,7 @@
 
 ## Description
 
-Engine oil, coolant and transmission oil temperature monitoring application for BMW iDrive 7. Displays live temperature readings, estimates engine oil and coolant warm-up times, and tracks transmission oil warm-up and cool-down. Stores local service history and statistics to help drivers understand vehicle warm-up behaviour. Supports configurable temperature targets and automatic equipment-based KOMBI and HUD notifications where available.
+Engine oil, coolant and transmission oil warm-up monitoring application for BMW iDrive 7. Displays live temperature readings, estimates engine oil and coolant warm-up times, and tracks transmission oil warm-up and cool-down. Stores local service history and statistics to help drivers understand vehicle warm-up behaviour. Supports configurable temperature targets and automatic equipment-based KOMBI and HUD notifications where available, using vehicle equipment reported by Background Tool and notification settings managed in Notification Center.
 
 ## **Features**
 
@@ -25,9 +25,9 @@ Engine oil, coolant and transmission oil temperature monitoring application for 
 - **Configurable Temperature Targets** – set the desired warm-up temperatures for engine oil and coolant.
 - **Warm-Up History** – stores engine oil and coolant warm-up records locally for later comparison.
 - **Transmission Temperature Statistics** – records transmission warm-up and cool-down sessions and calculates average times.
-- **Automatic Equipment Detection** – detects supported instrument clusters and head-up display equipment.
+- **Automatic Equipment Detection** – uses vehicle equipment reported by Background Tool to detect supported instrument clusters and head-up display equipment.
 - **KOMBI and HUD Notifications** – displays oil temperature notifications on supported vehicle displays.
-- **Configurable Notifications** – enable available notification destinations and set the message display duration.
+- **Notification Center Integration** – notifications can be switched on or off in OSA, while notification targets and display duration are managed centrally in BMRMODZ Notification Center.
 - **Multilingual Interface** – supports multiple languages, including automatic iDrive language selection.
 - **Customisable Appearance** – offers several colour themes.
 
@@ -40,10 +40,9 @@ Engine oil, coolant and transmission oil temperature monitoring application for 
 
 | **Tool**          | **Min. Version** |
 | ----------------- | ---------------- |
-| Background Tool   | 0.3.16           |
-| Car Equipment     | 0.1.5            |
+| Background Tool   | 0.3.26           |
 | Data Tool         | 0.1.81           |
-| Notification Tool | 0.3.5            |
+| Notification Tool | 0.3.6            |
 
 </td>
 <td valign="top">

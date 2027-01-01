@@ -99,6 +99,12 @@ async function flush() {
         'HUD failure must not create a duplicate KOMBI fallback when KOMBI was already requested');
 
     calls = [];
+    responder = () => ({ ok: true, status: 'disabled' });
+    assert.strictEqual(await show(log, 'en', 80, 'preview', ['kombi', 'hud'], 2000), true,
+        'Central Disabled is an accepted result, not a delivery failure');
+    assert.deepStrictEqual(calls.map(c => c.target), ['kombi', 'hud']);
+
+    calls = [];
     responder = () => ({ ok: true, status: 'queued' });
     const sample = { enabled: true, oil: 70, target: 80, display: ['kombi', 'hud'] };
     const previousInterval = global.setInterval;
@@ -124,10 +130,10 @@ async function flush() {
 
     const app = JSON.parse(fs.readFileSync(__dirname + '/app.json', 'utf8'));
     const main = fs.readFileSync(__dirname + '/main.js', 'utf8');
-    assert.strictEqual(app.version, '0.2.79');
+    assert.strictEqual(app.version, '0.2.86');
     assert.strictEqual(app.requires['bmrmodz-data-tool'], '0.1.81');
-    assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.5');
-    assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.16');
+    assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.6');
+    assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.26');
     assert(!main.includes("require('./kit/car')"));
     assert(!main.includes("require('./transmission')"));
     assert.strictEqual(Object.keys(app.signals).length, 1);

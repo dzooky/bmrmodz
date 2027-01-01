@@ -34,13 +34,9 @@ function check(settings, target) {
     if (target === 'kombi') {
         if (read(settings, 'cluster6wbAvailable') !== true)
             return { ok: false, statusKey: STATUS.kombiUnavailable };
-        if (read(settings, 'notifyKombi') !== true)
-            return { ok: false, statusKey: STATUS.kombiDisabled };
     } else {
         if (read(settings, 'hudAvailable') !== true)
             return { ok: false, statusKey: STATUS.hudUnavailable };
-        if (read(settings, 'notifyHud') !== true)
-            return { ok: false, statusKey: STATUS.hudDisabled };
     }
     return { ok: true };
 }
@@ -73,6 +69,8 @@ async function sendTarget(settings, target, options) {
     const request = options.request || defaultRequest;
     try {
         const reply = await request(requestPayload);
+        if (reply && reply.ok && reply.status === 'disabled')
+            return { ok: false, statusKey: target === 'hud' ? STATUS.hudDisabled : STATUS.kombiDisabled };
         if (reply && reply.ok) return { ok: true, status: reply.status || 'queued' };
         if (target === 'hud' && reply && reply.code === 'HUD_UNAVAILABLE')
             return { ok: false, statusKey: STATUS.hudUnavailable };

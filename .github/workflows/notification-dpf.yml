@@ -11,6 +11,8 @@ on:
       - 'apps/dpf/notification-preview.test.js'
       - 'apps/dpf/notification-config.js'
       - 'apps/dpf/notification-config.test.js'
+      - 'apps/dpf/notification-settings-sync.js'
+      - 'apps/dpf/notification-settings-sync.test.js'
       - 'apps/dpf/background-registration.js'
       - 'apps/dpf/background-registration.test.js'
       - 'apps/dpf/app.json'
@@ -28,18 +30,25 @@ jobs:
         run: |
           node --check tools/notification/service.js
           node --check tools/notification/test.js
+          node --check tools/notification/settings.test.js
+          node --check tools/notification/compatibility.test.js
           node --check kit/runtime/notification-tool.js
           node --check apps/dpf/regen-message.js
           node --check apps/dpf/notification-config.js
+          node --check apps/dpf/notification-settings-sync.js
           node --check apps/dpf/background-registration.js
           node --check apps/dpf/main.js
-      - name: Test Notification Tool mock renderer
-        run: node tools/notification/test.js
+      - name: Test Notification Tool transport and central policy
+        run: |
+          node tools/notification/test.js
+          node tools/notification/settings.test.js
+          node tools/notification/compatibility.test.js
       - name: Test DPF regeneration state machine and DDE-independent preview
         run: |
           node apps/dpf/regen-message.test.js
           node apps/dpf/notification-preview.test.js
           node apps/dpf/notification-config.test.js
+          node apps/dpf/notification-settings-sync.test.js
           node apps/dpf/background-registration.test.js
       - name: Check package registration, dependency and separation
         run: |
@@ -50,12 +59,12 @@ jobs:
           const app=JSON.parse(fs.readFileSync('apps/dpf/app.json'));
           const src=fs.readFileSync('apps/dpf/regen-message.js','utf8');
           assert(repo.tools.some(x=>x.id==='bmrmodz-notification'&&x.path==='tools/notification'));
-          assert.strictEqual(tool.version,'0.3.5');
-          assert.strictEqual(app.version,'0.1.122');
-          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
-          assert.strictEqual(app.requires['bmrmodz-car-equipment'],'0.1.5');
+          assert.strictEqual(tool.version,'0.3.7');
+          assert.strictEqual(app.version,'0.1.129');
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.6');
+          assert.strictEqual(app.requires['bmrmodz-car-equipment'],undefined);
           assert.strictEqual(app.requires['bmrmodz-data-tool'],'0.1.81');
-          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.19');
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.26');
           assert(src.includes("require('./kit/notification-tool')"));
           assert(!src.includes('cluster-render'));
           assert(!src.includes("require('./kit/canvas')"));

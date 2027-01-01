@@ -8,7 +8,10 @@ const path = require('path');
 const { decode: decodePng } = require('./png');
 const regenMessage = require('./regen-message');
 const notificationConfig = require('./notification-config');
+const notificationSettingsSync = require('./notification-settings-sync');
 const { interpretEquipment } = require('./equipment');
+const equipmentClient = require('./equipment-client');
+const telemetryClient = require('./telemetry-client');
 const temperatureGauge = require('./temperature-gauge');
 const ddeProfiles = require('./dde-profiles');
 const managedData = require('./managed-data');
@@ -17,7 +20,6 @@ const regenState = require('./regen-state');
 const staleView = require('./stale-view');
 const { t: translate } = require('./kit/i18n');
 const Language = require('./language');
-const CarEquipment = require('./kit/car-equipment');
 const createSettingsCanvas = require('./settings-canvas');
 
 const W = 1600;
@@ -36,6 +38,7 @@ mgu.run({
         const { ui, log } = ctx;
         ctx.hideButton('BTN_SETTINGS');
         ctx.hideButton('BTN_NOTICE_OK');
+        if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('dpf', { dataDir: ctx.dataDir });
         const settingsCanvas = createSettingsCanvas(ctx.settings, ctx.spec.version, () => openPage('overview'));
         const distanceHistory = distanceRecord.create(ctx.dataDir, log);
         const massHistory = distanceRecord.createMass(ctx.dataDir, log);
@@ -74,67 +77,49 @@ mgu.run({
                 refreshClusterEquipment().catch(error => log.warn('DPF Car Equipment retry: ' + error));
             }, 10000);
         }
-        async function refreshClusterEquipment(force = false) {
-            if (equipmentChecking || (!force && Date.now() - equipmentCheckedAt < 10000)) return false;
+        async function refreshClusterEquipment() {
+            if (equipmentChecking || Date.now() - equipmentCheckedAt < 10000) return false;
             equipmentChecking = true;
             equipmentCheckedAt = Date.now();
             try {
-                let reloadOk = !force;
-                if (force) {
-                    const reloaded = await CarEquipment.request({ op: 'reload' }, { timeout: 15000 });
-                    reloadOk = !!(reloaded && reloaded.ok === true && reloaded.fresh === true);
-                    if (!reloaded || reloaded.ok !== true || reloaded.available !== true)
-                        log.warn('DPF Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
-                }
-                const checked = await CarEquipment.check(['6WB', '6U3', '610'], { timeout: 12000 });
-                const equipment = interpretEquipment(checked.results);
+                const result = await equipmentClient.read();
+                const equipment = interpretEquipment(result);
                 const supported = equipment.supported;
                 const hudAvailable = equipment.hudAvailable;
                 const confirmed = equipment.confirmed;
                 backgroundEquipment = supported || hudAvailable ? true : confirmed ? false : null;
-                ctx.settings.set('cluster6wbAvailable', supported);
+                if (ctx.settings.values.cluster6wbAvailable !== supported)
+                    ctx.settings.set('cluster6wbAvailable', supported);
                 if (ctx.settings.values.hudAvailable !== hudAvailable)
                     ctx.settings.set('hudAvailable', hudAvailable);
                 if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
                     ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
                 // Keep automatic equipment detection silent in Settings.
-                if (force) ctx.settings.actionStatus.reloadEquipment = reloadOk ? '' : 'Equipment reload failed';
-                log.info('DPF Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
-                    ', 610=' + equipment.hud);
+                log.info('DPF Vehicle equipment: status=' + equipment.status + ', KOMBI=' + supported +
+                    ', HUD=' + hudAvailable + ', lastSuccessAt=' + (equipment.lastSuccessAt || 'none') +
+                    (equipment.error ? ', error=' + equipment.error : ''));
                 if (!confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
-                return reloadOk;
+                return confirmed;
             } catch (error) {
                 backgroundEquipment = null;
-                ctx.settings.set('cluster6wbAvailable', false);
+                if (ctx.settings.values.cluster6wbAvailable !== false)
+                    ctx.settings.set('cluster6wbAvailable', false);
                 if (ctx.settings.values.hudAvailable !== false)
                     ctx.settings.set('hudAvailable', false);
                 if (ctx.settings.values.notificationTestAvailable !== false)
                     ctx.settings.set('notificationTestAvailable', false);
-                log.warn('DPF Car Equipment 6WB: ' + String(error && error.message || error));
-                if (force) ctx.settings.actionStatus.reloadEquipment = 'Equipment read error';
+                log.warn('DPF Vehicle equipment: ' + String(error && error.message || error));
                 scheduleEquipmentCheck();
                 return false;
             } finally { equipmentChecking = false; }
         }
         ctx.settings.actionStatus = {};
-        ctx.settings.onAction('reloadEquipment', () => {
-            if (equipmentChecking) {
-                ctx.settings.actionStatus.reloadEquipment = 'Check in progress';
-                return;
-            }
-            ctx.settings.actionStatus.reloadEquipment = 'Reloading...';
-            log.info('DPF manual equipment reload pressed');
-            refreshClusterEquipment(true).then(success => {
-                if (!success && ctx.settings.actionStatus.reloadEquipment === 'Reloading...')
-                    ctx.settings.actionStatus.reloadEquipment = 'Equipment reload failed';
-                log.info('DPF manual equipment reload finished: ' + (success ? 'success' : 'failed'));
-            }).catch(error => {
-                ctx.settings.actionStatus.reloadEquipment = 'Reload failed';
-                log.warn('DPF manual equipment reload: ' + error);
-            });
-        });
         refreshClusterEquipment().catch(error => log.warn('DPF Car Equipment: ' + error));
+        const equipmentPoll = setInterval(() => {
+            refreshClusterEquipment().catch(error => log.warn('DPF Vehicle equipment refresh: ' + error));
+        }, 30000);
+        if (typeof equipmentPoll.unref === 'function') equipmentPoll.unref();
 
         Language.start(ctx);
 
@@ -161,23 +146,33 @@ mgu.run({
             return regenState.evaluate({ profile, readings, now: now === undefined ? Date.now() : now, modeSeenLow: seenLow });
         }
 
+        // Notification Center owns target and duration decisions; only detected equipment limits targets.
         const notificationTargets = () => notificationConfig.selectTargets({
             clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,
-            clusterEnabled: ctx.settings.get('regenCluster') === true,
+            clusterEnabled: true,
             hudAvailable: ctx.settings.values.hudAvailable === true,
-            hudEnabled: ctx.settings.get('regenHud') === true
+            hudEnabled: true
         });
-        const previewTargets = () => notificationConfig.selectTargets({
-            clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,
-            clusterEnabled: ctx.settings.get('regenCluster') === true,
-            hudAvailable: ctx.settings.values.hudAvailable === true,
-            hudEnabled: ctx.settings.get('regenHud') === true
-        });
+        const previewTargets = () => notificationTargets();
         const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
         const notificationDurationMs = () => notificationConfig.durationMs(notificationDurationSeconds());
+        const notificationSync = notificationSettingsSync.create({
+            app: 'dpf',
+            settings: ctx.settings,
+            dataDir: ctx.dataDir,
+            log,
+            getEquipment: () => ({
+                cluster: ctx.settings.values.cluster6wbAvailable === true,
+                hud: ctx.settings.values.hudAvailable === true
+            })
+        });
+        if (!ctx.isPreview) {
+            notificationSync.start().catch(error =>
+                log.warn('DPF notification settings sync: ' + String(error && error.message || error)));
+        }
         const background = require('./background-registration');
         background.start(log, () => ({
-            enabled: ctx.settings.get('regenCluster') === true || ctx.settings.get('regenHud') === true,
+            enabled: notificationSync.isEnabled(),
             equipment: backgroundEquipment,
             engine: profile && profile.engine,
             targets: notificationTargets(),
@@ -304,6 +299,13 @@ mgu.run({
             const newsX = 1120;
             // Key milestones only: user-visible features, not every diagnostic iteration.
             const milestones = [
+                ['0.1.129', 'Added privacy-friendly activation telemetry reporting.'],
+                ['0.1.128', 'Updated the notification system announcement text.'],
+                ['0.1.127', 'Added a one-time notice about the new notification system.'],
+                ['0.1.126', 'Vehicle equipment detection now uses Background Tool.'],
+                ['0.1.125', 'Removed the Reload Equipment action; equipment detection still refreshes automatically.'],
+                ['0.1.124', 'Notifications can now be switched on or off with one setting.'],
+                ['0.1.123', 'Notification targets and duration are now managed in Notification Center.'],
                 ['0.1.122', 'Safer regeneration completion check'],
                 ['0.1.121', 'Successful and interrupted regeneration results'],
                 ['0.1.120', 'Consistent navigation titles and clearer stale data indicators'],
@@ -315,8 +317,12 @@ mgu.run({
                 ['0.1.103', 'Scrollable release history'],
                 ['0.1.94', 'Temperature before DPF on the Overview status card'],
                 ['0.1.93', 'Regeneration test message drawn by Notification Tool'],
+                ['0.1.91', 'Experimental B47 Detail measurements'],
                 ['0.1.90', 'Welcome on first launch and notices after important updates'],
                 ['0.1.82', 'Background regeneration notifications'],
+                ['0.1.76', 'All DPF data comparison via Data Tool'],
+                ['0.1.74', 'Restore direct TASU communication without Data Tool'],
+                ['0.1.69', 'Built-in DPF connection diagnostics'],
                 ['0.1.64', 'Language selection aligned with OSA'],
                 ['0.1.38', 'B47 core gauges with automatic DDE detection'],
                 ['0.1.36', 'New Started alert on regeneration begin'],
@@ -377,7 +383,14 @@ mgu.run({
                 ? String(Math.round(readings['REGEN COUNT'].value)) : '--';
             const regenTotal = hasReading('REGEN TOTAL')
                 ? clock(readings['REGEN TOTAL'].value) : '--';
-            const rows = [
+            const rows = profile && profile.engine === 'B47' ? [
+                ['DIFFERENTIAL PRESSURE', measurement('PRESSURE', 1, 'hPa'), 'PRESSURE'],
+                ['TEMPERATURE BEFORE DPF', measurement('TEMP', 1, '°C'), 'TEMP'],
+                ['ENGINE TIME SINCE REGEN', duration, 'RUNTIME'],
+                ['REGENERATION PERMISSION', 'UNKNOWN', 'LOCK'],
+                ['SOOT MASS (MEASURED)', measurement('SOOT', 1, 'g'), 'SOOT'],
+                ['SOOT MASS (CALCULATED)', measurement('SOOT CALCULATED', 1, 'g'), 'SOOT CALCULATED']
+            ] : [
                 ['PRESSURE BEFORE DPF', measurement('PRESSURE', 1, 'hPa'), 'PRESSURE'],
                 ['AVG TEMP DURING REGEN', measurement('AVG TEMP', 1, '°C'), 'AVG TEMP'],
                 ['SUCCESSFUL REGENERATIONS', regenCount, 'REGEN COUNT'],
@@ -516,7 +529,7 @@ mgu.run({
 
             G.frame(cv, t, TABS.map(label => translate(label)), 0, []);
             if (notices.active()) {
-                const label = translate('OK');
+                const label = translate(typeof notices.buttonLabel === 'function' ? notices.buttonLabel() : 'OK');
                 if (label !== nativeNoticeLabel) {
                     nativeNoticeLabel = label;
                     ui.text('BTN_NOTICE_OK', label);

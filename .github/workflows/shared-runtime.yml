@@ -1,0 +1,46 @@
+name: Shared runtime and telemetry checks
+on:
+  push:
+    paths:
+      - 'apps/telemetry-client.js'
+      - 'apps/telemetry-client.test.js'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/mgu-runtime.test.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/shared-runtime.yml'
+  pull_request:
+    paths:
+      - 'apps/telemetry-client.js'
+      - 'apps/telemetry-client.test.js'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/mgu-runtime.test.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/shared-runtime.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check build manifest and Python syntax
+        run: |
+          python3 -m py_compile kit/tools/build.py
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert');
+          const repo=JSON.parse(fs.readFileSync('mgu-repo.json'));
+          assert.ok(repo.apps.build.shared.includes('apps/telemetry-client.js'));
+          const build=fs.readFileSync('kit/tools/build.py','utf8');
+          assert.ok(build.includes("os.path.join(APPS, 'telemetry-client.js')"));
+          assert.ok(build.includes("require('./telemetry-client')"));
+          NODE
+      - name: Shared runtime and telemetry tests
+        run: |
+          node apps/telemetry-client.test.js
+          node kit/tools/mgu-runtime.test.js

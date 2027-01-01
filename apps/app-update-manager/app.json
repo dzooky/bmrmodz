@@ -2,7 +2,7 @@
   "id": "app-update-manager",
   "title": "App Update Manager",
   "description": "Automatic update management for MGU applications.",
-  "version": "0.2.1",
+  "version": "0.2.7",
   "vendor": "custom",
   "loggingId": "AUM1",
   "iconGlyph": "temp",
@@ -16,8 +16,18 @@
         "type": "choice",
         "default": "first",
         "options": [
-          ["first", "First install"],
-          ["ordinary", "Routine update"]
+          [
+            "first",
+            "First install"
+          ],
+          [
+            "ordinary",
+            "Routine update"
+          ],
+          [
+            "notification",
+            "Notification update"
+          ]
         ]
       }
     ]
@@ -130,10 +140,17 @@
       ]
     },
     {
+      "key": "notifications",
+      "label": "Notifications",
+      "type": "bool",
+      "default": false
+    },
+    {
       "key": "notificationDuration",
       "label": "Notification display duration",
       "type": "choice",
       "default": "3",
+      "hidden": true,
       "options": [
         [
           "1",
@@ -186,6 +203,7 @@
       "label": "KOMBI notifications",
       "type": "bool",
       "default": true,
+      "hidden": true,
       "when": {
         "cluster6wbAvailable": true
       }
@@ -195,6 +213,7 @@
       "label": "HUD notifications",
       "type": "bool",
       "default": true,
+      "hidden": true,
       "when": {
         "hudAvailable": true
       }
@@ -234,8 +253,7 @@
   "requires": {
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
-    "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-background-tool": "0.3.16",
-    "bmrmodz-notification": "0.3.5"
+    "bmrmodz-background-tool": "0.3.26",
+    "bmrmodz-notification": "0.3.6"
   }
 }

@@ -2,9 +2,36 @@
   "id": "dpf",
   "title": "DPF Status",
   "description": "Read-only BMW DPF monitoring for B57 and B47 diesel engines, with validated soot, ash and regeneration distance gauges.",
-  "version": "0.1.122",
+  "version": "0.1.129",
   "config": {
-    "customSettings": true
+    "customSettings": true,
+    "previewEquipment": [
+      {
+        "key": "previewWelcome",
+        "label": "Pop-up scenario",
+        "type": "choice",
+        "hidden": true,
+        "default": "welcome",
+        "options": [
+          [
+            "welcome",
+            "First install"
+          ],
+          [
+            "dashboard",
+            "Dashboard"
+          ],
+          [
+            "update",
+            "What's New"
+          ],
+          [
+            "notification",
+            "Notification update"
+          ]
+        ]
+      }
+    ]
   },
   "vendor": "custom",
   "loggingId": "DPF1",
@@ -132,6 +159,12 @@
       ]
     },
     {
+      "key": "notifications",
+      "label": "Notifications",
+      "type": "bool",
+      "default": false
+    },
+    {
       "key": "cluster6wbAvailable",
       "label": "6WB or 6U3 cluster detected",
       "type": "bool",
@@ -158,6 +191,7 @@
       "type": "bool",
       "default": true,
       "notification": true,
+      "hidden": true,
       "when": {
         "cluster6wbAvailable": true
       }
@@ -168,6 +202,7 @@
       "type": "bool",
       "default": false,
       "hint": "Also show regeneration alerts on the head-up display",
+      "hidden": true,
       "when": {
         "hudAvailable": true
       }
@@ -177,6 +212,7 @@
       "label": "Notification display duration",
       "type": "choice",
       "default": "3",
+      "hidden": true,
       "when": {
         "notificationTestAvailable": true
       },
@@ -211,22 +247,14 @@
       "when": {
         "notificationTestAvailable": true
       }
-    },
-    {
-      "key": "reloadEquipment",
-      "label": "Reload Equipment",
-      "actionLabel": "Reload",
-      "type": "action",
-      "hint": "Read vehicle equipment again"
     }
   ],
   "settingsTabInStandard": false,
   "requires": {
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
-    "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-notification": "0.3.5",
+    "bmrmodz-notification": "0.3.6",
     "bmrmodz-data-tool": "0.1.81",
-    "bmrmodz-background-tool": "0.3.19"
+    "bmrmodz-background-tool": "0.3.26"
   }
 }

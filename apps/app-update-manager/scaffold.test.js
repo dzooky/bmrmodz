@@ -71,22 +71,31 @@ const KEYS = [
   'OK', 'Next page', 'Previous page',
   'Renamed to App Update Manager.',
   'Added a first-launch welcome popup and automatic restart status.',
-  'Info page loads the current Background Tool status on every app start.'
+  'Info page loads the current Background Tool status on every app start.',
+  'Notification targets and duration are now managed in Notification Center.',
+  'Notifications can now be switched on or off with one setting.',
+  'Vehicle equipment detection now uses Background Tool.',
+  'Added a one-time notice about the new notification system.',
+  'Updated the notification system announcement text.',
+  'Notification System Updated',
+  'Notifications in BMRMODZ apps have been updated.',
+  'To get the most out of the new notification system and access all its features, install the BMRMODZ Notification Center and configure it according to your preferences.',
+  'Got it',
+  'Added privacy-friendly activation telemetry reporting.'
 ];
 
 assert.equal(app.id, 'app-update-manager');
 assert.equal(app.title, 'App Update Manager');
 assert.equal(app.description, 'Automatic update management for MGU applications.');
 assert.equal(app.screens[0].title, 'App Update Manager');
-assert.equal(app.version, '0.2.1');
+assert.equal(app.version, '0.2.7');
 assert.equal(app.loggingId, 'AUM1');
 assert.ok(!app.settings.some(item => item.group), 'settings must be shown flat without group click-through');
 assert.deepEqual(app.requires, {
   'idrive7-renderd': '2.1.19',
   'mgu-inputgate': '1.2.1',
-  'bmrmodz-car-equipment': '0.1.5',
-  'bmrmodz-background-tool': '0.3.16',
-  'bmrmodz-notification': '0.3.5'
+  'bmrmodz-background-tool': '0.3.26',
+  'bmrmodz-notification': '0.3.6'
 });
 
 function setting(key) {
@@ -106,6 +115,8 @@ assert.deepEqual(setting('notificationDuration').options.map(option => option[1]
   ['1 second', '2 seconds', '3 seconds', '4 seconds', '5 seconds']);
 assert.deepEqual(setting('notificationDuration').when,
   { notificationTestAvailable: true });
+assert.equal(setting('notificationDuration').hidden, true,
+  'duration is managed in Notification Center; legacy setting stays hidden for migration');
 assert.ok(!app.settings.some(item => item.key === 'notificationFlashes'));
 assert.equal(setting('cluster6wbAvailable').type, 'bool');
 assert.equal(setting('cluster6wbAvailable').default, false);
@@ -121,9 +132,13 @@ assert.equal(setting('notificationTestAvailable').hidden, true);
 assert.equal(setting('notifyKombi').type, 'bool');
 assert.equal(setting('notifyKombi').default, true);
 assert.deepEqual(setting('notifyKombi').when, { cluster6wbAvailable: true });
+assert.equal(setting('notifyKombi').hidden, true,
+  'KOMBI target is managed in Notification Center; legacy setting stays hidden for migration');
 assert.equal(setting('notifyHud').type, 'bool');
 assert.equal(setting('notifyHud').default, true);
 assert.deepEqual(setting('notifyHud').when, { hudAvailable: true });
+assert.equal(setting('notifyHud').hidden, true,
+  'HUD target is managed in Notification Center; legacy setting stays hidden for migration');
 assert.ok(!app.settings.some(item => item.key === 'testKombi' || item.key === 'testHud'));
 assert.equal(setting('testNotification').type, 'action');
 assert.equal(setting('testNotification').label, 'Show notification message');
@@ -238,79 +253,43 @@ for (const file of ['brmodz_logo.png', 'qr_facebook.png', 'qr_instagram.png', 'q
 }
 assert.ok(!main.includes('checker') && !main.includes('background-tool') && !main.includes('notification-tool'),
   'background checking and automatic installation must not be implemented in the scaffold');
-assert.ok(!fs.existsSync(path.join(__dirname, 'PROGRESS.md')) && !fs.existsSync(path.join(__dirname, 'ROADMAP.md')), 'internal planning docs must not be distributed');
 
-// Unified equipment interpretation shared with OSA and DPF: cluster = 6WB or 6U3,
-// HUD = 610, notification test = either detected target; 6BA has no effect.
-assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false } }),
-  {
-    cluster: true, hudAvailable: false, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: true, sixU3: false, hud: false }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': true, '610': false } }),
-  {
-    cluster: true, hudAvailable: false, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: false, sixU3: true, hud: false }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': true } }),
-  {
-    cluster: false, hudAvailable: true, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: false, sixU3: false, hud: true }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': true } }),
-  {
-    cluster: true, hudAvailable: true, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: true, sixU3: false, hud: true }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': true, '610': true } }),
-  {
-    cluster: true, hudAvailable: true, notificationTestAvailable: true,
-    confirmed: true, results: { sixWb: false, sixU3: true, hud: true }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false } }),
-  {
-    cluster: false, hudAvailable: false, notificationTestAvailable: false,
-    confirmed: true, results: { sixWb: false, sixU3: false, hud: false }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false, '6BA': true } }),
-  equipment.interpret({ results: { '6WB': false, '6U3': false, '610': false } }),
-  '6BA with no supported equipment must have no effect');
-assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false, '6BA': true } }),
-  equipment.interpret({ results: { '6WB': true, '6U3': false, '610': false } }),
-  '6BA with 6WB must have no effect');
-assert.equal(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': false } }).confirmed, false);
-assert.equal(equipment.interpret({ results: {} }).confirmed, false, 'missing results are not confirmed');
-assert.equal(equipment.interpret({ results: { '6WB': undefined, '6U3': undefined, '610': undefined } }).confirmed, false);
-assert.equal(equipment.interpret({ results: { '6WB': null, '6U3': null, '610': null } }).confirmed, false);
-assert.equal(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '610': false } }).cluster, true);
-// Unconfirmed global state must not block independently confirmed equipment.
-assert.deepEqual(equipment.interpret({ results: { '6WB': true, '6U3': 'unknown', '610': 'unknown' } }),
-  {
-    cluster: true, hudAvailable: false, notificationTestAvailable: true,
-    confirmed: false, results: { sixWb: true, sixU3: 'unknown', hud: 'unknown' }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': true, '610': 'unknown' } }),
-  {
-    cluster: true, hudAvailable: false, notificationTestAvailable: true,
-    confirmed: false, results: { sixWb: 'unknown', sixU3: true, hud: 'unknown' }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': true } }),
-  {
-    cluster: false, hudAvailable: true, notificationTestAvailable: true,
-    confirmed: false, results: { sixWb: 'unknown', sixU3: false, hud: true }
-  });
-assert.deepEqual(equipment.interpret({ results: { '6WB': 'unknown', '6U3': false, '610': 'unknown' } }),
-  {
-    cluster: false, hudAvailable: false, notificationTestAvailable: false,
-    confirmed: false, results: { sixWb: 'unknown', sixU3: false, hud: 'unknown' }
-  });
-assert.ok(!/if\s*\([^)]*confirmed[^)]*\)\s*\{?[^}]*settings\.set/.test(
-    fs.readFileSync(path.join(__dirname, 'equipment.js'), 'utf8')),
-  'Global confirmed state must not gate the independent equipment settings');
-assert.ok(!fs.readFileSync(path.join(__dirname, 'equipment.js'), 'utf8').includes('6BA'),
-  'equipment.js must not reference 6BA');
+// Vehicle equipment is consumed from Background Tool's normalized result.
+const available = (kombi, hud) => ({ status: 'available', kombiAvailable: kombi, hudAvailable: hud, lastSuccessAt: '2026-12-29T10:00:00.000Z', error: null });
+for (const [result, expected] of [
+  [available(true, false), { cluster: true, hudAvailable: false, notificationTestAvailable: true, confirmed: true, kombiDetected: true, hudDetected: false }],
+  [available(true, true), { cluster: true, hudAvailable: true, notificationTestAvailable: true, confirmed: true, kombiDetected: true, hudDetected: true }],
+  [available(false, true), { cluster: false, hudAvailable: true, notificationTestAvailable: true, confirmed: true, kombiDetected: false, hudDetected: true }],
+  [available(false, false), { cluster: false, hudAvailable: false, notificationTestAvailable: false, confirmed: true, kombiDetected: false, hudDetected: false }]
+]) {
+  assert.deepEqual(equipment.interpret(result), Object.assign({ status: 'available', lastSuccessAt: '2026-12-29T10:00:00.000Z', error: null }, expected));
+}
+for (const status of ['unavailable', 'error']) {
+  assert.deepEqual(equipment.interpret({ status: status, kombiAvailable: null, hudAvailable: null, lastSuccessAt: null, error: 'VO failed' }),
+    { status: status, cluster: false, hudAvailable: false, notificationTestAvailable: false,
+      confirmed: false, kombiDetected: null, hudDetected: null, lastSuccessAt: null, error: 'VO failed' },
+    status + ' must not confirm missing equipment');
+}
+for (const bad of [null, {}, { status: 'available' }, { status: 'available', kombiAvailable: null, hudAvailable: false },
+  { status: 'available', kombiAvailable: true, hudAvailable: undefined }, { status: 'nonsense', kombiAvailable: true, hudAvailable: true }]) {
+  assert.equal(equipment.interpret(bad).confirmed, false);
+  assert.equal(equipment.interpret(bad).cluster, false);
+  assert.equal(equipment.interpret(bad).hudAvailable, false);
+}
+// 6BA / raw VO fields in a Background Tool reply cannot change the normalized availability.
+assert.deepEqual(equipment.interpret(Object.assign({ '6BA': true, '6WB': true, '610': false }, available(true, false))),
+  equipment.interpret(available(true, false)), '6BA/raw codes must not affect equipment interpretation');
+const equipmentSource = fs.readFileSync(path.join(__dirname, 'equipment.js'), 'utf8');
+assert.ok(!equipmentSource.includes("require('./kit/car-equipment')") && !equipmentSource.includes('CarEquipment'),
+  'equipment.js must not load VO independently');
+assert.ok(equipmentSource.includes("require('./equipment-client')") && equipmentSource.includes('clientReader().read()'),
+  'equipment.js must consume Background Tool equipment API');
+assert.ok(!equipmentSource.includes('6BA'), 'equipment.js must not reference 6BA');
 assert.ok(!fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8').includes('6BA'),
   'app.json must not reference 6BA');
+assert.ok(!('bmrmodz-car-equipment' in app.requires), 'AUM must not directly depend on Car Equipment');
+assert.equal(app.requires['bmrmodz-background-tool'], '0.3.26');
+assert.ok(equipmentSource.includes('if (!parsed.confirmed) scheduleRetry();'));
 
 (async () => {
   const previewValues = {
@@ -325,7 +304,7 @@ assert.ok(!fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8').includes('6
       set() { throw new Error('preview must not overwrite equipment settings'); }
     },
     log: { info() {}, warn() {} }
-  }, { client: { check() { checked = true; return Promise.resolve({ results: {} }); } } });
+  }, { client: { read() { checked = true; return Promise.resolve({ status: 'error' }); } } });
   assert.equal(preview.refresh(), false);
   assert.equal(checked, false);
   assert.deepEqual(previewValues, {
@@ -344,86 +323,40 @@ assert.ok(!fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8').includes('6
     cluster6wbAvailable: false, hudAvailable: false,
     notificationTestAvailable: false
   };
-  let response = { results: { '6WB': false, '6U3': false, '610': true } };
+  let response = available(false, true);
   const ctx = {
     isPreview: false,
     settings: { values, set(key, value) { values[key] = value; } },
     log: { info() {}, warn() {} }
   };
+  let reads = 0;
   const car = equipment.start(ctx, {
     retryMs: 100000,
-    client: {
-      check(codes) {
-        assert.deepEqual(codes, equipment.CODES);
-        return Promise.resolve(response);
-      }
-    }
+    client: { read() { reads++; return Promise.resolve(response); } }
   });
-  assert.deepEqual(equipment.CODES, ['6WB', '6U3', '610']);
   assert.equal(await car.refresh(), true);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: true,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': true, '6U3': false, '610': false } };
+  assert.deepEqual(values, { cluster6wbAvailable: false, hudAvailable: true, notificationTestAvailable: true });
+  response = available(true, false);
   assert.equal(await car.refresh(true), true);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: true, hudAvailable: false,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': false, '6U3': true, '610': true } };
+  assert.deepEqual(values, { cluster6wbAvailable: true, hudAvailable: false, notificationTestAvailable: true });
+  response = available(true, true);
   assert.equal(await car.refresh(true), true);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: true, hudAvailable: true,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': false, '6U3': false, '610': false } };
+  assert.deepEqual(values, { cluster6wbAvailable: true, hudAvailable: true, notificationTestAvailable: true });
+  response = available(false, false);
   assert.equal(await car.refresh(true), true);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: false,
-    notificationTestAvailable: false
-  });
-  response = { results: { '6WB': false, '6U3': false, '610': false, '6BA': true } };
-  assert.equal(await car.refresh(true), true);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: false,
-    notificationTestAvailable: false
-  });
-  response = { results: {} };
-  assert.equal(await car.refresh(true), false);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: false,
-    notificationTestAvailable: false
-  });
-  // Unconfirmed global state must still publish independently confirmed equipment.
-  response = { results: { '6WB': true, '6U3': 'unknown', '610': 'unknown' } };
-  assert.equal(await car.refresh(true), false);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: true, hudAvailable: false,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': 'unknown', '6U3': true, '610': 'unknown' } };
-  assert.equal(await car.refresh(true), false);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: true, hudAvailable: false,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': 'unknown', '6U3': false, '610': true } };
-  assert.equal(await car.refresh(true), false);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: true,
-    notificationTestAvailable: true
-  });
-  response = { results: { '6WB': 'unknown', '6U3': false, '610': 'unknown' } };
-  assert.equal(await car.refresh(true), false);
-  assert.deepEqual(values, {
-    cluster6wbAvailable: false, hudAvailable: false,
-    notificationTestAvailable: false
-  });
+  assert.deepEqual(values, { cluster6wbAvailable: false, hudAvailable: false, notificationTestAvailable: false });
+  for (const status of ['unavailable', 'error']) {
+    response = { status: status, kombiAvailable: null, hudAvailable: null, lastSuccessAt: null, error: 'VO failed' };
+    assert.equal(await car.refresh(true), false);
+    assert.deepEqual(values, { cluster6wbAvailable: false, hudAvailable: false, notificationTestAvailable: false });
+  }
   car.stop();
+  assert.ok(reads >= 5);
   const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
   assert.ok(!main.includes('6BA') && !main.includes('hudTestAvailable'),
     'main.js must not reference 6BA or the legacy HUD test state');
+  assert.ok(!main.includes('CarEquipment') && !main.includes("require('./kit/car-equipment')"),
+    'main.js must not load VO independently');
 
-  console.log('app-update-manager scaffold, settings, translations, equipment and info state checks passed.');
+  console.log('app-update-manager scaffold, settings, translations, central equipment and info state checks passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

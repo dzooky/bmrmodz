@@ -25,26 +25,29 @@ assert.deepEqual(notifications.displayTiming(99), notifications.displayTiming(3)
 
 const setting = values => ({ get: key => values[key] });
 assert.equal(notifications.notificationsEnabled(setting({})), false);
-assert.equal(notifications.notificationsEnabled(setting({ cluster6wbAvailable: true })), true);
-assert.equal(notifications.notificationsEnabled(setting({ hudAvailable: true })), true);
-assert.equal(notifications.notificationsEnabled(setting({ cluster6wbAvailable: false, hudAvailable: false })), false);
+assert.equal(notifications.notificationsEnabled(setting({ notifications: true })), true);
+assert.equal(notifications.notificationsEnabled(setting({ notifications: false, cluster6wbAvailable: true, hudAvailable: true })), false,
+    'legacy equipment availability must not enable notifications');
+assert.equal(notifications.notificationsEnabled(setting({ notifyKombi: true, notifyHud: true, cluster6wbAvailable: true })), false,
+    'legacy target toggles must not enable notifications');
+// Target availability is equipment-only; Notification Center owns the actual target settings.
 assert.deepEqual(notifications.displayTargets(setting({})), []);
-assert.deepEqual(notifications.displayTargets(setting({ notifyKombi: true, cluster6wbAvailable: true })), ['kombi']);
-assert.deepEqual(notifications.displayTargets(setting({ notifyHud: true, hudAvailable: true })), ['hud']);
+assert.deepEqual(notifications.displayTargets(setting({ cluster6wbAvailable: true })), ['kombi']);
+assert.deepEqual(notifications.displayTargets(setting({ hudAvailable: true })), ['hud']);
 assert.deepEqual(notifications.displayTargets(setting({
-    notifyKombi: true, notifyHud: true, cluster6wbAvailable: true, hudAvailable: true
+    cluster6wbAvailable: true, hudAvailable: true
 })), ['kombi', 'hud']);
 assert.deepEqual(notifications.displayTargets(setting({
+    notifyKombi: false, notifyHud: false, cluster6wbAvailable: true, hudAvailable: true
+})), ['kombi', 'hud'], 'legacy local target flags are ignored');
+assert.deepEqual(notifications.displayTargets(setting({
     notifyKombi: true, notifyHud: false, cluster6wbAvailable: false, hudAvailable: true
-})), []);
+})), ['hud'], 'legacy flags must not hide an available target');
 assert.deepEqual(notifications.displayTargets(setting({
     notifyKombi: false, notifyHud: true, cluster6wbAvailable: true, hudAvailable: false
-})), []);
+})), ['kombi'], 'legacy flags must not hide an available target');
 assert.deepEqual(notifications.displayTargets(setting({
-    notifyKombi: true, notifyHud: true, cluster6wbAvailable: true, hudAvailable: false
-})), ['kombi']);
-assert.deepEqual(notifications.displayTargets(setting({
-    notifyKombi: true, notifyHud: true, cluster6wbAvailable: false, hudAvailable: false
+    cluster6wbAvailable: false, hudAvailable: false
 })), []);
 
 const messageKinds = Object.keys(notifications.MESSAGE_KEYS);

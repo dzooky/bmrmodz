@@ -10,7 +10,7 @@ const base = {
 };
 const settings = values => ({ get: key => values[key], values });
 
-// Payload: exact target text, solid display and configured duration.
+// Payload: exact target text, solid display and legacy duration placeholder (Notification Tool applies the central duration).
 {
     const kombi = test.payload(settings(base), 'kombi', 'id-k');
     assert.equal(kombi.api, 1);
@@ -29,20 +29,21 @@ const settings = values => ({ get: key => values[key], values });
     assert.equal(hud.segments.length, 1);
 }
 
-// Duration setting is respected for test messages.
 {
     const p = test.payload(settings(Object.assign({}, base, { notificationDuration: '5' })), 'kombi', 'id');
     assert.deepEqual({ blinkMs: p.segments[0].blinkMs, durationMs: p.durationMs },
         notifications.displayTiming(5));
 }
 
-// Availability and user settings gate each target; no request is made when gated.
+// Availability only gates each target; legacy local notify flags and Notification Center Disabled replies are handled.
 (async () => {
-    const off = [
-        ['notifyKombi', test.STATUS.kombiDisabled],
+    assert.equal(test.check(settings(Object.assign({}, base, { notifyKombi: false })), 'kombi').ok, true,
+        'legacy notifyKombi must not gate KOMBI');
+    assert.equal(test.check(settings(Object.assign({}, base, { notifyHud: false })), 'hud').ok, true,
+        'legacy notifyHud must not gate HUD');
+    for (const [key, expected] of [
         ['cluster6wbAvailable', test.STATUS.kombiUnavailable]
-    ];
-    for (const [key, expected] of off) {
+    ]) {
         const values = Object.assign({}, base, { [key]: false });
         assert.equal(test.check(settings(values), 'kombi').statusKey, expected, key);
         let called = 0;
@@ -51,11 +52,9 @@ const settings = values => ({ get: key => values[key], values });
         assert.equal(result.ok, false);
         assert.equal(result.statusKey, expected);
     }
-    const offHud = [
-        ['notifyHud', test.STATUS.hudDisabled],
+    for (const [key, expected] of [
         ['hudAvailable', test.STATUS.hudUnavailable]
-    ];
-    for (const [key, expected] of offHud) {
+    ]) {
         const values = Object.assign({}, base, { [key]: false });
         assert.equal(test.check(settings(values), 'hud').statusKey, expected, key);
         let called = 0;
@@ -64,7 +63,8 @@ const settings = values => ({ get: key => values[key], values });
         assert.equal(result.ok, false);
         assert.equal(result.statusKey, expected);
     }
-    // Single action sends to every enabled and available target with unique IDs.
+
+    // Single action sends to every available target with unique IDs.
     const calls = [];
     const both = await test.sendEnabled(settings(base), {
         id: 'both', request: async p => { calls.push(p); return { ok: true, status: 'queued' }; }
@@ -80,10 +80,11 @@ const settings = values => ({ get: key => values[key], values });
     assert.equal(calls[0].segments[0].text, 'App Update Manager \u2013 KOMBI TEST');
     assert.equal(calls[1].segments[0].text, 'App Update Manager \u2013 HUD TEST');
 
-    // Only the enabled targets are used.
+    // Available equipment selects targets regardless of legacy local notify flags.
     for (const [values, expected] of [
-        [{ notifyKombi: true, notifyHud: false }, ['kombi']],
-        [{ notifyKombi: false, notifyHud: true }, ['hud']]
+        [{ cluster6wbAvailable: true, hudAvailable: false }, ['kombi']],
+        [{ cluster6wbAvailable: false, hudAvailable: true }, ['hud']],
+        [{ notifyKombi: false, notifyHud: false, cluster6wbAvailable: true, hudAvailable: true }, ['kombi', 'hud']]
     ]) {
         const oneCalls = [];
         const result = await test.sendEnabled(settings(Object.assign({}, base, values)), {
@@ -95,19 +96,37 @@ const settings = values => ({ get: key => values[key], values });
         assert.deepEqual(oneCalls.map(p => p.id), expected.map(t => 'one-' + t));
     }
 
-    // No enabled target or notifications off: no request and a clear status.
-    for (const [values, expected] of [
-        [{ notifyKombi: false, notifyHud: false }, test.STATUS.noTarget],
-        [{ cluster6wbAvailable: false, hudAvailable: false }, test.STATUS.noTarget]
-    ]) {
+    // No available equipment: no request and a clear status.
+    {
         let called = 0;
-        const result = await test.sendEnabled(settings(Object.assign({}, base, values)), {
+        const result = await test.sendEnabled(settings(Object.assign({}, base, { cluster6wbAvailable: false, hudAvailable: false })), {
             request: async () => { called++; return { ok: true }; }
         });
-        assert.equal(result.ok, false, expected);
-        assert.equal(result.statusKey, expected);
+        assert.equal(result.ok, false);
+        assert.equal(result.statusKey, test.STATUS.noTarget);
         assert.deepEqual(result.targets, []);
-        assert.equal(called, 0, expected + ' must not send');
+        assert.equal(called, 0);
+    }
+
+    // Notification Center Disabled reply is reported per target without retrying or pretending success.
+    {
+        const disabled = await test.send(settings(base), 'kombi', {
+            request: async () => ({ ok: true, status: 'disabled' })
+        });
+        assert.equal(disabled.ok, false);
+        assert.equal(disabled.statusKey, test.STATUS.kombiDisabled);
+        const disabledHud = await test.send(settings(base), 'hud', {
+            request: async () => ({ ok: true, status: 'disabled' })
+        });
+        assert.equal(disabledHud.ok, false);
+        assert.equal(disabledHud.statusKey, test.STATUS.hudDisabled);
+        const partial = await test.sendEnabled(settings(base), {
+            id: 'disabled-hud', request: async p => p.target === 'hud'
+                ? { ok: true, status: 'disabled' } : { ok: true, status: 'queued' }
+        });
+        assert.equal(partial.ok, false);
+        assert.equal(partial.statusKey, test.STATUS.hudDisabled);
+        assert.deepEqual(partial.results.map(r => r.ok), [true, false]);
     }
 
     // Reply failures map to understandable statuses.

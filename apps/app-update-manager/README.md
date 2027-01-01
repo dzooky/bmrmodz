@@ -20,9 +20,9 @@ Background application update manager for BMW iDrive 7 and iDrive 8. Works with 
 
 - **Simple Settings** – Provides straightforward controls for managing background updates.
 - **Background Update Checks** – Automatically checks configured MGU Store repositories for available app updates without requiring user interaction.
-- **Automatic Equipment Detection** – Automatically detects the vehicle's equipment and adapts available settings accordingly.
+- **Automatic Equipment Detection** – Uses vehicle equipment reported by Background Tool and adapts available settings accordingly.
 - **User Notifications** – Notifies the driver about update availability and installation status, with support for KOMBI and HUD notifications.
-- **Configurable Notifications** – Allows users to enable or disable notifications and select supported notification destinations.
+- **Notification Center Integration** – Allows users to switch notifications on or off, while notification targets and display duration are managed centrally in BMRMODZ Notification Center.
 - **Automatic Installation** – Automatically installs available updates when enabled.
 - **Automatic MGU Restart** – Restarts the MGU when required and enabled, but only when the transmission is in Park (P).
 
@@ -35,9 +35,8 @@ Background application update manager for BMW iDrive 7 and iDrive 8. Works with 
 
 | Tool | Min. Version |
 |---|---:|
-| Background Tool | 0.3.16 |
-| Notification Tool | 0.3.5 |
-| Car Equipment | 0.1.5 |
+| Background Tool | 0.3.26 |
+| Notification Tool | 0.3.6 |
 
 </td>
 <td valign="top">

@@ -38,14 +38,18 @@ assert.strictEqual(empty.clusterTestStartedAt, null, 'No enabled available targe
 assert(!main.includes("onAction('regenHudTest'") && !main.includes("onAction('regenClusterTest'"),
   'Only one notification test button may remain');
 assert(main.includes('notificationConfig.selectTargets({') && main.includes('equipment: backgroundEquipment'),
-  'Background equipment/user gate must remain');
-assert(main.includes("previewTargets()"), 'Preview must use enabled detected targets');
-assert(main.includes("enabled: ctx.settings.get('regenCluster') === true || ctx.settings.get('regenHud') === true"),
-  'Background enabled gate must stay on user settings while VO is unresolved');
+  'Background equipment gate must remain');
+assert(main.includes("previewTargets()"), 'Preview must use availability-limited targets');
+assert(main.includes('enabled: notificationSync.isEnabled(),'),
+  'Background registration must follow the effective single Notifications setting');
+assert(!main.includes('enabled: true,'),
+  'Background registration must not ignore the effective Notifications state');
 assert(main.includes('targets: notificationTargets()') && main.includes('durationSeconds: notificationDurationSeconds()'),
-  'Background rule must receive both targets and the configured duration');
+  'Background rule must receive availability-limited targets and legacy duration placeholder');
 assert(main.includes('clusterTestStartedAt !== null ? previewTargets() : notificationTargets()'),
-  'Foreground previews use enabled detected targets; live messages use configured targets');
+  'Foreground previews and live messages use the same availability-limited targets');
+assert(main.includes('clusterEnabled: true') && main.includes('hudEnabled: true'),
+  'Notification Center owns per-app target enablement; DPF passes only available equipment');
 assert(main.includes('notificationDurationMs())'), 'Foreground messages must use the configured duration');
 const regenStateSource = fs.readFileSync(__dirname + '/regen-state.js', 'utf8');
 assert(main.includes("require('./regen-state')") &&

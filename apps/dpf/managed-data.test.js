@@ -58,16 +58,12 @@ const b57Row=(k,t,raw=1)=>({valid:true,raw,validityMs:b57Validity(k),sampledAt:n
   if(req.op==='snapshot')return {ok:true,active:true,fields:Object.fromEntries(plan.fields.map(k=>[k,{valid:true,raw:1,validityMs:b47Validity(k),sampledAt:new Date(t).toISOString()}]))};
  }})});
  const r=await managed.poll(true);
- assert.strictEqual(plan.fields.length,4,'public B47 profile uses the four validated Overview fields');
- assert.strictEqual(Object.keys(r.readings).length,4,'B47 profile keeps its 4 validated fields');
+ assert.strictEqual(Object.keys(r.readings).length,9,'B47 profile keeps its 9 fields');
  assert.strictEqual(r.readings.MODE,undefined);
  assert.strictEqual(r.readings.REQUEST,undefined);
  assert.strictEqual(r.readings['REGEN COUNT'],undefined);
- assert.strictEqual(r.readings.PRESSURE,undefined);
- assert.strictEqual(r.readings.TEMP,undefined);
- assert.strictEqual(r.readings['SOOT CALCULATED'],undefined);
- assert.ok(r.readings.SOOT && r.readings.ASH && r.readings.SINCE && r.readings.AVERAGE);
- console.log('Managed DPF B47 unchanged production profile PASS');
+ assert.strictEqual(r.readings['SOOT CALCULATED'].value,0.01);
+ console.log('Managed DPF B47 unchanged profile PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
 (async()=>{

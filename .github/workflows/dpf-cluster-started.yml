@@ -32,6 +32,7 @@ jobs:
           assert.ok(app.version.startsWith('0.1.') && Number(app.version.split('.')[2]) >= 36, 'DPF Started message requires version >=0.1.36');
           assert.strictEqual(app.settings.find(s=>s.key==='regenCluster').when.cluster6wbAvailable,true);
           assert.strictEqual(app.settings.find(s=>s.key==='regenNotificationTest').when.notificationTestAvailable,true);
-          assert.strictEqual(app.requires['bmrmodz-car-equipment'],'0.1.5');
-          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.5');
+          assert.strictEqual(app.requires['bmrmodz-car-equipment'], undefined);
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.6');
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.26');
           NODE

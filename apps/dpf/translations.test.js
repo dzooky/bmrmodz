@@ -22,10 +22,6 @@ const required = [
   'Started alert translated into all languages',
   'New Started alert on regeneration begin',
   'Cluster notification settings require detected 6WB',
-  'Reload Equipment', 'Reload',
-  'Equipment reload failed', 'Equipment read error',
-  'Check in progress', 'Reloading...', 'Reload failed',
-  'Read vehicle equipment again',
   'Four alerts: Requested (yellow), Started and In Progress (red), Finished (green)',
   'Run',
   'Language selection aligned with OSA',
@@ -85,7 +81,19 @@ const required = [
   'Regeneration completed successfully',
   'Regeneration interrupted',
   'Successful and interrupted regeneration results',
-  'Safer regeneration completion check'
+  'Safer regeneration completion check',
+  'Notification targets and duration are now managed in Notification Center.',
+  'Notifications can now be switched on or off with one setting.',
+  'Removed the Reload Equipment action; equipment detection still refreshes automatically.',
+  'Vehicle equipment detection now uses Background Tool.',
+  'Notification System Updated',
+  'Notifications in BMRMODZ apps have been updated.',
+  'To get the most out of the new notification system and access all its features, install the BMRMODZ Notification Center and configure it according to your preferences.',
+  'Got it',
+  'Added a one-time notice about the new notification system.',
+  'Updated the notification system announcement text.',
+  'Previous page',
+  'Next page'
 ];
 
 test('all 21 non-English DPF locales have aligned nonempty translations', () => {
@@ -109,10 +117,10 @@ test('all 21 non-English DPF locales have aligned nonempty translations', () => 
 test('navigation tabs and card titles use consistent uppercase localized labels', () => {
   const keys = ['Overview', 'Detail', 'Settings', 'About', 'REGENERATION', 'DPF DETAIL', "WHAT'S NEW",
     'Soot mass', 'Ash mass', 'Since last regen', 'Avg regen interval',
-    'TEMP BEFORE DPF', 'PRESSURE BEFORE DPF',
+    'Soot mass (measured)', 'Soot mass (calculated)', 'TEMP BEFORE DPF', 'PRESSURE BEFORE DPF',
     'TEMPERATURE BEFORE DPF', 'AVG TEMP DURING REGEN', 'SUCCESSFUL REGENERATIONS',
     'EST. FILTER DISTANCE LEFT', 'ENGINE TIME SINCE REGEN', 'TOTAL REGEN TIME',
-    'REGENERATION PERMISSION', 'STALE', 'AVG STALE'];
+    'DIFFERENTIAL PRESSURE', 'REGENERATION PERMISSION', 'STALE', 'AVG STALE'];
   for (const code of Object.keys(translations)) {
     for (const key of keys) {
       const value = translations[code][key];
@@ -127,14 +135,10 @@ test('navigation tabs and card titles use consistent uppercase localized labels'
   assert.ok(main.includes("massGauge('SOOT', 'SOOT MASS'"));
   assert.ok(main.includes("massGauge('ASH', 'ASH MASS'"));
   assert.ok(main.includes("translate('SINCE LAST REGEN')"));
-  assert.ok(main.includes("'PRESSURE BEFORE DPF'") && main.includes("'AVG TEMP DURING REGEN'"));
-  assert.ok(main.includes('profile && !profile.detail.length'),
-    'public DPF must keep the validated B47 Overview-only detail restriction');
+  assert.ok(main.includes("'SOOT MASS (MEASURED)'") && main.includes("'SOOT MASS (CALCULATED)'"));
 });
 
 test('Slovak and Czech translations use natural localized wording', () => {
-  assert.equal(translations.sk['Reload'], 'Znova načítať');
-  assert.equal(translations.cs['Reload'], 'Znovu načíst');
   assert.equal(translations.sk['EST. FILTER DISTANCE LEFT'], 'ODHAD ZOSTÁVAJÚCEJ VZDIALENOSTI FILTRA');
   assert.equal(translations.cs['EST. FILTER DISTANCE LEFT'], 'ODHAD ZBÝVAJÍCÍ VZDÁLENOSTI FILTRU');
   assert.equal(translations.sk['Notification display duration'], 'Trvanie zobrazenia notifikácie');
@@ -227,6 +231,67 @@ test('DPF retains production 0.1.74 language controller baseline', () => {
   assert.match(main, /Language\.start\(ctx\)/);
   assert.doesNotMatch(main, /function updateAutomaticLanguage\(/);
   assert.doesNotMatch(main, /function applyLanguage\(/);
+});
+
+test('notification announcement is translated in all 21 catalogs', () => {
+  const keys = [
+    'Notification System Updated',
+    'Notifications in BMRMODZ apps have been updated.',
+    'To get the most out of the new notification system and access all its features, install the BMRMODZ Notification Center and configure it according to your preferences.',
+    'Got it',
+    'Added a one-time notice about the new notification system.',
+    'Updated the notification system announcement text.'
+  ];
+  const obsolete = [
+    'Notification System Update',
+    'A new notification system is now available!',
+    'Please install this application update to enable integration with the new BMRMODZ Notification Center.',
+    'After installation, you can centrally manage notifications and configure KOMBI and HUD notification destinations according to your vehicle equipment.',
+    'Update the app to enjoy the new notification features.'
+  ];
+  const codes = Object.keys(translations);
+  assert.equal(codes.length, 21);
+  for (const code of codes) {
+    const catalog = translations[code];
+    for (const key of keys) {
+      assert.equal(typeof catalog[key], 'string', code + ' missing type ' + key);
+      assert.ok(catalog[key].trim(), code + ' empty translation ' + key);
+      assert.notEqual(catalog[key], key, code + ' untranslated ' + key);
+    }
+    assert.ok(catalog['To get the most out of the new notification system and access all its features, install the BMRMODZ Notification Center and configure it according to your preferences.']
+      .includes('BMRMODZ Notification Center'), code + ' must keep BMRMODZ Notification Center');
+    for (const key of obsolete) assert.ok(!Object.prototype.hasOwnProperty.call(catalog, key), code + ' still has obsolete popup key ' + key);
+    assert.notEqual(catalog['Previous page'], 'Previous page', code + ' untranslated Previous page');
+    assert.notEqual(catalog['Next page'], 'Next page', code + ' untranslated Next page');
+  }
+});
+
+test('notification popup and What\'s New use the localized strings through t()', () => {
+  const source = fs.readFileSync(path.join(__dirname, 'welcome-preview.js'), 'utf8');
+  assert.match(source, /id:\s*'notification-system-update-v1'/);
+  assert.match(source, /version:\s*'0\.1\.128'/);
+  assert.match(source, /announcement:\s*true/);
+  assert.match(source, /button:\s*'Got it'/);
+  assert.match(source, /title:\s*'Notification System Updated'/);
+  for (const line of [
+    'Notifications in BMRMODZ apps have been updated.',
+    'To get the most out of the new notification system and access all its features, install the BMRMODZ Notification Center and configure it according to your preferences.'
+  ]) assert.ok(source.includes("'" + line + "'"), 'missing announcement copy: ' + line);
+  for (const line of [
+    'Notification System Update',
+    'A new notification system is now available!',
+    'Please install this application update to enable integration with the new BMRMODZ Notification Center.',
+    'After installation, you can centrally manage notifications and configure KOMBI and HUD notification destinations according to your vehicle equipment.',
+    'Update the app to enjoy the new notification features.'
+  ]) assert.ok(!source.includes("'" + line + "'"), 'obsolete announcement copy remains: ' + line);
+  assert.match(source, /const title = t\(notice\.title\)/);
+  assert.match(source, /notice\.lines\.map\(line => t\(line\)\)/);
+  assert.match(source, /t\(last \? \(notice\.button \|\| 'OK'\) : 'Next page'\)/);
+  assert.match(source, /t\('Previous page'\)/);
+  const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
+  assert.ok(main.includes("['0.1.128', 'Updated the notification system announcement text.']"));
+  assert.ok(main.includes("['0.1.127', 'Added a one-time notice about the new notification system.']"));
+  assert.ok(main.includes("translate(typeof notices.buttonLabel === 'function' ? notices.buttonLabel() : 'OK')"));
 });
 
 test('reused DPF Recorder never stacks text auto-fit and Settings retains native font size', () => {
