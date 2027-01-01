@@ -1,0 +1,49 @@
+name: Notification Center checks
+on:
+  push:
+    paths:
+      - 'apps/bmrmodz-notification-bridge/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/notification-center.yml'
+  pull_request:
+    paths:
+      - 'apps/bmrmodz-notification-bridge/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/notification-center.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check manifest and JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert');
+          const app=JSON.parse(fs.readFileSync('apps/bmrmodz-notification-bridge/app.json'));
+          assert.strictEqual(app.id,'bmrmodz-notification-bridge');
+          assert.strictEqual(app.version,'0.2.12');
+          assert.strictEqual(app.devOnly,undefined);
+          assert.deepStrictEqual(app.requires, {'bmrmodz-background-tool':'0.3.25'});
+          const repo=JSON.parse(fs.readFileSync('mgu-repo.json'));
+          assert.ok(repo.apps.build.shared.includes('apps/telemetry-client.js'));
+          NODE
+          for file in apps/bmrmodz-notification-bridge/*.js; do node --check "$file"; done
+      - name: Notification Center regression tests
+        run: |
+          set -euo pipefail
+          for test in apps/bmrmodz-notification-bridge/*.test.js; do
+            echo "== $test"
+            node "$test"
+          done
+      - name: Build offline Notification Center preview
+        run: python3 kit/tools/build.py --preview-only bmrmodz-notification-bridge

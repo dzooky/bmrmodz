@@ -1,0 +1,57 @@
+name: Repo Explorer checks
+on:
+  push:
+    paths:
+      - 'apps/mgu-directory/**'
+      - 'apps/telemetry-client.js'
+      - 'catalog/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/repo-explorer.yml'
+  pull_request:
+    paths:
+      - 'apps/mgu-directory/**'
+      - 'apps/telemetry-client.js'
+      - 'catalog/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/repo-explorer.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check manifest, catalog and JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert');
+          const app=JSON.parse(fs.readFileSync('apps/mgu-directory/app.json'));
+          assert.strictEqual(app.id,'mgu-directory');
+          assert.strictEqual(app.version,'0.6.23');
+          assert.strictEqual(app.devOnly,undefined);
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.26');
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.7');
+          const catalog=JSON.parse(fs.readFileSync('catalog/catalog.json'));
+          assert.strictEqual(catalog.schemaVersion,1);
+          assert.strictEqual(catalog.development,false);
+          assert.strictEqual(catalog.repositories.length,30);
+          assert.strictEqual(catalog.applications.length,0);
+          NODE
+          for file in apps/mgu-directory/*.js; do node --check "$file"; done
+      - name: Repo Explorer regression tests
+        run: |
+          set -euo pipefail
+          for test in apps/mgu-directory/*.test.js; do
+            echo "== $test"
+            node "$test"
+          done
+      - name: Build offline Repo Explorer preview
+        run: python3 kit/tools/build.py --preview-only mgu-directory

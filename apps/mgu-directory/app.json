@@ -1,0 +1,77 @@
+{
+  "id": "mgu-directory",
+  "title": "Repo Explorer",
+  "description": "Explore and install applications from curated MGU repositories.",
+  "version": "0.6.23",
+  "vendor": "custom",
+  "loggingId": "MGD1",
+  "config": {
+    "customSettings": true
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Repo Explorer",
+      "buttons": []
+    }
+  ],
+  "settings": [
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        ["en", "English"],
+        ["de", "Deutsch"],
+        ["es", "Español"],
+        ["fr", "Français"],
+        ["hu", "Magyar"],
+        ["pl", "Polski"],
+        ["sk", "Slovenčina"],
+        ["cs", "Čeština"],
+        ["it", "Italiano"],
+        ["ru", "Русский"],
+        ["da", "Dansk"],
+        ["el", "Ελληνικά"],
+        ["zh-CN", "简体中文"],
+        ["nl", "Nederlands"],
+        ["nb", "Norsk"],
+        ["pt", "Português"],
+        ["ro", "Română"],
+        ["sl", "Slovenščina"],
+        ["fi", "Suomi"],
+        ["sv", "Svenska"],
+        ["tr", "Türkçe"],
+        ["uk", "Українська"]
+      ]
+    },
+    {
+      "key": "notifications",
+      "label": "Notifications",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "testNotification",
+      "label": "Show notification message",
+      "actionLabel": "Run",
+      "type": "action"
+    }
+  ],
+  "signals": {
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "Automatic iDrive language",
+      "_instances": "HMI_CID",
+      "currentDisplayLanguage": "rs"
+    }
+  },
+  "requires": {
+    "idrive7-renderd": "2.1.19",
+    "mgu-inputgate": "1.2.1",
+    "bmrmodz-background-tool": "0.3.26",
+    "bmrmodz-notification": "0.3.7"
+  },
+  "mguInternet": true
+}
