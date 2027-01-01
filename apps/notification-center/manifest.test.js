@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const app = require('./app.json');
 
-assert.equal(app.id, 'bmrmodz-notification-bridge');
+assert.equal(app.id, 'notification-center');
 assert.equal(app.title, 'Notification Center');
 assert.equal(app.description, 'Central notification management for BMRMODZ applications.');
 assert.equal(app.version, '0.2.12');

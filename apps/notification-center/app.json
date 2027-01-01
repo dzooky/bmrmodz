@@ -1,5 +1,5 @@
 {
-  "id": "bmrmodz-notification-bridge",
+  "id": "notification-center",
   "title": "Notification Center",
   "description": "Central notification management for BMRMODZ applications.",
   "version": "0.2.12",

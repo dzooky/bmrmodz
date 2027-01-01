@@ -54,7 +54,7 @@ class NotificationCenter extends EventEmitter {
     const opts = options || {};
     this.app = opts.app;
     this.log = opts.log || { info: noop, warn: noop, error: noop };
-    this.iconName = opts.iconName || 'bmrmodz-notification-bridge_icon.png';
+    this.iconName = opts.iconName || 'notification-center_icon.png';
     this.requestTimeoutMs = opts.requestTimeoutMs === undefined ? 4500 : opts.requestTimeoutMs;
     this.reconnectBaseMs = opts.reconnectBaseMs === undefined ? 1000 : opts.reconnectBaseMs;
     this.reconnectMaxMs = opts.reconnectMaxMs === undefined ? 30000 : opts.reconnectMaxMs;

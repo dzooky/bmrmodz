@@ -3,7 +3,7 @@ const assert = require('assert');
 const { EventEmitter } = require('events');
 const { create, USE_CASE_ID, PARAM, RESPONSE } = require('./notification-center');
 
-const iconName = 'bmrmodz-notification-bridge_icon.png';
+const iconName = 'notification-center_icon.png';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function waitFor(fn, timeout) {
   const end = Date.now() + (timeout || 1000);

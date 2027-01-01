@@ -90,7 +90,7 @@ for (const bad of [null, {}, { version: 1, apps: {} }, { version: 1, apps: { osa
   writeJson(path.join(root, 'oap_12201', 'security', 'uids.txt'), [
     '12243=app-update-manager',
     '12247=mgu-directory',
-    '12248=bmrmodz-notification-bridge',
+    '12248=notification-center',
     '12250=osa-dev',
     '12255=osa',
     '12260=dpf'

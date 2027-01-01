@@ -35,7 +35,7 @@ jobs:
           const spritmonitor = JSON.parse(fs.readFileSync('apps/spritmonitor/app.json'));
           const aum = JSON.parse(fs.readFileSync('apps/app-update-manager/app.json'));
           const directory = JSON.parse(fs.readFileSync('apps/mgu-directory/app.json'));
-          const bridge = JSON.parse(fs.readFileSync('apps/bmrmodz-notification-bridge/app.json'));
+          const notificationCenter = JSON.parse(fs.readFileSync('apps/notification-center/app.json'));
           for (const [id, app] of [['osa', osa], ['dpf', dpf]]) {
             assert.strictEqual(app.requires['bmrmodz-car-equipment'], undefined, id+' no longer requires Car Equipment');
             assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.6', id+' notification minimum');
@@ -50,7 +50,7 @@ jobs:
           assert.strictEqual(aum.requires['bmrmodz-notification'], '0.3.6');
           assert.strictEqual(directory.requires['bmrmodz-background-tool'], '0.3.26');
           assert.strictEqual(directory.requires['bmrmodz-notification'], '0.3.7');
-          assert.deepStrictEqual(bridge.requires, {'bmrmodz-background-tool': '0.3.25'});
+          assert.deepStrictEqual(notificationCenter.requires, {'bmrmodz-background-tool': '0.3.25'});
           const versions = {};
           for (const tool of repo.tools) {
             const manifest = JSON.parse(fs.readFileSync(tool.path+'/component.json'));

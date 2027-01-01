@@ -102,7 +102,7 @@ async function headlessIntegrationAndNoInitialized() {
     assert.equal(startOptions.app, app);
     assert.equal(startOptions.log, log);
     assert.equal(startOptions.dataDir, dir);
-    assert.equal(startOptions.iconName, 'bmrmodz-notification-bridge_icon.png');
+    assert.equal(startOptions.iconName, 'notification-center_icon.png');
     assert.equal(startOptions.version, '0.2.1');
     assert.equal(startOptions.externalLifecycle, true);
     await waitFor(() => bridge.center.status().state === 'READY' && bridge.center.status().sessionStarted);

@@ -4,7 +4,7 @@ const path = require('path');
 const notificationCenter = require('./notification-center');
 const bridgeServer = require('./bridge-server');
 
-const DEFAULT_ICON_NAME = 'bmrmodz-notification-bridge_icon.png';
+const DEFAULT_ICON_NAME = 'notification-center_icon.png';
 const SOCKET_NAME = bridgeServer.SOCKET_NAME;
 
 function noop() {}

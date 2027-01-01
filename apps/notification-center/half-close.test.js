@@ -36,7 +36,7 @@ function makeCenter() {
     sessionStarted: center.sessionStarted,
     factoryFatal: center.factoryFatal,
     lastError: center.lastError,
-    iconName: 'bmrmodz-notification-bridge_icon.png'
+    iconName: 'notification-center_icon.png'
   });
   center.show = async item => {
     center.calls.show.push(item);

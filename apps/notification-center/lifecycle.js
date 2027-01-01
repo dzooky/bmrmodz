@@ -1,7 +1,7 @@
 'use strict';
 const bootstrap = require('./online-bootstrap');
 
-const ICON_NAME = 'bmrmodz-notification-bridge_icon.png';
+const ICON_NAME = 'notification-center_icon.png';
 
 function noop() {}
 

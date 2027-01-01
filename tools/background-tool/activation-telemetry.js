@@ -21,7 +21,7 @@ const RESERVED_APP_IDS = Object.freeze([
 // third-party installed application is still rejected.
 const AUTHORIZED_APPS = Object.freeze([
     'osa', 'dpf', 'spritmonitor', 'climate-comfort', 'app-update-manager',
-    'mgu-directory', 'bmrmodz-notification-bridge', 'data-diagnostics',
+    'mgu-directory', 'notification-center', 'data-diagnostics',
     'data-native-provider', 'osa-engine-diagnostics', 'provider-visibility-test',
     'rse-diagnostics', 'strobe-light-dev'
 ]);
