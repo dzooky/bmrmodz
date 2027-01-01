@@ -348,11 +348,20 @@ function readState(file) {
     });
     const ask = req => new Promise((resolve, reject) => {
       const c = net.createConnection(socket);
-      let raw = '';
+      let raw = '', result, failure = null;
+      function parse() {
+        if (result === undefined && failure === null) {
+          try { result = JSON.parse(raw); } catch (error) { failure = error; }
+        }
+      }
       c.on('connect', () => c.write(JSON.stringify(req) + '\n'));
-      c.on('data', chunk => { raw += chunk; });
-      c.on('end', () => { try { resolve(JSON.parse(raw)); } catch (error) { reject(error); } });
-      c.on('error', reject);
+      c.on('data', chunk => {
+        raw += chunk;
+        if (raw.indexOf('\n') >= 0) { parse(); c.end(); }
+      });
+      c.on('end', parse);
+      c.on('error', error => { if (failure === null) failure = error; });
+      c.on('close', () => { if (failure) reject(failure); else resolve(result); });
     });
     const waitClose = () => new Promise(resolve => s.server.once('close', resolve));
     try {
@@ -414,13 +423,13 @@ function readState(file) {
       assert.strictEqual(saved.appActivations.osa, 1);
       assert.strictEqual(saved.appLaunches.osa, 2);
 
-      // Concurrent launch requests all persist.
-      const parallel = await Promise.all(Array.from({ length: 12 }, () =>
+      // Concurrent launch requests within the documented 8-connection limit all persist.
+      const parallel = await Promise.all(Array.from({ length: 8 }, () =>
         ask(launchRequest('dpf'))));
       assert.ok(parallel.every(reply => reply.ok === true));
       saved = readState(path.join(dir, 'activation-telemetry.json'));
       assert.strictEqual(saved.appActivations.dpf, 1);
-      assert.strictEqual(saved.appLaunches.dpf, 12);
+      assert.strictEqual(saved.appLaunches.dpf, 8);
 
       // Disabling stops counting immediately.
       await ask({ api: 1, op: 'setTelemetryConsent', enabled: false });
@@ -443,11 +452,20 @@ function readState(file) {
     });
     const ask2 = req => new Promise((resolve, reject) => {
       const c = net.createConnection(socket);
-      let raw = '';
+      let raw = '', result, failure = null;
+      function parse() {
+        if (result === undefined && failure === null) {
+          try { result = JSON.parse(raw); } catch (error) { failure = error; }
+        }
+      }
       c.on('connect', () => c.write(JSON.stringify(req) + '\n'));
-      c.on('data', chunk => { raw += chunk; });
-      c.on('end', () => { try { resolve(JSON.parse(raw)); } catch (error) { reject(error); } });
-      c.on('error', reject);
+      c.on('data', chunk => {
+        raw += chunk;
+        if (raw.indexOf('\n') >= 0) { parse(); c.end(); }
+      });
+      c.on('end', parse);
+      c.on('error', error => { if (failure === null) failure = error; });
+      c.on('close', () => { if (failure) reject(failure); else resolve(result); });
     });
     const waitClose2 = () => new Promise(resolve => s2.server.once('close', resolve));
     try {
