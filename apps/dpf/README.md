@@ -14,7 +14,7 @@
 
 ## Description
 
-Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 7, supporting B57 and B47 diesel engines. Displays soot and ash levels, distance since the last regeneration and average regeneration distance. Provides additional DPF diagnostic data and live regeneration status monitoring on supported B57 engines. Includes automatic regeneration notifications with KOMBI and HUD support where available, based on detected vehicle equipment.
+Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 7, supporting B57 and B47 diesel engines. Displays soot and ash levels, distance since the last regeneration and average regeneration distance. Provides additional DPF diagnostic data and live regeneration status monitoring on supported B57 engines. Includes automatic regeneration notifications with KOMBI and HUD support where available, using vehicle equipment reported by Background Tool and notification settings managed in Notification Center.
 
 ## **Features**
 
@@ -26,8 +26,9 @@ Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 
 - **Pre-DPF Temperature Monitoring** – displays the exhaust temperature before the DPF.
 - **Automatic Regeneration Notifications** – provides alerts for requested, started, in-progress and completed regeneration.
 - **KOMBI and HUD Notifications** – displays regeneration alerts on supported instrument clusters and head-up displays.
-- **Automatic Equipment Detection** – detects supported vehicle equipment and adapts available notification options.
-- **B57 and B47 Support** – automatically identifies the DDE profile and displays validated measurements for each supported engine.
+- **Automatic Equipment Detection** – uses vehicle equipment reported by Background Tool to adapt available notification options.
+- **Notification Center Integration** – notification targets and display duration are managed centrally in BMRMODZ Notification Center.
+- **B57 and B47 Support** – automatically identifies the DDE profile and displays validated measurements for each supported engine, including experimental B47 Detail measurements.
 - **Read-Only Monitoring** – reads and displays DPF data without modifying vehicle settings or initiating regeneration.
 - **Multilingual Interface** – supports multiple languages, including automatic iDrive language selection.&#x20;
 
@@ -41,10 +42,9 @@ Read-only diesel particulate filter (DPF) monitoring application for BMW iDrive 
 
 | **Tool**          | **Min. Version** |
 | ----------------- | ---------------- |
-| Background Tool   | 0.3.19           |
-| Car Equipment     | 0.1.5            |
+| Background Tool   | 0.3.26           |
 | Data Tool         | 0.1.81           |
-| Notification Tool | 0.3.5            |
+| Notification Tool | 0.3.6            |
 
 </td>
 <td valign="top">

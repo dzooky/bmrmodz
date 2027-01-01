@@ -49,7 +49,7 @@ In-car 2026-12-02 (B57, engine running): `44ED` = 22085 → 11.0 hPa at idle and
 
 DPF 0.1.104 therefore uses `0x4506` (Exh_pFltPPFltUs) with factor 0.1 for PRESSURE on B57. `44EB` stays in the probe only.
 
-B47 uses the same DDE identifier space. Public DPF Status supports only the four validated B47 Overview values: soot, ash, distance since the last successful regeneration and average distance between regenerations. B47 regeneration state, pressure and temperature are not decoded or displayed by public DPF Status (`regeneration: false`, `detail: []`). The PRG metadata lists `0x44F8` (`Exh_pAdapPPFltDiff` ×0.04577707 −1000) for differential pressure and `0x434A` for temperature, but these remain unverified research entries only and are not used by the production app. B47 absolute pressure is not verified.
+B47 uses the same DDE identifier space. This development implementation shows experimental B47 Detail measurements decoded from the PRG metadata: `0x44F8` (`Exh_pAdapPPFltDiff` ×0.04577707 −1000) for differential pressure, `0x434A` for temperature, `0x44B7` for runtime, `0x44C2` for permission and `0x44C1` for calculated soot. B47 regeneration state remains disabled and the Detail decode is not yet verified in-car. Public DPF Status supports only the four validated B47 Overview values (soot, ash, distance since the last successful regeneration and average distance between regenerations) and does not decode B47 regeneration state, pressure or temperature. B47 absolute pressure is not verified.
 
 
 

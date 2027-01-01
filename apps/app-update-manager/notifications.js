@@ -43,15 +43,13 @@ function displayTiming(value) {
 }
 
 function notificationsEnabled(settings) {
-    return read(settings, 'cluster6wbAvailable') === true || read(settings, 'hudAvailable') === true;
+    return read(settings, 'notifications') === true;
 }
 
 function displayTargets(settings) {
     const targets = [];
-    if (read(settings, 'notifyKombi') === true && read(settings, 'cluster6wbAvailable') === true)
-        targets.push('kombi');
-    if (read(settings, 'notifyHud') === true && read(settings, 'hudAvailable') === true)
-        targets.push('hud');
+    if (read(settings, 'cluster6wbAvailable') === true) targets.push('kombi');
+    if (read(settings, 'hudAvailable') === true) targets.push('hud');
     return targets;
 }
 

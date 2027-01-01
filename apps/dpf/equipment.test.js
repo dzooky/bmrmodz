@@ -4,65 +4,43 @@ const fs = require('fs');
 const path = require('path');
 const { interpretEquipment } = require('./equipment');
 
-function check(results, expected, label) {
-    const equipment = interpretEquipment(results);
+function check(result, expected, label) {
+    const equipment = interpretEquipment(result);
+    const expectedStatus = expected.status || (result && typeof result.status === 'string' ? result.status : 'error');
+    assert.strictEqual(equipment.status, expectedStatus, label + ': status');
     assert.strictEqual(equipment.supported, expected.cluster, label + ': cluster');
     assert.strictEqual(equipment.hudAvailable, expected.hud, label + ': HUD');
     assert.strictEqual(equipment.notificationTestAvailable, expected.test, label + ': notification test');
     assert.strictEqual(equipment.confirmed, expected.confirmed, label + ': confirmed');
+    assert.strictEqual(equipment.kombiDetected, expected.kombiDetected === undefined ? null : expected.kombiDetected, label + ': kombiDetected');
+    assert.strictEqual(equipment.hudDetected, expected.hudDetected === undefined ? null : expected.hudDetected, label + ': hudDetected');
     assert.ok(!('hudTestAvailable' in equipment), label + ': legacy 6BA state must be removed');
     return equipment;
 }
 
-// Unified Car Equipment interpretation shared with OSA and App Update Manager.
-check({ '6WB': true, '6U3': false, '610': false },
-    { cluster: true, hud: false, test: true, confirmed: true }, '6WB only');
-check({ '6WB': false, '6U3': true, '610': false },
-    { cluster: true, hud: false, test: true, confirmed: true }, '6U3 only');
-check({ '6WB': false, '6U3': false, '610': true },
-    { cluster: false, hud: true, test: true, confirmed: true }, '610 only');
-check({ '6WB': true, '6U3': false, '610': true },
-    { cluster: true, hud: true, test: true, confirmed: true }, '6WB + 610');
-check({ '6WB': false, '6U3': true, '610': true },
-    { cluster: true, hud: true, test: true, confirmed: true }, '6U3 + 610');
-check({ '6WB': false, '6U3': false, '610': false },
-    { cluster: false, hud: false, test: false, confirmed: true }, 'no supported equipment');
-check({ '6WB': false, '6U3': false, '610': false },
-    { cluster: false, hud: false, test: false, confirmed: true }, 'explicit false results');
-for (const [results, label] of [
-    [{}, 'missing results'],
-    [{ '6WB': undefined, '6U3': undefined, '610': undefined }, 'undefined results'],
-    [{ '6WB': null, '6U3': null, '610': null }, 'null results'],
-    [{ '6WB': 'unknown', '6U3': 'unknown', '610': 'unknown' }, 'unknown results']
-]) {
-    check(results, { cluster: false, hud: false, test: false, confirmed: false }, label);
+const available = (kombi, hud) => ({ status: 'available', kombiAvailable: kombi, hudAvailable: hud, lastSuccessAt: '2026-12-29T10:00:00.000Z', error: null });
+
+// Background Tool normalized equipment interpretation.
+check(available(true, false), { cluster: true, hud: false, test: true, confirmed: true, kombiDetected: true, hudDetected: false }, 'KOMBI only');
+check(available(true, true), { cluster: true, hud: true, test: true, confirmed: true, kombiDetected: true, hudDetected: true }, 'KOMBI + HUD');
+check(available(false, true), { cluster: false, hud: true, test: true, confirmed: true, kombiDetected: false, hudDetected: true }, 'HUD only');
+check(available(false, false), { cluster: false, hud: false, test: false, confirmed: true, kombiDetected: false, hudDetected: false }, 'confirmed unavailable equipment');
+for (const status of ['unavailable', 'error']) {
+    check({ status: status, kombiAvailable: null, hudAvailable: null, lastSuccessAt: null, error: 'VO failed' },
+        { cluster: false, hud: false, test: false, confirmed: false }, status + ' must not confirm missing equipment');
 }
-const partial = interpretEquipment({ '6WB': true, '6U3': 'unknown', '610': false });
-assert.strictEqual(partial.supported, true, 'Confirmed 6WB counts even with unresolved 6U3');
-assert.strictEqual(partial.confirmed, false, 'Unresolved equipment triggers the existing retry');
-
-// Unconfirmed global state must not block independently confirmed equipment.
-check({ '6WB': true, '6U3': 'unknown', '610': 'unknown' },
-    { cluster: true, hud: false, test: true, confirmed: false }, 'confirmed 6WB with unknown 6U3 and HUD');
-check({ '6WB': 'unknown', '6U3': true, '610': 'unknown' },
-    { cluster: true, hud: false, test: true, confirmed: false }, 'confirmed 6U3 with unknown 6WB and HUD');
-check({ '6WB': 'unknown', '6U3': false, '610': true },
-    { cluster: false, hud: true, test: true, confirmed: false }, 'confirmed HUD with unknown cluster');
-check({ '6WB': false, '6U3': 'unknown', '610': true },
-    { cluster: false, hud: true, test: true, confirmed: false }, 'confirmed HUD with unknown 6U3');
-check({ '6WB': 'unknown', '6U3': false, '610': 'unknown' },
-    { cluster: false, hud: false, test: false, confirmed: false }, 'unknown cluster and HUD must not enable settings');
-check({ '6WB': false, '6U3': 'unknown', '610': 'unknown' },
-    { cluster: false, hud: false, test: false, confirmed: false }, 'unknown HUD must not enable HUD settings');
-
-// 6BA in the input must have no effect on any state.
-const without6ba = interpretEquipment({ '6WB': false, '6U3': false, '610': false });
-const with6ba = interpretEquipment({ '6WB': false, '6U3': false, '610': false, '6BA': true });
-assert.deepStrictEqual(with6ba, without6ba, '6BA must have no effect');
-assert.deepStrictEqual(interpretEquipment({ '6WB': true, '6U3': false, '610': false, '6BA': false }),
-    interpretEquipment({ '6WB': true, '6U3': false, '610': false }), '6BA false must have no effect');
-assert.deepStrictEqual(interpretEquipment({ '6WB': false, '6U3': true, '610': true, '6BA': false }),
-    interpretEquipment({ '6WB': false, '6U3': true, '610': true }), '6BA with 6U3 + 610 must have no effect');
+// Malformed/unconfirmed values never enable features and never become confirmed missing.
+for (const result of [
+    null, {}, { status: 'available' }, { status: 'available', kombiAvailable: null, hudAvailable: false },
+    { status: 'available', kombiAvailable: true, hudAvailable: undefined }, { status: 'nonsense', kombiAvailable: true, hudAvailable: true }
+]) {
+    check(result, { cluster: false, hud: false, test: false, confirmed: false }, 'invalid/unconfirmed result');
+}
+// 6BA or any raw VO code in a BG reply cannot affect the normalized availability.
+assert.deepStrictEqual(
+    interpretEquipment(Object.assign({ '6BA': true, '6WB': true, '610': false }, available(true, false))),
+    interpretEquipment(available(true, false)),
+    '6BA and raw codes must not affect HUD/equipment interpretation');
 
 const appText = fs.readFileSync(path.join(__dirname, 'app.json'), 'utf8');
 const app = JSON.parse(appText);
@@ -75,8 +53,8 @@ for (const key of ['cluster6wbAvailable', 'hudAvailable', 'notificationTestAvail
     assert.strictEqual(state.default, false);
     assert.strictEqual(state.hidden, true);
 }
-assert.ok(!app.settings.some(s => s.key === 'regenClusterTest' || s.key === 'regenHudTest'),
-    'Only one notification test button may remain');
+assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.26');
+assert.ok(!('bmrmodz-car-equipment' in app.requires), 'Source app must not directly depend on Car Equipment');
 const testAction = app.settings.find(s => s.key === 'regenNotificationTest');
 assert.ok(testAction);
 assert.deepStrictEqual(testAction.when, { notificationTestAvailable: true });
@@ -84,44 +62,30 @@ assert.strictEqual(testAction.type, 'action');
 assert.strictEqual(testAction.label, 'Show notification message');
 assert.strictEqual(testAction.hint,
     'Four alerts: Requested (yellow), Started and In Progress (red), Finished (green)');
-const duration = app.settings.find(s => s.key === 'notificationDuration');
-assert.deepStrictEqual(duration.when, { notificationTestAvailable: true },
-    'Duration is shown only when a notification target is detected');
-assert.deepStrictEqual(app.settings.find(s => s.key === 'regenHud').when, { hudAvailable: true },
-    'HUD notification setting follows 610 availability');
-assert.deepStrictEqual(app.settings.find(s => s.key === 'regenCluster').when, { cluster6wbAvailable: true },
-    'Cluster notification setting follows 6WB/6U3 availability');
 
 function shown(values, key) {
     const s = app.settings.find(entry => entry.key === key);
     return !s.hidden && (!s.when || Object.keys(s.when).every(k => [].concat(s.when[k]).includes(values[k])));
 }
 const visibilityCases = [
-    [{ '6WB': true, '6U3': false, '610': false }, { cluster: true, hud: false, test: true }, '6WB only'],
-    [{ '6WB': false, '6U3': true, '610': false }, { cluster: true, hud: false, test: true }, '6U3 only'],
-    [{ '6WB': false, '6U3': false, '610': true }, { cluster: false, hud: true, test: true }, '610 only'],
-    [{ '6WB': true, '6U3': false, '610': true }, { cluster: true, hud: true, test: true }, '6WB + 610'],
-    [{ '6WB': false, '6U3': true, '610': true }, { cluster: true, hud: true, test: true }, '6U3 + 610'],
-    [{ '6WB': false, '6U3': false, '610': false }, { cluster: false, hud: false, test: false }, 'no equipment'],
-    [{}, { cluster: false, hud: false, test: false }, 'missing results'],
-    [{ '6WB': undefined, '6U3': undefined, '610': undefined }, { cluster: false, hud: false, test: false }, 'undefined results'],
-    [{ '6WB': false, '6U3': false, '610': false, '6BA': true }, { cluster: false, hud: false, test: false }, '6BA only'],
-    [{ '6WB': true, '6U3': 'unknown', '610': 'unknown' }, { cluster: true, hud: false, test: true }, '6WB confirmed with unknown HUD'],
-    [{ '6WB': 'unknown', '6U3': true, '610': 'unknown' }, { cluster: true, hud: false, test: true }, '6U3 confirmed with unknown HUD'],
-    [{ '6WB': 'unknown', '6U3': false, '610': true }, { cluster: false, hud: true, test: true }, '610 confirmed with unknown cluster'],
-    [{ '6WB': 'unknown', '6U3': false, '610': 'unknown' }, { cluster: false, hud: false, test: false }, 'unknown must not enable any setting']
+    [available(true, false), { cluster: true, hud: false, test: true }, 'KOMBI only'],
+    [available(true, true), { cluster: true, hud: true, test: true }, 'KOMBI + HUD'],
+    [available(false, true), { cluster: false, hud: true, test: true }, 'HUD only'],
+    [available(false, false), { cluster: false, hud: false, test: false }, 'confirmed none'],
+    [{ status: 'unavailable', kombiAvailable: null, hudAvailable: null }, { cluster: false, hud: false, test: false }, 'unavailable'],
+    [{ status: 'error', kombiAvailable: null, hudAvailable: null }, { cluster: false, hud: false, test: false }, 'failed']
 ];
-for (const [results, expected, label] of visibilityCases) {
-    const equipment = interpretEquipment(results);
+for (const [result, expected, label] of visibilityCases) {
+    const equipment = interpretEquipment(result);
     const values = {
         cluster6wbAvailable: equipment.supported,
         hudAvailable: equipment.hudAvailable,
         notificationTestAvailable: equipment.notificationTestAvailable
     };
-    assert.strictEqual(shown(values, 'regenCluster'), expected.cluster, label + ': cluster setting');
-    assert.strictEqual(shown(values, 'regenHud'), expected.hud, label + ': HUD setting');
+    assert.strictEqual(shown(values, 'regenCluster'), false, label + ': legacy cluster setting stays hidden');
+    assert.strictEqual(shown(values, 'regenHud'), false, label + ': legacy HUD setting stays hidden');
     assert.strictEqual(shown(values, 'regenNotificationTest'), expected.test, label + ': Show notification message');
-    assert.strictEqual(shown(values, 'notificationDuration'), expected.test, label + ': duration');
+    assert.strictEqual(shown(values, 'notificationDuration'), false, label + ': legacy duration stays hidden');
 }
 
 const main = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
@@ -130,27 +94,36 @@ assert.ok(!appText.includes('6BA') && !main.includes('6BA') && !equipmentSource.
     '6BA must be removed completely');
 assert.ok(!main.includes('hudTestAvailable') && !equipmentSource.includes('hudTestAvailable') &&
     !equipmentSource.includes('hud6ba'), 'Legacy 6BA variables must be removed');
-assert.ok(main.includes("CarEquipment.check(['6WB', '6U3', '610'], { timeout: 12000 })"),
-    'Unified equipment check must read 6WB, 6U3 and 610 only');
-assert.ok(main.includes("'cluster6wbAvailable', 'hudAvailable', 'notificationTestAvailable'"),
-    'Hidden availability values must be cleared with settings.set at startup');
-assert.ok(main.includes("ctx.settings.get('hudAvailable') === true"),
-    'Derived availability must follow the current cluster and HUD equipment state');
-assert.ok(main.includes("const hudAvailable = equipment.hudAvailable"));
+assert.ok(!main.includes("require('./kit/car-equipment')") && !main.includes('CarEquipment'),
+    'DPF must not load or query Vehicle Order independently');
+assert.ok(!main.includes("op: 'reload'") && !main.includes("op: 'check'") && !main.includes("['6WB', '6U3', '610']"),
+    'DPF must not request raw VO codes or reload the VO');
+assert.ok(main.includes("require('./equipment-client')") && main.includes('equipmentClient.read()'),
+    'Equipment availability must come from Background Tool');
+assert.ok(main.includes('const equipment = interpretEquipment(result);'),
+    'Equipment interpretation must consume the Background Tool result');
+assert.ok(main.includes('async function refreshClusterEquipment()') &&
+    main.includes('if (!confirmed) scheduleEquipmentCheck();'),
+    'Internal equipment refresh and retry mechanism must remain intact');
+assert.ok(main.includes("if (name === 'MAIN' && visible) refreshClusterEquipment()"),
+    'Equipment refresh on visibility must remain intact');
+assert.ok(main.includes('backgroundEquipment = supported || hudAvailable ? true : confirmed ? false : null;'),
+    'Unconfirmed VO must not be treated as confirmed missing equipment in background registration');
 assert.ok(main.includes("ctx.settings.set('hudAvailable', hudAvailable)"));
-assert.ok(main.includes("ctx.settings.set('hudAvailable', false)"));
 assert.ok(main.includes("ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable)"));
 assert.ok(main.includes("ctx.settings.set('notificationTestAvailable', false)"));
-assert.ok(main.includes("if (!confirmed) scheduleEquipmentCheck();"),
-    'Unconfirmed data must only schedule the retry');
-assert.ok(!/if\s*\([^)]*confirmed[^)]*\)\s*\{?[^}]*ctx\.settings\.set/.test(main),
-    'Global confirmed state must not gate the independent equipment settings');
 assert.ok(main.includes("onAction('regenNotificationTest'"),
     'Show notification message must be the single preview action');
+assert.ok(!app.settings.some(s => s.key === 'reloadEquipment'));
+assert.ok(!main.includes("onAction('reloadEquipment'") && !main.includes("actionStatus.reloadEquipment"),
+    'Reload Equipment UI handler must be removed');
 assert.ok(!main.includes("onAction('regenHudTest'") && !main.includes("onAction('regenClusterTest'"),
     'The separate KOMBI and HUD preview actions must be removed');
-assert.ok(main.includes('hudAvailable: ctx.settings.values.hudAvailable === true,'),
-    'Preview routing must use 610 HUD availability only');
-assert.ok(main.includes('clusterTestStartedAt !== null ? previewTargets() : notificationTargets()'),
-    'Test messages must route to enabled detected targets and live messages to configured targets');
-console.log('DPF unified equipment detection, 6BA removal and notification visibility passed');
+assert.ok(main.includes('hudAvailable: ctx.settings.values.hudAvailable === true,'));
+assert.ok(main.includes('clusterAvailable: ctx.settings.values.cluster6wbAvailable === true,'));
+assert.ok(main.includes('clusterEnabled: true') && main.includes('hudEnabled: true'));
+assert.ok(main.includes('clusterTestStartedAt !== null ? previewTargets() : notificationTargets()'));
+assert.ok(main.includes('enabled: notificationSync.isEnabled(),'));
+assert.ok(!main.includes('enabled: true,'));
+assert.ok(!main.includes("ctx.settings.get('regenCluster')") && !main.includes("ctx.settings.get('regenHud')"));
+console.log('DPF central Background Tool equipment consumption, unconfirmed failure distinction and notification visibility passed');

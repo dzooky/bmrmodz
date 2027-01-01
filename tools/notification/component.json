@@ -1,7 +1,7 @@
 {
   "id": "bmrmodz-notification",
   "kind": "tool",
-  "version": "0.3.5",
+  "version": "0.3.7",
   "title": "Notification Tool",
   "description": "Experimental standalone segmented KOMBI text renderer and bounded notification queue; BC coexistence unverified.",
   "optional": true,

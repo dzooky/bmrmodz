@@ -7,6 +7,7 @@ const publicApi = require('../../tools/background-tool/public-api');
 function input(overrides) {
     return Object.assign({
         enabled: true,
+        equipment: true,
         target: 80,
         language: 'sk',
         targets: ['kombi', 'hud'],
@@ -56,12 +57,18 @@ assert.strictEqual(desired(input({ durationSeconds: undefined })).rule.actions[0
 assert.deepStrictEqual(desired(input({ targets: ['kombi'] })).rule.actions.map(a => a.name), ['kombi']);
 assert.deepStrictEqual(desired(input({ targets: ['hud'] })).rule.actions.map(a => a.name), ['hud']);
 assert.deepStrictEqual(desired(input({ targets: [] })), { api: 1, op: 'unregister', appId: 'osa', ruleId: 'oil-warm' });
+assert.deepStrictEqual(desired(input({ equipment: false })), { api: 1, op: 'unregister', appId: 'osa', ruleId: 'oil-warm' });
+assert.strictEqual(desired(input({ equipment: null })), null, 'Unavailable VO must preserve existing registration');
+assert.strictEqual(desired(input({ equipment: undefined })), null, 'Unknown equipment must preserve existing registration');
+assert.strictEqual(desired(input({ equipment: 'error' })), null, 'Malformed equipment must preserve existing registration');
+assert.deepStrictEqual(desired(input({ enabled: false, equipment: null })), { api: 1, op: 'unregister', appId: 'osa', ruleId: 'oil-warm' },
+    'Explicit disable still unregisters when VO is unknown');
 assert.deepStrictEqual(desired(input({ enabled: false })), { api: 1, op: 'unregister', appId: 'osa', ruleId: 'oil-warm' });
 assert.throws(() => desired(input({ target: NaN })));
 
 (async () => {
     const settings = {
-        enabled: false, target: 80, language: 'sk', targets: ['kombi'], durationSeconds: '3'
+        enabled: false, equipment: true, target: 80, language: 'sk', targets: ['kombi'], durationSeconds: '3'
     };
     const calls = [];
     let fail = false;
@@ -96,6 +103,32 @@ assert.throws(() => desired(input({ target: NaN })));
     settings.enabled = false;
     await c.sync();
     assert.strictEqual(calls[6].op, 'unregister');
+
+    // Unknown, unavailable and malformed equipment must never remove an existing registration.
+    const policy = {
+        enabled: true, equipment: true, target: 80, language: 'sk', targets: ['kombi'], durationSeconds: '3'
+    };
+    const policyCalls = [];
+    const pc = create({ info() {}, warn() {} }, () => policy, async msg => {
+        policyCalls.push(msg);
+        return { ok: true };
+    });
+    await pc.sync();
+    assert.strictEqual(policyCalls.length, 1);
+    assert.strictEqual(policyCalls[0].op, 'register');
+    policy.equipment = null;
+    await pc.sync();
+    assert.strictEqual(policyCalls.length, 1, 'VO unavailable must preserve existing registration');
+    policy.equipment = 'malformed';
+    await pc.sync();
+    assert.strictEqual(policyCalls.length, 1, 'Malformed equipment must preserve existing registration');
+    policy.equipment = false;
+    await pc.sync();
+    assert.strictEqual(policyCalls.length, 2);
+    assert.strictEqual(policyCalls[1].op, 'unregister');
+    policy.equipment = null;
+    await pc.sync();
+    assert.strictEqual(policyCalls.length, 2, 'Unknown equipment after unregister must not resend');
 
     let saved = new Map();
     let events = [];

@@ -1,7 +1,7 @@
 {
   "id": "bmrmodz-background-tool",
   "kind": "tool",
-  "version": "0.3.19",
+  "version": "0.3.26",
   "title": "Background Tool",
   "description": "Experimental BMRMODZ background rule evaluation service",
   "optional": true,
@@ -11,6 +11,7 @@
   ],
   "requires": {
     "bmrmodz-data-tool": "0.1.75",
+    "bmrmodz-car-equipment": "0.1.5",
     "mgu-deploy": "0.7.11",
     "bmrmodz-notification": "0.3.5"
   },
@@ -68,6 +69,36 @@
     {
       "path": "data-client.js",
       "from": "data-client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "installed-apps.js",
+      "from": "installed-apps.js",
+      "mode": "0644"
+    },
+    {
+      "path": "activation-telemetry.js",
+      "from": "activation-telemetry.js",
+      "mode": "0644"
+    },
+    {
+      "path": "activation-telemetry-proof.js",
+      "from": "activation-telemetry-proof.js",
+      "mode": "0644"
+    },
+    {
+      "path": "telemetry-settings.js",
+      "from": "telemetry-settings.js",
+      "mode": "0644"
+    },
+    {
+      "path": "notification-settings.js",
+      "from": "notification-settings.js",
+      "mode": "0644"
+    },
+    {
+      "path": "equipment.js",
+      "from": "equipment.js",
       "mode": "0644"
     },
     {

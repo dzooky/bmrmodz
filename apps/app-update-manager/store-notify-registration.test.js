@@ -40,7 +40,7 @@ function settings(values, onChange) {
 
 const translate = key => translations.sk[key] || key;
 const values = {
-    backgroundUpdates: true, notifyUpdates: false, notifyKombi: true, notifyHud: false,
+    backgroundUpdates: true, notifications: true, notifyUpdates: false, notifyKombi: true, notifyHud: false,
     automaticInstall: true, automaticRestart: true,
     cluster6wbAvailable: true, hudAvailable: false, notificationDuration: '4'
 };
@@ -48,12 +48,12 @@ const ctx = { settings: settings(values) };
 const desired = registration.desired(ctx, () => 'sk', translate);
 assert.deepEqual(Object.keys(desired).sort(), FIELDS);
 assert.equal(desired.backgroundUpdates, true);
-assert.equal(desired.notifyUpdates, true, 'notifyUpdates follows detected equipment');
+assert.equal(desired.notifyUpdates, true, 'notifyUpdates follows the Notifications setting');
 assert.equal(registration.desired({ settings: settings({
-    backgroundUpdates: true, notifyKombi: true, notifyHud: true,
-    cluster6wbAvailable: false, hudAvailable: false, notificationDuration: '3'
+    backgroundUpdates: true, notifications: false, notifyKombi: true, notifyHud: true,
+    cluster6wbAvailable: true, hudAvailable: true, notificationDuration: '3'
 }) }, () => 'sk', translate).notifyUpdates, false,
-  'no notification equipment disables update notifications');
+  'Notifications OFF disables update notifications even when equipment is available');
 assert.equal(desired.automaticInstall, true);
 assert.equal(desired.automaticRestart, true);
 assert.equal(desired.notificationDuration, 4);
@@ -65,7 +65,7 @@ assert.equal(Object.prototype.hasOwnProperty.call(desired, 'ssid'), false);
 assert.equal(Object.prototype.hasOwnProperty.call(desired, 'psk'), false);
 
 const both = registration.desired({ settings: {
-    get: key => ({ backgroundUpdates: true, notifyUpdates: true, notifyKombi: true, notifyHud: true,
+    get: key => ({ backgroundUpdates: true, notifications: true, notifyUpdates: true, notifyKombi: true, notifyHud: true,
         notificationDuration: '1' })[key],
     values: { cluster6wbAvailable: true, hudAvailable: true }
 } }, () => 'sk', translate);
@@ -131,6 +131,19 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     assert.deepEqual(Object.keys(updated.settings).sort(), FIELDS);
     assert.equal(updated.settings.notificationDuration, 5);
     assert.deepEqual(updated.settings.timing, notifications.displayTiming(5));
+
+    // Toggling the single Notifications setting republishes notifyUpdates.
+    const beforeNotifications = calls.length;
+    local.change('notifications', false);
+    await wait(30);
+    assert.equal(calls.length, beforeNotifications + 1, 'Notifications change must republish once');
+    const notificationsOff = JSON.parse(fs.readFileSync(handoff, 'utf8'));
+    assert.equal(notificationsOff.settings.notifyUpdates, false);
+    local.change('notifications', true);
+    await wait(30);
+    assert.equal(calls.length, beforeNotifications + 2, 'Notifications ON must republish once');
+    const notificationsOn = JSON.parse(fs.readFileSync(handoff, 'utf8'));
+    assert.equal(notificationsOn.settings.notifyUpdates, true);
 
     // Unchanged effective language: no duplicate handoff.
     const beforeSame = calls.length;

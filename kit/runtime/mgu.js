@@ -533,6 +533,15 @@ function widgetText(s) {
 }
 
 /* ---------------- run ---------------- */
+const SHUTDOWN_HOOK_TIMEOUT_MS = 1000;
+function runLifecycleHook(log, name, fn, ms) {
+    let timer;
+    const work = Promise.resolve().then(fn).catch((e) => log.error(name, e));
+    const limit = new Promise((resolve) => {
+        timer = setTimeout(() => { log.warn(name + ' still pending after ' + ms + ' ms, continuing'); resolve(); }, ms);
+    });
+    return Promise.race([work, limit]).then(() => clearTimeout(timer));
+}
 async function run(impl) {
     try { return await runInner(impl); } catch (e) {
         // log only: no process.exit here. On the car an unexpected exit makes CorruptAppsHandler
@@ -555,7 +564,18 @@ async function runInner(impl) {
     const active = () => Promise.resolve().then(() => app.registerActive())
         .then(() => log.info('registered active')).catch((e) => log.warn('registerActive: ' + e));
     app.on('appStatusProxyReady', active);
-    app.on('shutdown', () => { log.info('shutdown requested by MainApp'); setTimeout(() => process.exit(0), 200); });
+    let shutdownRequested = false;
+    app.on('shutdown', () => {
+        if (shutdownRequested) return;
+        shutdownRequested = true;
+        log.info('shutdown requested by MainApp');
+        if (impl && typeof impl.onShutdown === 'function') {
+            runLifecycleHook(log, 'shutdown hook', () => impl.onShutdown({ app, log, spec: SPEC, dataDir: DATA_DIR }), SHUTDOWN_HOOK_TIMEOUT_MS)
+                .then(() => process.exit(0));
+        } else {
+            setTimeout(() => process.exit(0), 200);
+        }
+    });
     // home-screen widget: MainApp hands it over (now or whenever one is placed)
     const widget = new Widget(SPEC.startWidget);
     if (SPEC.startWidget) {
@@ -564,7 +584,19 @@ async function runInner(impl) {
     }
     await app.start();
     active();
+    // optional app lifecycle hook: runs after the single OnlineApp is started and active is
+    // reported, before the RHMI check, so headless services work on CONFIG_STATE starts too.
+    if (impl && typeof impl.onlineAppReady === 'function') {
+        await runLifecycleHook(log, 'online app hook', () => impl.onlineAppReady({ app, log, spec: SPEC, dataDir: DATA_DIR }), 5000);
+    }
     if (!app.rhmiApplication) {
+        if (String(app.startReason || '') === 'CONFIG_STATE') {
+            // MainApp starts a freshly installed app once in CONFIG_STATE; the SDK deliberately skips creating
+            // the RHMI application for that start reason (the app stays idle until MainApp stops it and is
+            // launched normally with ENTRY_POINT later). This is not an RHMI/resource failure.
+            log.info('CONFIG_STATE start: the SDK skipped RHMI application creation; waiting for MainApp');
+            return;
+        }
         // The SDK did not create the app's screens: nothing can be shown. Stay up (idle) rather than throw: a
         // crash makes CorruptAppsHandler wipe the app's data, and a second one uninstalls it (issue #39).
         log.error('the SDK created no RHMI application, so the app has no screens and does not start. ' +

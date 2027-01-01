@@ -84,12 +84,12 @@ function removeDir(dir) {
     };
     const result = activate.install(options);
     assert.equal(result.status, 'recovery installed');
-    assert.equal(result.version, '0.3.19');
+    assert.equal(result.version, '0.3.26');
     assert.equal(result.recmgrChanged, true);
     const recoveryDir = path.join(varOpt, 'bmrmodz-background-tool', 'recovery');
     assert.ok(fs.existsSync(path.join(recoveryDir, 'task-recovery.js')));
     assert.ok(fs.existsSync(path.join(recoveryDir, 'pending-restart-observer.js')));
-    assert.equal(fs.readFileSync(path.join(recoveryDir, 'version'), 'utf8').trim(), '0.3.19');
+    assert.equal(fs.readFileSync(path.join(recoveryDir, 'version'), 'utf8').trim(), '0.3.26');
     assert.equal(fs.statSync(path.join(recoveryDir, 'task-recovery.js')).mode & 0o777, 0o644);
 
     const serviceUnit = fs.readFileSync(path.join(systemdDir, activate.RECOVERY_SERVICE), 'utf8');
@@ -107,7 +107,7 @@ function removeDir(dir) {
         'enable bmrmodz-background-tool-recovery.timer',
         'restart bmrmodz-background-tool-recovery.timer'
     ]);
-    assert.ok(logs.some(line => /recovery installed version=0\.3\.19/.test(line)));
+    assert.ok(logs.some(line => /recovery installed version=0\.3\.26/.test(line)));
 
     // Idempotent second run: no duplicate recmgr entries, same units, no new
     // state; daemon-reload/restart still refresh the timer safely.

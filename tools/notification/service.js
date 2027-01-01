@@ -3,9 +3,35 @@
 const net=require('net'),fs=require('fs'),path=require('path');
 const SOCKET=process.env.BMRMODZ_NOTIFICATION_SOCKET||'/run/bmrmodz-notification/ctl.sock';
 const RENDERER=process.env.BMRMODZ_CLUSTER_RENDER_SOCKET||'/dev/shm/cluster-render/render.sock';
-const VERSION='0.3.5';
+const BACKGROUND_SOCKET=process.env.BMRMODZ_BACKGROUND_TOOL_SOCKET||'/run/bmrmodz-background-tool/ctl.sock';
+const VERSION='0.3.7';
 const WIDTH=430,HEIGHT=76,MAX_REQUEST=256*1024;
 const TARGETS=['kombi','hud'];
+// Applications whose notification target and display duration are managed centrally
+// by Notification Center through Background Tool.
+const CENTRAL_APPS=['osa','dpf','app-update-manager','mgu-directory'];
+const CENTRAL_TIMEOUT_MS=400;
+function centralSetting(socketPath,app,target){
+  return new Promise(resolve=>{
+    let socket=null,done=false,buffer='';
+    const finish=value=>{if(done)return;done=true;try{if(socket)socket.destroy();}catch(_){}resolve(value);};
+    try{socket=net.createConnection(socketPath);}catch(_){finish(null);return;}
+    socket.setTimeout(CENTRAL_TIMEOUT_MS,()=>finish(null));
+    socket.on('connect',()=>socket.write(JSON.stringify({api:1,op:'notificationSettings'})+'\n'));
+    socket.on('data',chunk=>{
+      buffer+=chunk.toString('utf8');
+      if(buffer.length>8192)return finish(null);
+      const n=buffer.indexOf('\n');if(n<0)return;
+      try{
+        const reply=JSON.parse(buffer.slice(0,n));
+        const row=reply&&reply.ok===true&&reply.api===1&&reply.settings&&reply.settings.apps?reply.settings.apps[app]:null;
+        const value=row&&row[target];
+        finish(Number.isInteger(value)&&value>=0&&value<=5?value:null);
+      }catch(_){finish(null);}
+    });
+    socket.on('error',()=>finish(null));socket.on('end',()=>finish(null));socket.on('close',()=>finish(null));
+  });
+}
 // iDrive 7 scene 800x480 with the glass window 120..680 x 120..360; smaller scenes (iDrive 8 style
 // "hud:353x203") are used whole. The layer is placed after cluster-render's hello names the scene.
 function hudScene(targets){
@@ -45,9 +71,10 @@ function valid(req){
 function serve(options){
   options=options||{};
   const target=options.socket||SOCKET,renderer=options.renderer||RENDERER;
+  const backgroundSocket=options.backgroundSocket||BACKGROUND_SOCKET;
   let closing=false;
   const active=Object.create(null),releasing=Object.create(null);
-  const queue=[],seen=new Map(),stats={accepted:0,submitted:0,failed:0,expired:0,rejected:0};
+  const queue=[],seen=new Map(),stats={accepted:0,submitted:0,failed:0,expired:0,rejected:0,disabled:0};
   let lastError='',rendererCheck=null,targetsSeen='';
   function checkRenderer(){
     const files={};for(const name of ['text-renderer.js','canvas.js','fonts.js','fonts/bold.json','fonts/label.json','fonts/cjk.json'])files[name]=fs.existsSync(path.join(__dirname,name));
@@ -76,14 +103,26 @@ function serve(options){
       show(item.req,result=>{if(result.ok)stats.submitted++;else{stats.failed++;lastError=result.error||'Renderer submission failed';}},item.render);
     }
   }
+  function validTextRequest(req){
+    return !!(req&&req.api===1&&TARGETS.includes(req.target)&&typeof req.app==='string'&&/^[a-z][a-z0-9_-]{0,31}$/.test(req.app)&&typeof req.id==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(req.id)&&Number.isInteger(req.durationMs)&&req.durationMs>=500&&req.durationMs<=15000&&Number.isInteger(req.ttlMs)&&req.ttlMs>=1000&&req.ttlMs<=60000);
+  }
   function enqueue(req,reply){
-    if(req.api!==1||!TARGETS.includes(req.target)||typeof req.app!=='string'||!/^[a-z][a-z0-9_-]{0,31}$/.test(req.app)||typeof req.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(req.id)||!Number.isInteger(req.durationMs)||req.durationMs<500||req.durationMs>15000||!Number.isInteger(req.ttlMs)||req.ttlMs<1000||req.ttlMs>60000)return rejectText(reply,'Invalid text request','INVALID_REQUEST');
+    if(!validTextRequest(req))return rejectText(reply,'Invalid text request','INVALID_REQUEST');
     if(req.target==='hud'&&!hudAvailable())return rejectText(reply,'HUD renderer unavailable','HUD_UNAVAILABLE');
     const now=Date.now(),key=req.app+':'+req.id;for(const [k,v] of seen)if(v<=now)seen.delete(k);
     if(seen.has(key))return reply({ok:true,status:'duplicate'});
     if(queue.length>=16||seen.size>=256)return rejectText(reply,'queue full','QUEUE_FULL');
     let render;try{render=require('./text-renderer').prepare(req.segments);}catch(e){return rejectText(reply,e.message,'TEXT_PREPARE_FAILED');}
     seen.set(key,now+Math.max(req.ttlMs,req.durationMs)+60000);queue.push({req,render,expires:now+req.ttlMs});stats.accepted++;reply({ok:true,status:'queued'});drain();
+  }
+  function enqueueWithCentralPolicy(req,reply){
+    if(!validTextRequest(req)||CENTRAL_APPS.indexOf(req.app)<0)return enqueue(req,reply);
+    centralSetting(backgroundSocket,req.app,req.target).then(value=>{
+      if(value===0){stats.disabled++;return reply({ok:true,status:'disabled',target:req.target});}
+      if(value===null)return enqueue(req,reply);
+      const durationMs=value*1000;
+      return enqueue(Object.assign({},req,{durationMs,ttlMs:Math.max(req.ttlMs,durationMs+5000)}),reply);
+    }).catch(()=>enqueue(req,reply));
   }
   function release(targetName,session){
     const current=active[targetName];
@@ -199,7 +238,7 @@ function serve(options){
       const reply=value=>{if(!client.destroyed)client.end(JSON.stringify(value)+'\n');};
       if(req&&req.op==='status')return reply({ok:true,version:VERSION,api:1,rendererCheck:rendererCheck||checkRenderer(),lastError,active:TARGETS.some(t=>!!active[t]||!!releasing[t]),activeTargets:TARGETS.filter(t=>!!active[t]),target:'kombi',targets:TARGETS.slice(),hudSupported:hudAvailable(),hudScene:targetsSeen,queued:queue.length,stats:Object.assign({},stats)});
       if(req&&req.op==='selfTest')return reply({ok:true,version:VERSION,rendererCheck:checkRenderer()});
-      if(req&&req.op==='showText')return enqueue(req,reply);
+      if(req&&req.op==='showText')return enqueueWithCentralPolicy(req,reply);
       show(req,reply);
     });
     client.on('error',()=>{});

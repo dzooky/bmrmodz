@@ -1,0 +1,54 @@
+{
+  "id": "notification-center",
+  "title": "Notification Center",
+  "description": "Central notification management for BMRMODZ applications.",
+  "version": "0.2.12",
+  "vendor": "custom",
+  "loggingId": "BNB1",
+  "mguAppStartType": "autostart",
+  "config": {
+    "customSettings": false
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Notification Center",
+      "buttons": []
+    }
+  ],
+  "settings": [
+    {
+      "key": "cluster6wbAvailable",
+      "label": "6WB or 6U3 cluster detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudAvailable",
+      "label": "Head-up display detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "notificationTestAvailable",
+      "label": "Notification test target detected",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    }
+  ],
+  "signals": {
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "Automatic iDrive language",
+      "_instances": "HMI_CID",
+      "currentDisplayLanguage": "rs"
+    }
+  },
+  "requires": {
+    "bmrmodz-background-tool": "0.3.25"
+  },
+  "mguInternet": false
+}

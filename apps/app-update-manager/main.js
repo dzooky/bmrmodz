@@ -13,6 +13,8 @@ const info = require('./info');
 const backgroundStatus = require('./background-status');
 const storeNotifyRegistration = require('./store-notify-registration');
 const notificationTest = require('./notification-test');
+const notificationSettingsSync = require('./notification-settings-sync');
+const telemetryClient = require('./telemetry-client');
 
 const W = 1600;
 const H = 520;
@@ -26,6 +28,12 @@ const NOTICE = [
     'Keep your MGU applications up to date – automatically.'
 ];
 const RELEASES = [
+    ['0.2.7', 'Added privacy-friendly activation telemetry reporting.'],
+    ['0.2.6', 'Updated the notification system announcement text.'],
+    ['0.2.5', 'Added a one-time notice about the new notification system.'],
+    ['0.2.4', 'Vehicle equipment detection now uses Background Tool.'],
+    ['0.2.3', 'Notifications can now be switched on or off with one setting.'],
+    ['0.2.2', 'Notification targets and duration are now managed in Notification Center.'],
     ['0.2.1', 'Info page loads the current Background Tool status on every app start.'],
     ['0.2.0', 'Renamed to App Update Manager.'],
     ['0.2.0', 'Added a first-launch welcome popup and automatic restart status.'],
@@ -108,8 +116,29 @@ mgu.run({
     start(ctx) {
         const { ui, log } = ctx;
         ctx.hideButton('BTN_SETTINGS');
+        if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('app-update-manager', { dataDir: ctx.dataDir });
         const language = Language.start(ctx);
         const equipment = Equipment.start(ctx);
+        let storeRegistrationPromise = null;
+        const notificationSync = notificationSettingsSync.create({
+            app: 'app-update-manager',
+            settings: ctx.settings,
+            dataDir: ctx.dataDir,
+            log,
+            getEquipment: () => ({
+                cluster: ctx.settings.values.cluster6wbAvailable === true,
+                hud: ctx.settings.values.hudAvailable === true
+            }),
+            onEffectiveChange: () => {
+                if (storeRegistrationPromise && typeof storeRegistrationPromise.resubmit === 'function')
+                    storeRegistrationPromise.resubmit();
+            }
+        });
+        ctx.notificationEnabled = () => notificationSync.isEnabled();
+        if (!ctx.isPreview) {
+            notificationSync.start().catch(error =>
+                log.warn('App Update Manager notification settings sync: ' + String(error && error.message || error)));
+        }
         const release = ctx.isPreview ? null : {
             version: ctx.spec.version,
             existing: fs.existsSync(ctx.settings.file) ||
@@ -140,7 +169,7 @@ mgu.run({
             });
         }
         if (!ctx.isPreview) {
-            const registration = storeNotifyRegistration.create(ctx, language, key => t(key));
+            const registration = storeRegistrationPromise = storeNotifyRegistration.create(ctx, language, key => t(key));
             Promise.resolve(registration).then(() => loadBackgroundInfo()).catch(error => {
                 log.warn('App Update Manager Background status load: ' + String(error && error.message || error));
                 return loadBackgroundInfo();
@@ -149,9 +178,16 @@ mgu.run({
             loadBackgroundInfo();
         }
         Promise.resolve(equipment.refresh()).catch(error => log.warn('App Update Manager Car Equipment: ' + error));
+        const equipmentPoll = setInterval(() => {
+            Promise.resolve(equipment.refresh()).catch(error =>
+                log.warn('App Update Manager Vehicle equipment refresh: ' + error));
+        }, 20000);
+        if (typeof equipmentPoll.unref === 'function') equipmentPoll.unref();
         ui.onVisible((name, visible) => {
             if (name === 'MAIN' && visible) {
                 loadBackgroundInfo();
+                notificationSync.syncNow().catch(error =>
+                    log.warn('App Update Manager notification settings sync: ' + String(error && error.message || error)));
                 Promise.resolve(equipment.refresh()).catch(error => log.warn('App Update Manager Car Equipment: ' + error));
             }
         });

@@ -11,6 +11,8 @@ function request(msg){return new Promise((resolve,reject)=>{
 });}
 function desired(s){
  if(!s.enabled)return {api:1,op:'unregister',appId,ruleId};
+ if(s.equipment===false)return {api:1,op:'unregister',appId,ruleId};
+ if(s.equipment!==true)return null; // Unknown/unavailable/error VO must preserve existing registration.
  if(!Number.isFinite(s.target)||s.target<60||s.target>100)throw Error('Invalid oil target');
  const targets=notificationConfig.normalizeTargets(s.targets);
  if(!targets.length)return {api:1,op:'unregister',appId,ruleId};
@@ -24,7 +26,7 @@ function desired(s){
  return {api:1,op:'register',appId,rule:{api:1,appId,ruleId,fields:[{name:field,freshnessMs:5000},{name:rpm,freshnessMs:5000}],condition:{all:[{field:rpm,op:'gte',value:300},{field,op:'gte',value:s.target}]},rearm,trigger:'rising',actions:targets.map(action)}};
 }
 function create(log,get,send=request){let busy=false,accepted='';
- async function sync(){if(busy)return;busy=true;try{const msg=desired(get()),key=JSON.stringify(msg);if(key===accepted)return;const reply=await send(msg);if(!reply||!reply.ok)throw Error(reply&&reply.error||'Registration rejected');accepted=key;log.info('OSA BG '+msg.op+' accepted');}catch(e){log.warn('OSA BG registration: '+e.message);}finally{busy=false;}}
+ async function sync(){if(busy)return;busy=true;try{const msg=desired(get());if(!msg)return;const key=JSON.stringify(msg);if(key===accepted)return;const reply=await send(msg);if(!reply||!reply.ok)throw Error(reply&&reply.error||'Registration rejected');accepted=key;log.info('OSA BG '+msg.op+' accepted');}catch(e){log.warn('OSA BG registration: '+e.message);}finally{busy=false;}}
  return {sync};
 }
 function start(log,get,settings){if(process.env.MGU_RENDERD_SOCKET&&/mgu-emu-/.test(process.env.MGU_RENDERD_SOCKET))return;const c=create(log,get);settings.onChange(()=>c.sync());c.sync();setInterval(()=>c.sync(),1000).unref();}

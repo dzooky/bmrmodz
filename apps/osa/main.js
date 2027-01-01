@@ -11,11 +11,13 @@ const managedData = require('./managed-data');
 const Language = require('./language');
 const { t: translate } = require('./kit/i18n');
 const { withAlpha } = require('./kit/canvas');
-const CarEquipment = require('./kit/car-equipment');
 const createSettingsCanvas = require('./kit/settings-canvas');
 const oilNotification = require('./oil-notification');
+const notificationSettingsSync = require('./notification-settings-sync');
 const notificationConfig = require('./notification-config');
 const { interpretEquipment } = require('./equipment');
+const equipmentClient = require('./equipment-client');
+const telemetryClient = require('./telemetry-client');
 const fs = require('fs');
 const path = require('path');
 const { decode: decodePng } = require('./png');
@@ -27,6 +29,7 @@ mgu.run({
     async start(ctx) {
         const { ui, log } = ctx;
         ctx.hideButton('BTN_SETTINGS');
+        if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('osa', { dataDir: ctx.dataDir });
         const settingsCanvas = createSettingsCanvas(ctx.settings, ctx.spec.version, () => switchPage(0));
         const release = ctx.isPreview ? null : {
             version: ctx.spec.version,
@@ -35,6 +38,7 @@ mgu.run({
         const notices = require('./notices').start(ctx.settings, release);
         const getLanguage = Language.start(ctx);
         let page = 0;
+        let nativePageButtonLabel = null;
         // Cluster output is disabled until VO confirms 6WB or Live Cockpit Professional (6U3).
         // Never overwrite the user's notification preference when equipment is unresolved.
         for (const key of ['cluster6wbAvailable', 'hudAvailable', 'notificationTestAvailable']) {
@@ -49,6 +53,7 @@ mgu.run({
                 ctx.settings.set('notificationTestAvailable', available);
         });
         let equipmentChecking = false;
+        let backgroundEquipment = null;
         let equipmentCheckedAt = 0;
         let equipmentRetry = null;
         function scheduleEquipmentCheck() {
@@ -58,61 +63,48 @@ mgu.run({
                 refreshClusterEquipment().catch(error => log.warn('OSA Car Equipment retry: ' + error));
             }, 10000);
         }
-        async function refreshClusterEquipment(force = false) {
-            if (equipmentChecking || (!force && Date.now() - equipmentCheckedAt < 10000)) return false;
+        async function refreshClusterEquipment() {
+            if (equipmentChecking || Date.now() - equipmentCheckedAt < 10000) return false;
             equipmentChecking = true;
             equipmentCheckedAt = Date.now();
             try {
-                let reloadOk = !force;
-                if (force) {
-                    const reloaded = await CarEquipment.request({ op: 'reload' }, { timeout: 15000 });
-                    reloadOk = !!(reloaded && reloaded.ok === true && reloaded.fresh === true);
-                    if (!reloaded || reloaded.ok !== true || reloaded.available !== true)
-                        log.warn('OSA Car Equipment reload: ' + (reloaded && reloaded.error || 'VO not yet available'));
-                }
-                // Only a cache check. The shared tool owns all gateway reads and retries.
-                const checked = await CarEquipment.check(['6WB', '6U3', '610'], { timeout: 12000 });
-                const equipment = interpretEquipment(checked.results);
-                if (ctx.settings.values.cluster6wbAvailable !== equipment.supported)
-                    ctx.settings.set('cluster6wbAvailable', equipment.supported);
-                if (ctx.settings.values.hudAvailable !== equipment.hudAvailable)
-                    ctx.settings.set('hudAvailable', equipment.hudAvailable);
+                const result = await equipmentClient.read();
+                const equipment = interpretEquipment(result);
+                const supported = equipment.supported;
+                const hudAvailable = equipment.hudAvailable;
+                const confirmed = equipment.confirmed;
+                backgroundEquipment = supported || hudAvailable ? true : confirmed ? false : null;
+                if (ctx.settings.values.cluster6wbAvailable !== supported)
+                    ctx.settings.set('cluster6wbAvailable', supported);
+                if (ctx.settings.values.hudAvailable !== hudAvailable)
+                    ctx.settings.set('hudAvailable', hudAvailable);
                 if (ctx.settings.values.notificationTestAvailable !== equipment.notificationTestAvailable)
                     ctx.settings.set('notificationTestAvailable', equipment.notificationTestAvailable);
-                log.info('OSA Car Equipment VO: 6WB=' + equipment.sixWb + ', 6U3=' + equipment.sixU3 +
-                    ', 610=' + equipment.hud);
-                if (!equipment.confirmed) scheduleEquipmentCheck();
+                log.info('OSA Vehicle equipment: status=' + equipment.status + ', KOMBI=' + supported +
+                    ', HUD=' + hudAvailable + ', lastSuccessAt=' + (equipment.lastSuccessAt || 'none') +
+                    (equipment.error ? ', error=' + equipment.error : ''));
+                if (!confirmed) scheduleEquipmentCheck();
                 else if (equipmentRetry) { clearTimeout(equipmentRetry); equipmentRetry = null; }
-                return reloadOk;
+                return confirmed;
             } catch (error) {
+                backgroundEquipment = null;
                 if (ctx.settings.values.cluster6wbAvailable !== false)
                     ctx.settings.set('cluster6wbAvailable', false);
                 if (ctx.settings.values.hudAvailable !== false)
                     ctx.settings.set('hudAvailable', false);
                 if (ctx.settings.values.notificationTestAvailable !== false)
                     ctx.settings.set('notificationTestAvailable', false);
-                log.warn('OSA Car Equipment 6WB: ' + String(error && error.message || error));
+                log.warn('OSA Vehicle equipment: ' + String(error && error.message || error));
                 scheduleEquipmentCheck();
                 return false;
             } finally { equipmentChecking = false; }
         }
         ctx.settings.actionStatus = {};
-        ctx.settings.onAction('reloadEquipment', () => {
-            if (equipmentChecking) {
-                ctx.settings.actionStatus.reloadEquipment = 'Check in progress';
-                return;
-            }
-            ctx.settings.actionStatus.reloadEquipment = 'Reloading...';
-            log.info('OSA manual equipment reload pressed');
-            refreshClusterEquipment(true).then(success => {
-                ctx.settings.actionStatus.reloadEquipment = success ? 'Equipment refreshed' : 'Reload failed';
-                log.info('OSA manual equipment reload finished: ' + (success ? 'success' : 'failed'));
-            }).catch(error => {
-                ctx.settings.actionStatus.reloadEquipment = 'Reload failed';
-                log.warn('OSA manual equipment reload: ' + error);
-            });
-        });
         refreshClusterEquipment().catch(error => log.warn('OSA Car Equipment: ' + error));
+        const equipmentPoll = setInterval(() => {
+            refreshClusterEquipment().catch(error => log.warn('OSA Vehicle equipment refresh: ' + error));
+        }, 30000);
+        if (typeof equipmentPoll.unref === 'function') equipmentPoll.unref();
         const rasterRuns = src => {
             const d = src.d, w = src.w, h = src.h;
             // Join matching runs across rows to avoid seams inside solid areas.
@@ -215,6 +207,13 @@ mgu.run({
 
             const newsX = 1120;
             const milestones = [
+                ['0.2.86', 'Added privacy-friendly activation telemetry reporting.'],
+                ['0.2.85', 'Updated the notification system announcement text.'],
+                ['0.2.84', 'Added a one-time notice about the new notification system.'],
+                ['0.2.83', 'Vehicle equipment detection now uses Background Tool.'],
+                ['0.2.82', 'Removed the Reload Equipment action; equipment detection still refreshes automatically.'],
+                ['0.2.81', 'Notifications can now be switched on or off with one setting.'],
+                ['0.2.80', 'Notification targets and duration are now managed in Notification Center.'],
                 ['0.2.79', 'Ko-fi support QR code in About'],
                 ['0.2.78', 'Oil notification re-arms after engine cooling'],
                 ['0.2.77', 'One notification test button follows equipment and enabled targets'],
@@ -420,19 +419,28 @@ mgu.run({
             else log.warn(message);
         }});
         const oilWarmTarget = () => Number(ctx.settings.get('warmOil')) || 80;
+        // Notification Center owns target and duration decisions; only detected equipment limits targets.
         const notificationTargets = () => notificationConfig.selectTargets({
-            cluster: ctx.settings.get('oilCluster') === true,
-            hud: ctx.settings.get('oilHud') === true
-        });
-        const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
-        const notificationDurationMs = () => notificationConfig.durationMs(notificationDurationSeconds());
-        const previewTargets = () => notificationConfig.selectPreviewTargets({
-            cluster: ctx.settings.get('oilCluster') === true,
-            hud: ctx.settings.get('oilHud') === true
-        }, {
             cluster: ctx.settings.values.cluster6wbAvailable === true,
             hud: ctx.settings.values.hudAvailable === true
         });
+        const notificationDurationSeconds = () => ctx.settings.get('notificationDuration');
+        const notificationDurationMs = () => notificationConfig.durationMs(notificationDurationSeconds());
+        const previewTargets = () => notificationTargets();
+        const notificationSync = notificationSettingsSync.create({
+            app: 'osa',
+            settings: ctx.settings,
+            dataDir: ctx.dataDir,
+            log,
+            getEquipment: () => ({
+                cluster: ctx.settings.values.cluster6wbAvailable === true,
+                hud: ctx.settings.values.hudAvailable === true
+            })
+        });
+        if (!ctx.isPreview) {
+            notificationSync.start().catch(error =>
+                log.warn('OSA notification settings sync: ' + String(error && error.message || error)));
+        }
         // Preview is a user-requested display sample; no oil temperature or DDE is needed.
         ctx.settings.onAction('clusterBcTest', () => {
             const targets = previewTargets();
@@ -445,8 +453,8 @@ mgu.run({
         });
         const background = require('./background-registration');
         background.start(log, () => ({
-            enabled: ctx.settings.get('oilCluster') === true || ctx.settings.get('oilHud') === true,
-            equipment: ctx.settings.values.cluster6wbAvailable === true || ctx.settings.values.hudAvailable === true,
+            enabled: notificationSync.isEnabled(),
+            equipment: backgroundEquipment,
             targets: notificationTargets(),
             durationSeconds: notificationDurationSeconds(),
             target: oilWarmTarget(),
@@ -691,6 +699,11 @@ mgu.run({
             } else {
                 cv.tabInfo = null;
                 G.frame(cv, t, tabs, page, []);
+            }
+            const pageButtonLabel = notices.active() ? notices.buttonLabel() : translate('Next page');
+            if (pageButtonLabel && pageButtonLabel !== nativePageButtonLabel) {
+                nativePageButtonLabel = pageButtonLabel;
+                ui.text('BTN_PAGE', pageButtonLabel);
             }
             notices.draw(cv, t, render);
             return ui.image('MAIN_GFX', cv);

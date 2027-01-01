@@ -1,0 +1,48 @@
+name: App Update Manager checks
+on:
+  push:
+    paths:
+      - 'apps/app-update-manager/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/app-update-manager.yml'
+  pull_request:
+    paths:
+      - 'apps/app-update-manager/**'
+      - 'kit/runtime/mgu.js'
+      - 'kit/tools/build.py'
+      - 'mgu-repo.json'
+      - '.github/workflows/app-update-manager.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check manifest and JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert');
+          const app=JSON.parse(fs.readFileSync('apps/app-update-manager/app.json'));
+          assert.strictEqual(app.version,'0.2.7');
+          assert.strictEqual(app.requires['bmrmodz-background-tool'],'0.3.26');
+          assert.strictEqual(app.requires['bmrmodz-notification'],'0.3.6');
+          assert.strictEqual(app.requires['bmrmodz-car-equipment'],undefined);
+          assert.ok(app.settings.some(s=>s.key==='notifications'&&s.type==='bool'&&s.default===false));
+          NODE
+          for file in apps/app-update-manager/*.js; do node --check "$file"; done
+      - name: App Update Manager regression tests
+        run: |
+          set -euo pipefail
+          for test in apps/app-update-manager/*.test.js; do
+            echo "== $test"
+            node "$test"
+          done
+      - name: Build offline App Update Manager preview
+        run: python3 kit/tools/build.py --preview-only app-update-manager

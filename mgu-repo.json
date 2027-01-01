@@ -21,7 +21,8 @@
         "kit/tools/pack_data.py",
         "kit/tools/localize.py",
         "kit/tools/locale-revisions.json",
-        "kit/tools/oapgen"
+        "kit/tools/oapgen",
+        "apps/telemetry-client.js"
       ]
     }
   },

@@ -7,15 +7,18 @@ const path = require('path');
 const notifications = require('./notifications');
 
 const KEYS = [
-    'backgroundUpdates', 'notifyKombi', 'notifyHud',
+    'backgroundUpdates', 'notifications', 'notifyKombi', 'notifyHud',
     'automaticInstall', 'automaticRestart',
     'cluster6wbAvailable', 'hudAvailable', 'notificationDuration', 'language'
 ];
 
 function desired(ctx, language, translate) {
+    const enabled = typeof ctx.notificationEnabled === 'function'
+        ? ctx.notificationEnabled() === true
+        : notifications.notificationsEnabled(ctx.settings);
     const values = {
         backgroundUpdates: true, // Background update checking is always enabled.
-        notifyUpdates: notifications.notificationsEnabled(ctx.settings),
+        notifyUpdates: enabled,
         notifyKombi: ctx.settings.get('notifyKombi') === true,
         notifyHud: ctx.settings.get('notifyHud') === true,
         automaticInstall: ctx.settings.get('automaticInstall') === true,
@@ -104,7 +107,9 @@ function create(ctx, language, translate, publish = send) {
     if (typeof language === 'function' && typeof language.subscribe === 'function') {
         language.subscribe(schedule);
     }
-    return submit();
+    const initial = submit();
+    initial.resubmit = schedule;
+    return initial;
 }
 
 module.exports = { create, desired, send, KEYS };

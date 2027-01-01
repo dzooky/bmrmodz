@@ -2,9 +2,40 @@
   "id": "osa",
   "title": "Oil Service Assistant",
   "description": "Engine, coolant and transmission oil temperature monitoring with live warm-up estimates and locally stored service history",
-  "version": "0.2.79",
+  "version": "0.2.86",
   "config": {
-    "customSettings": true
+    "customSettings": true,
+    "previewEquipment": [
+      {
+        "key": "previewNoticeScenario",
+        "label": "Pop-up scenario",
+        "hidden": true,
+        "type": "choice",
+        "default": "first",
+        "options": [
+          [
+            "first",
+            "First install"
+          ],
+          [
+            "ordinary",
+            "Routine update"
+          ],
+          [
+            "one",
+            "One important notice"
+          ],
+          [
+            "multiple",
+            "Skipped versions"
+          ],
+          [
+            "notification",
+            "Notification update"
+          ]
+        ]
+      }
+    ]
   },
   "settingsBeforeLast": true,
   "settingsTabInStandard": false,
@@ -170,6 +201,12 @@
       ]
     },
     {
+      "key": "notifications",
+      "label": "Notifications",
+      "type": "bool",
+      "default": false
+    },
+    {
       "key": "cluster6wbAvailable",
       "label": "6WB or 6U3 cluster detected",
       "type": "bool",
@@ -196,6 +233,7 @@
       "type": "bool",
       "default": false,
       "notification": true,
+      "hidden": true,
       "when": {
         "cluster6wbAvailable": true
       }
@@ -207,6 +245,7 @@
       "default": false,
       "notification": true,
       "hint": "Also show oil notifications on the head-up display",
+      "hidden": true,
       "when": {
         "hudAvailable": true
       }
@@ -216,6 +255,7 @@
       "label": "Notification display duration",
       "type": "choice",
       "default": "3",
+      "hidden": true,
       "when": {
         "notificationTestAvailable": true
       },
@@ -299,13 +339,6 @@
         85,
         90
       ]
-    },
-    {
-      "key": "reloadEquipment",
-      "label": "Reload Equipment",
-      "actionLabel": "Reload",
-      "type": "action",
-      "hint": "Read vehicle equipment again"
     }
   ],
   "signals": {
@@ -318,9 +351,8 @@
   "requires": {
     "idrive7-renderd": "2.1.19",
     "mgu-inputgate": "1.2.1",
-    "bmrmodz-car-equipment": "0.1.5",
-    "bmrmodz-notification": "0.3.5",
+    "bmrmodz-notification": "0.3.6",
     "bmrmodz-data-tool": "0.1.81",
-    "bmrmodz-background-tool": "0.3.16"
+    "bmrmodz-background-tool": "0.3.26"
   }
 }

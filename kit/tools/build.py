@@ -135,12 +135,21 @@ def setting_options(s):
 
 
 def fetch_assets(adir, assets):
-    """Large files an app needs but git doesn't keep (app.json "assets"): downloaded once, checked by SHA-256."""
+    """Fetch omitted binary assets with content-addressed SHA-256 or Git blob SHA-1 checks."""
     import hashlib, io, urllib.request, zipfile
     sha = lambda b: hashlib.sha256(b).hexdigest()
+
+    def valid(data, asset):
+        if 'sha256' in asset:
+            return sha(data) == asset['sha256']
+        if 'gitSha' in asset:
+            git_blob = b'blob ' + str(len(data)).encode('ascii') + b'\0' + data
+            return hashlib.sha1(git_blob).hexdigest() == asset['gitSha']
+        raise ValueError('Asset needs sha256 or gitSha: ' + asset['file'])
+
     for a in assets:
         dst = os.path.join(adir, a['file'])
-        if os.path.exists(dst) and sha(open(dst, 'rb').read()) == a['sha256']:
+        if os.path.isfile(dst) and valid(open(dst, 'rb').read(), a):
             continue
         print('  fetching %s from %s' % (a['file'], a['url']))
         data = urllib.request.urlopen(a['url'], timeout=300).read()
@@ -148,8 +157,8 @@ def fetch_assets(adir, assets):
             sys.exit('%s: download does not match its SHA-256' % a['url'])
         if a.get('zipMember'):
             data = zipfile.ZipFile(io.BytesIO(data)).read(a['zipMember'])
-        if sha(data) != a['sha256']:
-            sys.exit('%s: file does not match its SHA-256' % a['file'])
+        if not valid(data, a):
+            sys.exit('%s: downloaded asset does not match its pinned hash' % a['file'])
         open(dst, 'wb').write(data)
 
 
@@ -505,7 +514,7 @@ def build(app_id, language='en', preview_only=False):
         'oapAppSettings': {
             'maxDiskUsage': spec.get('maxDiskUsage', 20971520), 'cpuLimit': spec.get('cpuLimit', 60),
             'memoryThresholdKB': spec.get('memoryKB', 196608), 'priority': 'PRIO_LOW',
-            'visibility': 'FOREGROUND', 'latencyClass': 'FOREGROUND', 'loggingId': spec['loggingId'],
+            'visibility': spec.get('oapVisibility', 'FOREGROUND'), 'latencyClass': 'FOREGROUND', 'loggingId': spec['loggingId'],
             'userLoginRequired': False, 'backgroundPriority': 200, 'someipManifest': 'manifest.json',
         },
     }
@@ -520,7 +529,7 @@ def build(app_id, language='en', preview_only=False):
     # the SDK merges this over its own config. Newer SDKs (27.x, extracted from a newer donor app) build the app's
     # screens and entry point only with these on, and some donors ship them off: the app then has no screens and
     # crashed (issue #39). Older SDKs (24.x) ignore them.
-    json.dump({'rhmiLoadingEnabled': True, 'entryPointLoadingEnabled': True, 'settings': {app_id: spec.get('config', {})}},
+    json.dump({'rhmiLoadingEnabled': spec.get('oapRhmiLoadingEnabled', True), 'entryPointLoadingEnabled': spec.get('oapEntryPointLoadingEnabled', True), 'settings': {app_id: spec.get('config', {})}},
               open(os.path.join(src, 'config', 'base.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     # app code
     fetch_assets(adir, spec.get('assets', []))
@@ -541,6 +550,20 @@ def build(app_id, language='en', preview_only=False):
             # a committed pack (e.g. dtc_scanner/dtc_db.pack); a local folder of the same name replaces it
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', f))
             print('  %s (committed)' % f)
+    # shared applications/ helper: one source in apps/telemetry-client.js is copied
+    # into each package whose code requires it, without duplicating it per app.
+    for source_name in os.listdir(adir):
+        if not source_name.endswith('.js') or source_name.endswith('.test.js'):
+            continue
+        source_path = os.path.join(adir, source_name)
+        if not os.path.isfile(source_path):
+            continue
+        with open(source_path, encoding='utf-8') as source_file:
+            source_text = source_file.read()
+        if "require('./telemetry-client')" in source_text or 'require("./telemetry-client")' in source_text:
+            shutil.copy(os.path.join(APPS, 'telemetry-client.js'),
+                        os.path.join(src, 'javascript', 'telemetry-client.js'))
+            break
     # kit runtime
     if app_id == 'dtc_scanner' and language in ('zh-CN', 'ru'):
         module = 'build_diagnostic_zh' if language == 'zh-CN' else 'build_diagnostic_ru'
@@ -562,7 +585,7 @@ def build(app_id, language='en', preview_only=False):
             p = os.path.join(src, 'javascript', 'kit', 'locales', name)
             if os.path.exists(p):
                 os.remove(p)
-    if language == 'ru' or app_id in ('osa', 'spritmonitor', 'dpf', 'app-update-manager'):
+    if language == 'ru' or app_id in ('osa', 'spritmonitor', 'dpf', 'data-native-provider', 'app-update-manager'):
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'cyrillic-ru.json'),
                     os.path.join(src, 'javascript', 'kit', 'fonts', 'cyrillic.json'))
     if app_id == 'spritmonitor':
@@ -570,7 +593,7 @@ def build(app_id, language='en', preview_only=False):
         package_fonts = os.path.join(src, 'javascript', 'kit', 'fonts')
         shutil.copy(os.path.join(fonts_dir, 'spritmonitor-cjk.json'), os.path.join(package_fonts, 'cjk.json'))
         shutil.copy(os.path.join(fonts_dir, 'OFL-NotoSansSC.txt'), package_fonts)
-    if app_id in ('dpf', 'app-update-manager'):
+    if app_id in ('dpf', 'app-update-manager') or app_id == 'data-native-provider':
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'dpf-cjk.json'),
                     os.path.join(src, 'javascript', 'kit', 'fonts', 'cjk.json'))
     if app_id == 'osa':

@@ -1,4 +1,4 @@
-name: OSA Car Equipment integration
+name: OSA Background Tool equipment integration
 on:
   push:
     branches:
@@ -22,30 +22,45 @@ jobs:
         run: |
           node --check apps/osa/main.js
           node --check apps/osa/equipment.js
+          node --check apps/osa/equipment-client.js
           node --check apps/osa/notification-config.js
+          node --check apps/osa/notification-settings-sync.js
           node --check kit/runtime/car-equipment.js
           node --check kit/runtime/mgu.js
           python3 -m py_compile kit/tools/build.py
       - name: Validate OSA equipment logic
-        run: node apps/osa/equipment.test.js
-      - name: Validate OSA dependency and conditional setting
+        run: |
+          node apps/osa/equipment.test.js
+          node apps/osa/equipment-client.test.js
+          node apps/osa/notification-settings-sync.test.js
+      - name: Validate OSA callbacks and central notification settings
         run: |
           node - <<'NODE'
           const fs=require('fs'), assert=require('assert');
           const osa=JSON.parse(fs.readFileSync('apps/osa/app.json'));
           const repo=JSON.parse(fs.readFileSync('mgu-repo.json'));
-          assert.strictEqual(osa.requires['bmrmodz-car-equipment'],'0.1.5');
-          assert.strictEqual(osa.requires['bmrmodz-notification'],'0.3.5');
+          const original = {'idrive7-renderd':'2.1.19','mgu-inputgate':'1.2.1'};
+          for (const [id, version] of Object.entries(original))
+            assert.strictEqual(osa.requires[id], version);
+          assert.strictEqual(osa.requires['bmrmodz-car-equipment'],undefined);
+          assert.strictEqual(osa.requires['bmrmodz-notification'],'0.3.6');
           assert.strictEqual(osa.requires['bmrmodz-data-tool'],'0.1.81');
-          assert.strictEqual(osa.requires['bmrmodz-background-tool'],'0.3.16');
-          assert.strictEqual(osa.settings[osa.settings.length - 1].key, 'reloadEquipment');
-          assert.strictEqual(osa.settings[osa.settings.length - 1].type, 'action');
+          assert.strictEqual(osa.requires['bmrmodz-background-tool'],'0.3.26');
+          assert.ok(!osa.settings.some(s => s.key === 'reloadEquipment'));
+          const notifications = osa.settings.find(s => s.key === 'notifications');
+          assert.ok(notifications && notifications.type === 'bool' && notifications.default === false);
+          for (const key of ['oilCluster', 'oilHud', 'notificationDuration']) {
+            const legacy = osa.settings.find(s => s.key === key);
+            assert.ok(legacy && legacy.hidden === true, key + ' must stay hidden for legacy migration');
+          }
           const source=fs.readFileSync('apps/osa/main.js','utf8');
-          assert.ok(source.includes("CarEquipment.request({ op: 'reload' }"));
-          assert.ok(source.includes("scheduleEquipmentCheck()"));
-          assert.ok(source.includes("CarEquipment.check(['6WB', '6U3', '610']"));
+          assert.ok(source.includes("require('./equipment-client')"));
+          assert.ok(source.includes('equipmentClient.read()'));
+          assert.ok(source.includes('refreshClusterEquipment'));
+          assert.ok(source.includes('scheduleEquipmentCheck()'));
+          assert.ok(!source.includes('CarEquipment'));
           assert.ok(!source.includes('6BA') && !source.includes('hudTestAvailable'));
-          assert.ok(source.includes("interpretEquipment"));
+          assert.ok(source.includes("require('./notification-settings-sync')"));
           assert.ok(!source.includes("ctx.settings.set('oilCluster', false)"));
           assert.ok(repo.tools.some(t=>t.id==='bmrmodz-car-equipment'));
           assert.ok(source.includes('if (sessionDone) return;'), 'completed warm-up must not dereference a null session');
@@ -59,5 +74,5 @@ jobs:
           assert.strictEqual(gate.default,false);
           assert.strictEqual(option.when.cluster6wbAvailable,true);
           assert.strictEqual(hud.when.hudAvailable,true);
-          console.log('OSA 6WB dependency and visibility verified');
+          console.log('OSA Background Tool equipment and central notification settings verified');
           NODE

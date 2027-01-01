@@ -1,0 +1,34 @@
+name: Notification Tool checks
+on:
+  push:
+    paths:
+      - 'tools/notification/**'
+      - 'kit/runtime/notification-tool.js'
+      - 'mgu-repo.json'
+      - '.github/workflows/notification-tool.yml'
+  pull_request:
+    paths:
+      - 'tools/notification/**'
+      - 'kit/runtime/notification-tool.js'
+      - 'mgu-repo.json'
+      - '.github/workflows/notification-tool.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check manifest and JavaScript syntax
+        run: |
+          node -e "const c=JSON.parse(require('fs').readFileSync('tools/notification/component.json'));if(c.version!=='0.3.7')process.exit(1)"
+          for file in tools/notification/*.js kit/runtime/notification-tool.js; do node --check "$file"; done
+      - name: Notification Tool regression tests
+        run: |
+          node tools/notification/test.js
+          node tools/notification/settings.test.js
+          node tools/notification/compatibility.test.js

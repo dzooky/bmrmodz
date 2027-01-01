@@ -84,7 +84,7 @@ function removeDir(dir){
   assert.strictEqual(render.nextAt(250),500);
   const manifest=require('./component.json');
   for(const file of manifest.files)assert.ok(fs.existsSync(path.join(__dirname,file.from)),file.from);
-  assert.strictEqual(manifest.version,'0.3.5');
+  assert.strictEqual(manifest.version,'0.3.7');
   assert.strictEqual(status.version,manifest.version);
   assert.strictEqual(status.rendererCheck.ok,true);
   assert.strictEqual((await request({op:'selfTest'})).rendererCheck.ok,true);
