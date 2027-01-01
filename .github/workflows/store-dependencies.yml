@@ -24,7 +24,7 @@ jobs:
           assert.strictEqual(repo.apps.requires, undefined, 'global apps.requires overrides app-specific requirements in MGU Store');
           assert.ok(repo.apps.build.shared.includes('apps/telemetry-client.js'), 'MGU Store builds must include the shared telemetry helper');
           const required = {'idrive7-renderd': '2.1.19', 'mgu-inputgate': '1.2.1'};
-          for (const id of ['osa','climate-comfort','dpf','spritmonitor','app-update-manager','mgu-directory']) {
+          for (const id of ['osa','climate-comfort','dpf','spritmonitor','app-update-manager']) {
             const app = JSON.parse(fs.readFileSync('apps/'+id+'/app.json'));
             for (const [key, version] of Object.entries(required))
               assert.strictEqual(app.requires[key], version, id+': '+key);
@@ -34,7 +34,6 @@ jobs:
           const climate = JSON.parse(fs.readFileSync('apps/climate-comfort/app.json'));
           const spritmonitor = JSON.parse(fs.readFileSync('apps/spritmonitor/app.json'));
           const aum = JSON.parse(fs.readFileSync('apps/app-update-manager/app.json'));
-          const directory = JSON.parse(fs.readFileSync('apps/mgu-directory/app.json'));
           const notificationCenter = JSON.parse(fs.readFileSync('apps/notification-center/app.json'));
           for (const [id, app] of [['osa', osa], ['dpf', dpf]]) {
             assert.strictEqual(app.requires['bmrmodz-car-equipment'], undefined, id+' no longer requires Car Equipment');
@@ -48,8 +47,6 @@ jobs:
           assert.strictEqual(aum.requires['bmrmodz-car-equipment'], undefined);
           assert.strictEqual(aum.requires['bmrmodz-background-tool'], '0.3.26');
           assert.strictEqual(aum.requires['bmrmodz-notification'], '0.3.6');
-          assert.strictEqual(directory.requires['bmrmodz-background-tool'], '0.3.26');
-          assert.strictEqual(directory.requires['bmrmodz-notification'], '0.3.7');
           assert.deepStrictEqual(notificationCenter.requires, {'bmrmodz-background-tool': '0.3.25'});
           const versions = {};
           for (const tool of repo.tools) {

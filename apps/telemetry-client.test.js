@@ -229,8 +229,7 @@ function withServer(tag, onRequest, fn) {
   const integrations = [
     { dir: 'osa', id: 'osa', call: "if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('osa', { dataDir: ctx.dataDir });" },
     { dir: 'dpf', id: 'dpf', call: "if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('dpf', { dataDir: ctx.dataDir });" },
-    { dir: 'app-update-manager', id: 'app-update-manager', call: "if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('app-update-manager', { dataDir: ctx.dataDir });" },
-    { dir: 'mgu-directory', id: 'mgu-directory', call: "if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('mgu-directory', { dataDir: ctx.dataDir });" }
+    { dir: 'app-update-manager', id: 'app-update-manager', call: "if (!ctx.isPreview && ctx.dataDir) telemetryClient.reportLaunch('app-update-manager', { dataDir: ctx.dataDir });" }
   ];
   for (const integration of integrations) {
     const appDir = path.join(__dirname, integration.dir);

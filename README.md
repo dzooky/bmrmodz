@@ -63,8 +63,6 @@ And if you really enjoy what we do and would like to support the project financi
 
 - **Notification Center 0.2.12** — Central notification management for BMRMODZ applications. Configures per-application KOMBI and HUD notification targets and display duration for supported apps, and provides the opt-in activation telemetry consent setting. Telemetry is disabled by default and this version only maintains local counters in Background Tool without uploading them.
 
-- **Repo Explorer 0.6.23** — Explore and install applications from curated MGU repositories. Browses application repositories, discovers available applications, checks repository availability, supports category filtering and sorting, and hands installation to the MGU Store updater. Includes a Recommend repo page for submitting a repository suggestion.
-
 - **Climate Comfort 0.1.73** — A BMW MGU application for convenient control of vehicle comfort features directly from the iDrive display. Provides dedicated controls for front and rear climate comfort, seat heating and steering wheel heating, depending on vehicle equipment. Uses the shared BMRMODZ Car Equipment component to identify supported vehicle features and avoid displaying unavailable controls; Data Tool supplies foreground temperatures and Background Tool executes the automatic climate rules from settings published by the app.
 
 ![Climate Comfort – Front](docs/cc/climate-comfort_front.png)
