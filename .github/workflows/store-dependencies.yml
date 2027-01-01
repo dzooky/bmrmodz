@@ -6,6 +6,7 @@ on:
     paths:
       - 'mgu-repo.json'
       - 'apps/*/app.json'
+      - 'tools/*/component.json'
       - '.github/workflows/store-dependencies.yml'
 jobs:
   requirements:
@@ -21,17 +22,43 @@ jobs:
           const fs = require('fs'), assert = require('assert');
           const repo = JSON.parse(fs.readFileSync('mgu-repo.json'));
           assert.strictEqual(repo.apps.requires, undefined, 'global apps.requires overrides app-specific requirements in MGU Store');
+          assert.ok(repo.apps.build.shared.includes('apps/telemetry-client.js'), 'MGU Store builds must include the shared telemetry helper');
           const required = {'idrive7-renderd': '2.1.19', 'mgu-inputgate': '1.2.1'};
-          for (const id of ['osa','climate-comfort','dpf','spritmonitor']) {
+          for (const id of ['osa','climate-comfort','dpf','spritmonitor','app-update-manager','mgu-directory']) {
             const app = JSON.parse(fs.readFileSync('apps/'+id+'/app.json'));
             for (const [key, version] of Object.entries(required))
               assert.strictEqual(app.requires[key], version, id+': '+key);
-            if (id === 'osa') assert.strictEqual(app.requires['bmrmodz-car-equipment'], '0.1.5');
-            else if (id === 'dpf') assert.strictEqual(app.requires['bmrmodz-car-equipment'], '0.1.5');
-            else if (id === 'climate-comfort') assert.strictEqual(app.requires['bmrmodz-car-equipment'], '0.1.5');
-            else assert.strictEqual(app.requires['bmrmodz-car-equipment'], undefined, id+' should not install Car Equipment');
           }
-          const component = JSON.parse(fs.readFileSync('tools/car-equipment/component.json'));
-          assert.strictEqual(component.id,'bmrmodz-car-equipment');
-          console.log('All per-app requirements correctly inherited; OSA, DPF and Climate Comfort require Car Equipment.');
+          const osa = JSON.parse(fs.readFileSync('apps/osa/app.json'));
+          const dpf = JSON.parse(fs.readFileSync('apps/dpf/app.json'));
+          const climate = JSON.parse(fs.readFileSync('apps/climate-comfort/app.json'));
+          const spritmonitor = JSON.parse(fs.readFileSync('apps/spritmonitor/app.json'));
+          const aum = JSON.parse(fs.readFileSync('apps/app-update-manager/app.json'));
+          const directory = JSON.parse(fs.readFileSync('apps/mgu-directory/app.json'));
+          const bridge = JSON.parse(fs.readFileSync('apps/bmrmodz-notification-bridge/app.json'));
+          for (const [id, app] of [['osa', osa], ['dpf', dpf]]) {
+            assert.strictEqual(app.requires['bmrmodz-car-equipment'], undefined, id+' no longer requires Car Equipment');
+            assert.strictEqual(app.requires['bmrmodz-notification'], '0.3.6', id+' notification minimum');
+            assert.strictEqual(app.requires['bmrmodz-data-tool'], '0.1.81', id+' data tool minimum');
+            assert.strictEqual(app.requires['bmrmodz-background-tool'], '0.3.26', id+' background tool minimum');
+          }
+          assert.strictEqual(climate.requires['bmrmodz-car-equipment'], '0.1.5');
+          assert.strictEqual(climate.requires['bmrmodz-background-tool'], '0.3.16');
+          assert.strictEqual(spritmonitor.requires['bmrmodz-car-equipment'], undefined);
+          assert.strictEqual(aum.requires['bmrmodz-car-equipment'], undefined);
+          assert.strictEqual(aum.requires['bmrmodz-background-tool'], '0.3.26');
+          assert.strictEqual(aum.requires['bmrmodz-notification'], '0.3.6');
+          assert.strictEqual(directory.requires['bmrmodz-background-tool'], '0.3.26');
+          assert.strictEqual(directory.requires['bmrmodz-notification'], '0.3.7');
+          assert.deepStrictEqual(bridge.requires, {'bmrmodz-background-tool': '0.3.25'});
+          const versions = {};
+          for (const tool of repo.tools) {
+            const manifest = JSON.parse(fs.readFileSync(tool.path+'/component.json'));
+            versions[manifest.id] = manifest.version;
+          }
+          assert.strictEqual(versions['bmrmodz-car-equipment'], '0.1.5');
+          assert.strictEqual(versions['bmrmodz-background-tool'], '0.3.26');
+          assert.strictEqual(versions['bmrmodz-notification'], '0.3.7');
+          assert.strictEqual(versions['bmrmodz-data-tool'], '0.1.81');
+          console.log('All per-app requirements, tool versions and MGU Store build dependencies verified.');
           NODE

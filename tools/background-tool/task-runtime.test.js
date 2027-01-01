@@ -1095,16 +1095,16 @@ async function tickUntil(h, predicate, max) {
             'Inštaluje sa: MGU Store');
         assert.equal(messages.formatTaskMessage('installing', { app_name: 'MGU Store' }, 'en'),
             'Installing: MGU Store');
-        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF Status' }, 'sk'),
-            'Inštaluje sa aplikácia: DPF Status');
+        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF DEV' }, 'sk'),
+            'Inštaluje sa aplikácia: DPF DEV');
         assert.equal(messages.formatTaskMessage('installingTool', { app_name: 'Background Tool' }, 'sk'),
             'Inštaluje sa nástroj: Background Tool');
-        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF Status' }, 'en'),
-            'Installing app: DPF Status');
+        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF DEV' }, 'en'),
+            'Installing app: DPF DEV');
         assert.equal(messages.formatTaskMessage('installingTool', { app_name: 'Background Tool' }, 'en'),
             'Installing tool: Background Tool');
-        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF Status' }, 'de'),
-            'App wird installiert: DPF Status');
+        assert.equal(messages.formatTaskMessage('installingApp', { app_name: 'DPF DEV' }, 'de'),
+            'App wird installiert: DPF DEV');
         assert.equal(messages.formatTaskMessage('installingTool', { app_name: 'Background Tool' }, 'zh-CN'),
             '正在安装工具：Background Tool');
         assert.equal(messages.formatTaskMessage('restartRequired', {}, 'de'), 'Ein MGU-Neustart ist erforderlich.');

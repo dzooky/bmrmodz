@@ -50,7 +50,7 @@ function flush() {
     // Manifest/units: recovery files and the activate hook ship with the
     // tool, but the recovery service/timer are installed outside Deploy's
     // unit ownership so a rollback to 0.3.7 cannot remove them.
-    assert.equal(manifest.version, '0.3.19');
+    assert.equal(manifest.version, '0.3.26');
     assert.ok(manifest.files.some(file => file.path === 'task-recovery.js'));
     assert.ok(manifest.files.some(file => file.path === 'pending-restart-observer.js'));
     assert.ok(manifest.files.some(file => file.path === 'gear-source.js'));

@@ -429,6 +429,34 @@ function create(options) {
     const registration = registrationModule.create(registrationFile, {
         now, log, proof: options.registrationProof
     });
+    const notificationSettings = options.notificationSettings || null;
+    const telemetry = options.telemetry || null;
+    function centralAppSettings() {
+        if (!notificationSettings || typeof notificationSettings.resolve !== 'function') return null;
+        try {
+            const row = notificationSettings.resolve('app-update-manager');
+            return row && Number.isInteger(row.kombi) && Number.isInteger(row.hud) ? row : null;
+        } catch (_) { return null; }
+    }
+    function effectiveSettings(reg) {
+        if (!reg) return reg;
+        const central = centralAppSettings();
+        if (!central) return reg;
+        const targets = [];
+        if (reg.cluster6wbAvailable === true && central.kombi > 0) targets.push('kombi');
+        if (reg.hudAvailable === true && central.hud > 0) targets.push('hud');
+        return Object.assign({}, reg, {
+            notifyKombi: central.kombi > 0,
+            notifyHud: central.hud > 0,
+            targets: targets
+        });
+    }
+    function durationForTarget(reg, target) {
+        const central = centralAppSettings();
+        const value = central && Number.isInteger(central[target]) ? central[target] : 0;
+        if (value > 0) return value * 1000;
+        return taskRuntimeModule.notificationTiming(reg).durationMs;
+    }
 
     function taskText(kind, values, reg) {
         const language = reg && reg.language;
@@ -437,7 +465,7 @@ function create(options) {
     }
 
     async function taskSend(spec) {
-        const reg = registration.settings();
+        const reg = effectiveSettings(registration.settings());
         if (!reg) return { sentTargets: [], targets: [], error: 'registration-missing' };
         const allowed = Array.isArray(reg.targets)
             ? TARGETS.filter(target => reg.targets.indexOf(target) >= 0 &&
@@ -448,15 +476,15 @@ function create(options) {
             : allowed;
         if (!wanted.length) return { sentTargets: [], targets: allowed };
         const results = await Promise.all(wanted.map(async target => {
-            const timing = taskRuntimeModule.notificationTiming(reg);
+            const durationMs = durationForTarget(reg, target);
             const payload = {
                 api: 1,
                 op: 'showText',
                 app: 'app-update-manager',
                 id: String(spec.id || 'msn-task') + '-' + target,
                 target,
-                durationMs: timing.durationMs,
-                ttlMs: Math.max(15000, timing.durationMs + 5000),
+                durationMs,
+                ttlMs: Math.max(15000, durationMs + 5000),
                 segments: [{
                     text: taskMessages.truncateMessage(spec.text),
                     color: spec.color || '#FFFFFF',
@@ -480,7 +508,7 @@ function create(options) {
         now, log, bootId,
         requestStatus: requestUpdaterStatus,
         requestInstall: requestUpdaterInstall,
-        getSettings: () => registration.settings(),
+        getSettings: () => effectiveSettings(registration.settings()),
         notifier: {
             text: (kind, values, reg) => taskText(kind, values, reg),
             send: taskSend
@@ -749,7 +777,7 @@ function create(options) {
 
     function notificationPayload(reg, target, attempt) {
         const text = formatUpdateMessage(attempt.updateCount, reg.language);
-        const timing = taskRuntimeModule.notificationTiming(reg);
+        const durationMs = durationForTarget(reg, target);
         const id = 'msn-upd-' + crypto.createHash('sha256')
             .update(String(bootId) + '|' + String(attempt.id) + '|' + String(attempt.checkedAt) + '|' + target)
             .digest('hex').slice(0, 24);
@@ -759,8 +787,8 @@ function create(options) {
             app: 'app-update-manager',
             id,
             target,
-            durationMs: timing.durationMs,
-            ttlMs: Math.max(15000, timing.durationMs + 5000),
+            durationMs,
+            ttlMs: Math.max(15000, durationMs + 5000),
             segments: [{ text, color: '#FFFFFF', blinkMs: 0 }]
         };
     }
@@ -840,7 +868,7 @@ function create(options) {
 
     async function attemptNotify(attempt) {
         if (stopped || attempt !== activeCycle || attempt.finished) return;
-        const reg = registration.settings();
+        const reg = effectiveSettings(registration.settings());
         function blocked(key, line) {
             if (attempt.blockedLogKey !== key) {
                 attempt.blockedLogKey = key;
@@ -936,9 +964,8 @@ function create(options) {
                 attempt.lastSendError[target] = '';
                 syncSent(attempt);
                 sentChanged = true;
-                const timing = taskRuntimeModule.notificationTiming(reg);
                 log('notification target=' + target + ' status=' + reply.status +
-                    ' chars=' + Array.from(text).length + ' durationMs=' + timing.durationMs +
+                    ' chars=' + Array.from(text).length + ' durationMs=' + durationForTarget(reg, target) +
                     ' blinkMs=0 cycle=' + attempt.id);
             } else {
                 const failure = 'code=' + (reply && reply.code || '') +
@@ -1001,7 +1028,7 @@ function create(options) {
         for (const target of cycle.sentTargets) {
             if (TARGETS.indexOf(target) >= 0) activeCycle.targetSent[target] = true;
         }
-        const reg = registration.settings();
+        const reg = effectiveSettings(registration.settings());
         const allowed = reg && Array.isArray(reg.targets)
             ? TARGETS.filter(target => reg.targets.indexOf(target) >= 0)
             : [];
@@ -1020,6 +1047,13 @@ function create(options) {
             }
         }
         launchAttempt(activeCycle);
+    }
+
+    function beginTelemetryActivation() {
+        if (!telemetry || typeof telemetry.beginActivation !== 'function' || !cycle) return;
+        try {
+            telemetry.beginActivation(cycle.id);
+        } catch (_) { /* telemetry must not affect the existing lifecycle */ }
     }
 
     function createCycle(wake, wakeOffset, minCheckedAt, minLeaseUpdatedMs) {
@@ -1051,6 +1085,7 @@ function create(options) {
         lastLeaseStaleLogKey = '';
         lastUpdaterLogKey = '';
         saveCycleState('pending');
+        beginTelemetryActivation();
         log('wake cycle started cycle=' + cycle.id + ' mode=' + (cycle.wake ? 'wake' : 'boot') +
             ' minCheckedAt=' + cycle.minCheckedAt +
             (cycle.wake ? ' wakeOffsetMs=' + cycle.wakeOffsetMs : ''));
@@ -1156,6 +1191,7 @@ function create(options) {
                 fresh: saved.fresh === true,
                 lastCheckRequestMono: null
             };
+            beginTelemetryActivation();
             const resumable = taskRuntime.task();
             if ((cycle.status === 'blocked' || cycle.status === 'installing') &&
                 resumable && resumable.cycleId === cycle.id &&
@@ -1625,6 +1661,7 @@ function create(options) {
         trigger,
         wakeTick,
         infoStatus,
+        activationId: () => cycle ? cycle.id : (savedState ? savedState.cycleId : null),
         taskStatus: () => taskRuntime.status()
     };
 }

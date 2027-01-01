@@ -1,0 +1,36 @@
+name: Background Tool checks
+on:
+  push:
+    paths:
+      - 'tools/background-tool/**'
+      - 'apps/climate-comfort/app.json'
+      - 'mgu-repo.json'
+      - '.github/workflows/background-tool.yml'
+  pull_request:
+    paths:
+      - 'tools/background-tool/**'
+      - 'apps/climate-comfort/app.json'
+      - 'mgu-repo.json'
+      - '.github/workflows/background-tool.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Check manifest and JavaScript syntax
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('mgu-repo.json'));const c=JSON.parse(require('fs').readFileSync('tools/background-tool/component.json'));if(c.version!=='0.3.26')process.exit(1)"
+          for file in tools/background-tool/*.js; do node --check "$file"; done
+      - name: Background Tool regression tests
+        run: |
+          set -euo pipefail
+          for test in tools/background-tool/*.test.js; do
+            echo "== $test"
+            node "$test"
+          done
