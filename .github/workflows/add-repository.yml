@@ -1,0 +1,115 @@
+name: Add Repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository_url:
+        description: 'GitHub repository URL (https://github.com/<owner>/<repository>)'
+        required: true
+        type: string
+      category:
+        description: 'Catalog category'
+        required: true
+        type: choice
+        options:
+          - instrument_cluster_hud
+          - driving_data_diagnostics
+          - media_streaming
+          - games
+          - vehicle_functions
+      labels:
+        description: 'Optional comma-separated labels (app, root_tool, changes_car, internet, car_tested, not_car_tested, unknown_test, no_source); defaults to unknown_test'
+        required: false
+        type: string
+        default: ''
+      description:
+        description: 'Optional repository description (defaults to the GitHub repository description)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+# Shared with the daily Repo Monitor workflow: catalog writers run one at a
+# time and never cancel each other.
+concurrency:
+  group: repo-monitor
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check syntax
+        run: |
+          node --check catalog/catalog-validate.js
+          node --check catalog/repositories.js
+          node --check catalog/repo-monitor.js
+          node --check catalog/add-repository.js
+          node --check catalog/discovery.js
+      - name: Repo Monitor and Add Repository unit tests
+        run: |
+          node catalog/repositories.test.js
+          node catalog/repo-monitor.test.js
+          node catalog/add-repository.test.js
+
+  add:
+    needs: test
+    if: ${{ github.repository == 'dzooky/bmrmodz' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Add repository to the catalog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY_URL: ${{ github.event.inputs.repository_url }}
+          CATEGORY: ${{ github.event.inputs.category }}
+          LABELS: ${{ github.event.inputs.labels }}
+          DESCRIPTION: ${{ github.event.inputs.description }}
+        run: |
+          set -euo pipefail
+          node catalog/add-repository.js \
+            --repository-url "$REPOSITORY_URL" \
+            --category "$CATEGORY" \
+            --labels "$LABELS" \
+            --description "$DESCRIPTION" \
+            --summary "$GITHUB_STEP_SUMMARY"
+      - name: Commit and publish catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- catalog/catalog.json catalog/repositories.txt; then
+            echo 'Catalog unchanged; nothing to publish.'
+            echo '- Catalog publication: nothing to publish (no file changes).' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog/catalog.json catalog/repositories.txt
+          git commit -m 'Add repository to the Repo Explorer catalog [skip ci]'
+          git fetch origin main
+          if [ "$(git rev-parse HEAD^)" != "$(git rev-parse origin/main)" ]; then
+            echo '::error::main changed while Add Repository was running; the catalog was not published. Re-run the workflow.'
+            echo '- Catalog publication: **failed** (main changed concurrently, nothing published).' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git push origin HEAD:main
+          gh release upload catalog catalog/catalog.json --clobber
+          echo '- Catalog publication: **published** to main and the catalog release asset updated.' >> "$GITHUB_STEP_SUMMARY"
