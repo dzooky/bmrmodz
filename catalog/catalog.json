@@ -618,6 +618,14 @@
       "version": "0.1.45"
     },
     {
+      "key": "robertn-video-in-motion",
+      "repositoryKey": "robertnisipeanu-idrive-apps",
+      "packageId": "robertn_video_in_motion",
+      "title": "Robertn Video In Motion",
+      "description": "Robertn Video In Motion",
+      "version": "0.1.0"
+    },
+    {
       "key": "robertn-waze-cluster",
       "repositoryKey": "robertnisipeanu-idrive-apps",
       "packageId": "robertn_waze_cluster",
@@ -630,16 +638,16 @@
       "repositoryKey": "bimmer-lab-apps",
       "packageId": "cluster_themes",
       "title": "Cluster Themes",
-      "description": "Redraws the instrument cluster: GT3 race dash, M-style, M view, Vector (with a music panel), Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno (BMW-coloured readout tiles) or Ribbon (with holiday editions), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-      "version": "0.19.11"
+      "description": "Redraws the instrument cluster in one of 16 themes, 13 of them also as a 3D scene: race dashes, M looks, Retro 80s, a lake under the real sky, or your navigation map across the whole cluster. With shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
+      "version": "0.20.3"
     },
     {
       "key": "idrive-hud-widgets",
       "repositoryKey": "bimmer-lab-apps",
       "packageId": "idrive_hud_widgets",
       "title": "HUD Widgets",
-      "description": "Gear, shift lights, boost, oil, coolant and intake temperatures, a G-meter, trip figures and the song playing on the windshield HUD, in Classic, M or Night themes",
-      "version": "0.15.10"
+      "description": "Gear, shift lights, boost, oil, coolant and intake temperatures, a G-meter, trip figures and the song playing on the windshield HUD: 13 layouts, in Classic, M or Night colours",
+      "version": "0.16.3"
     },
     {
       "key": "carplay-map-toggle",
@@ -1071,7 +1079,7 @@
       "packageId": "aref_ambient",
       "title": "Cabin Light",
       "description": "Aref's ambient lighting: any colour, animations, a look for each driving mode, door and turn-signal lights, and Music: the lights move with the song's beat (beat maps from the owner's homelab).",
-      "version": "0.4.19"
+      "version": "0.4.20"
     },
     {
       "key": "aref-apps",
@@ -1095,7 +1103,7 @@
       "packageId": "aref_carlyrics",
       "title": "Car Lyrics",
       "description": "Synced lyrics for whatever the car plays: Apple Music over CarPlay, Bluetooth or USB, no Spotify needed. A full-screen page drawn like Apple Music's: the album art blurred behind, the cover and a progress line on the left, and the lyrics gliding line by line on the right, timed to the song from the car's own clock. Lyrics from LRCLIB, artwork from Apple's iTunes search. A Probe tab shows what the car reports. Read-only toward the car. Needs internet through the Store's uplink.",
-      "version": "0.28.5"
+      "version": "0.28.6"
     },
     {
       "key": "aref-carwatch",
@@ -1119,7 +1127,7 @@
       "packageId": "aref_eta",
       "title": "ETA Bar",
       "description": "Apple Maps' arrival time, time left and distance on the instrument cluster while Apple Maps guides on CarPlay. Two presets: the bottom strip's blank space (black, smoked, outline or plain), or an island at the top that pops out of the driver attention camera like iPhone's Dynamic Island, once or every 10 s to 5 min. Updates with every route change. Starts with the car. Needs the Cluster renderer tool from the Store.",
-      "version": "1.46.0"
+      "version": "1.46.4"
     },
     {
       "key": "aref-explorer",
@@ -1143,7 +1151,7 @@
       "packageId": "aref_hub",
       "title": "Car Hub",
       "description": "ETA Bar, HUD, Start Climate, Car Watch and Cabin Light in one app: each runs as it does on its own, with its own settings, but the head unit runs one app instead of five (each app costs ~60 MB on its own). Tap a tile to open one.",
-      "version": "0.1.82"
+      "version": "0.1.86"
     },
     {
       "key": "aref-hud",
@@ -1191,7 +1199,7 @@
       "packageId": "aref_stremio",
       "title": "Stremio",
       "description": "Your Stremio account on the centre screen: continue watching from where your phone left it, your library, your add-ons' catalogs, search, and a full-screen player with subtitles. Sign in with a QR code. Plays direct links (a debrid service in your add-on, or free sources), H.264 and H.265, on the car itself. The picture shows while parked (a setting, with a disclaimer to accept, lets a passenger watch while driving). An unofficial app, not affiliated with Stremio. Needs the Stremio service and a GPU renderer from the Store.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "compatibility": "ID7"
     },
     {
